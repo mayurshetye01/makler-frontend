@@ -1,0 +1,101 @@
+<div class="page-container">
+  <h1>Kaufabsichtserklärungen</h1>
+
+  <!-- Send Form -->
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Kaufabsichtserklärung versenden</mat-card-title>
+      <mat-card-subtitle>Das PDF wird automatisch aus den Objektdaten befüllt und per Skribble an den Käufer gesendet.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form">
+        <div class="form-row">
+          <mat-form-field appearance="outline" style="flex:2 1 320px">
+            <mat-label>Objekt auswählen *</mat-label>
+            <mat-select formControlName="propertyId">
+              <mat-option *ngFor="let p of properties" [value]="p.id">
+                {{ p.adresseobjekt }}{{ p.objektart ? ' (' + p.objektart + ')' : '' }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('propertyId')!.hasError('required')">Pflichtfeld</mat-error>
+          </mat-form-field>
+        </div>
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Name des Käufers *</mat-label>
+            <input matInput formControlName="buyerName">
+            <mat-error *ngIf="form.get('buyerName')!.hasError('required')">Pflichtfeld</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>E-Mail des Käufers *</mat-label>
+            <input matInput formControlName="buyerEmail" type="email">
+            <mat-error *ngIf="form.get('buyerEmail')!.hasError('required')">Pflichtfeld</mat-error>
+            <mat-error *ngIf="form.get('buyerEmail')!.hasError('email')">Ungültige E-Mail</mat-error>
+          </mat-form-field>
+        </div>
+      </form>
+    </mat-card-content>
+    <mat-card-actions style="padding:16px">
+      <button mat-flat-button color="primary" class="full-width"
+              [disabled]="sending || form.invalid"
+              (click)="send()">
+        <mat-spinner *ngIf="sending" diameter="20" style="display:inline-block;margin-right:8px"></mat-spinner>
+        Kaufabsichtserklärung versenden
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <!-- Table -->
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Versendete Dokumente</mat-card-title>
+      <mat-card-subtitle>Status wird alle 30 Sekunden aktualisiert.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <table mat-table [dataSource]="dataSource" matSort class="full-width">
+
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+          <td mat-cell *matCellDef="let row">{{ row.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="buyerName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Käufer</th>
+          <td mat-cell *matCellDef="let row">{{ row.buyerName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="buyerEmail">
+          <th mat-header-cell *matHeaderCellDef>E-Mail</th>
+          <td mat-cell *matCellDef="let row">{{ row.buyerEmail }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="propertyAddress">
+          <th mat-header-cell *matHeaderCellDef>Objekt</th>
+          <td mat-cell *matCellDef="let row">{{ row.propertyAddress }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+          <td mat-cell *matCellDef="let row">
+            <mat-chip [class]="'status-chip-' + row.status">{{ statusLabel(row.status) }}</mat-chip>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Erstellt am</th>
+          <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="columns.length" style="padding:16px;color:#888">
+            Noch keine Einträge vorhanden.
+          </td>
+        </tr>
+      </table>
+      <mat-paginator [pageSize]="10" [pageSizeOptions]="[5,10,25]" showFirstLastButtons></mat-paginator>
+    </mat-card-content>
+  </mat-card>
+</div>
+
