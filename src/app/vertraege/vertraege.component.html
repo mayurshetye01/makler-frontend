@@ -9,7 +9,7 @@
 
         <p class="form-section-title">Auftraggeber (Verkäufer)</p>
         <div class="form-row">
-          <mat-form-field appearance="outline" style="flex:2 1 320px">
+          <mat-form-field appearance="outline" class="full-width">
             <mat-label>Vor/Zuname bzw. Firma *</mat-label>
             <textarea matInput formControlName="vor" rows="2"></textarea>
             <mat-error *ngIf="form.get('vor')!.hasError('required')">Pflichtfeld</mat-error>
@@ -65,7 +65,7 @@
             <mat-label>Grundbuch, Band, Blatt/Flur Nr.</mat-label>
             <input matInput formControlName="grandbuch">
           </mat-form-field>
-          <mat-form-field appearance="outline" style="flex:2 1 320px">
+          <mat-form-field appearance="outline">
             <mat-label>PLZ, Straße, Hausnummer (Objektadresse im Vertrag)</mat-label>
             <input matInput formControlName="hausnummer">
           </mat-form-field>
@@ -88,7 +88,7 @@
           </mat-form-field>
         </div>
         <div class="form-row">
-          <mat-form-field appearance="outline" style="flex:1 1 100%">
+          <mat-form-field appearance="outline" class="full-width">
             <mat-label>Zusätzliche Vereinbarungen</mat-label>
             <textarea matInput formControlName="zusatzliche" rows="3"></textarea>
           </mat-form-field>
@@ -112,13 +112,13 @@
           </mat-form-field>
         </div>
         <div class="form-row">
-          <mat-form-field appearance="outline" style="flex:1 1 100%">
+          <mat-form-field appearance="outline" class="full-width">
             <mat-label>Anschrift des Verbrauchers</mat-label>
             <textarea matInput formControlName="anschriftdesverbrauchers" rows="2"></textarea>
           </mat-form-field>
         </div>
         <div class="form-row">
-          <mat-form-field appearance="outline" style="flex:1 1 100%">
+          <mat-form-field appearance="outline" class="full-width">
             <mat-label>Anmerkungen</mat-label>
             <textarea matInput formControlName="anmerkungen" rows="3"></textarea>
           </mat-form-field>
@@ -148,56 +148,58 @@
     </mat-card-actions>
   </mat-card>
 
-  <!-- Table -->
+  <!-- List of sent contracts -->
   <mat-card>
     <mat-card-header><mat-card-title>Versendete Verträge</mat-card-title></mat-card-header>
     <mat-card-content>
-      <table mat-table [dataSource]="dataSource" matSort class="full-width">
+      <div class="table-scroll-wrapper">
+        <table mat-table [dataSource]="dataSource" matSort class="full-width">
 
-        <ng-container matColumnDef="id">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
-          <td mat-cell *matCellDef="let row">{{ row.id }}</td>
-        </ng-container>
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+            <td mat-cell *matCellDef="let row">{{ row.id }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="vor">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Verkäufer</th>
-          <td mat-cell *matCellDef="let row">{{ row.vor }}</td>
-        </ng-container>
+          <ng-container matColumnDef="vor">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Verkäufer</th>
+            <td mat-cell *matCellDef="let row">{{ row.vor }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="propertyAddress">
-          <th mat-header-cell *matHeaderCellDef>Objekt</th>
-          <td mat-cell *matCellDef="let row">{{ row.propertyAddress }}</td>
-        </ng-container>
+          <ng-container matColumnDef="propertyAddress">
+            <th mat-header-cell *matHeaderCellDef>Objekt</th>
+            <td mat-cell *matCellDef="let row">{{ row.propertyAddress }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="status">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
-          <td mat-cell *matCellDef="let row">
-            <mat-chip [class]="'status-chip-' + row.status">{{ statusLabel(row.status) }}</mat-chip>
-          </td>
-        </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let row">
+              <mat-chip [class]="'status-chip-' + row.status">{{ statusLabel(row.status) }}</mat-chip>
+            </td>
+          </ng-container>
 
-        <ng-container matColumnDef="createdAt">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Erstellt am</th>
-          <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
-        </ng-container>
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Erstellt am</th>
+            <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>Aktionen</th>
-          <td mat-cell *matCellDef="let row">
-            <button mat-icon-button disabled title="Details (demnächst)">
-              <mat-icon>visibility</mat-icon>
-            </button>
-          </td>
-        </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Aktionen</th>
+            <td mat-cell *matCellDef="let row">
+              <button mat-icon-button disabled title="Details (demnächst)">
+                <mat-icon>visibility</mat-icon>
+              </button>
+            </td>
+          </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
-        <tr class="mat-row" *matNoDataRow>
-          <td class="mat-cell" [attr.colspan]="columns.length" style="padding:16px;color:#888">
-            Noch keine Einträge vorhanden.
-          </td>
-        </tr>
-      </table>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell" [attr.colspan]="columns.length" style="padding:16px;color:#888">
+              Noch keine Einträge vorhanden.
+            </td>
+          </tr>
+        </table>
+      </div>
       <mat-paginator [pageSize]="10" [pageSizeOptions]="[5,10,25]" showFirstLastButtons></mat-paginator>
     </mat-card-content>
   </mat-card>

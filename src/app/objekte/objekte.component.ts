@@ -11,6 +11,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { ApiService, PropertyResponse } from '../core/api.service';
 
 @Component({
@@ -25,10 +26,10 @@ import { ApiService, PropertyResponse } from '../core/api.service';
   ],
   template: `
     <div class="page-container">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+      <div class="list-header">
         <h1 style="margin:0;">🏡 Objekte</h1>
         <button mat-flat-button color="primary" (click)="router.navigate(['/objekterfassung'])">
-          + Neues Objekt erfassen
+          + Neues Objekt
         </button>
       </div>
 
@@ -44,78 +45,105 @@ import { ApiService, PropertyResponse } from '../core/api.service';
             <mat-spinner diameter="40" style="margin:auto;"></mat-spinner>
           </div>
 
-          <table mat-table [dataSource]="dataSource" matSort *ngIf="!loading" style="width:100%;">
-
-            <!-- ID -->
-            <ng-container matColumnDef="id">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
-              <td mat-cell *matCellDef="let row">{{ row.id }}</td>
-            </ng-container>
-
-            <!-- Adresse -->
-            <ng-container matColumnDef="adresseobjekt">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Adresse Objekt</th>
-              <td mat-cell *matCellDef="let row">{{ row.adresseobjekt }}</td>
-            </ng-container>
-
-            <!-- Name -->
-            <ng-container matColumnDef="name1">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Eigentümer</th>
-              <td mat-cell *matCellDef="let row">{{ row.name1 ?? '—' }}</td>
-            </ng-container>
-
-            <!-- Objektart -->
-            <ng-container matColumnDef="objektart">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Objektart</th>
-              <td mat-cell *matCellDef="let row">{{ row.objektart ?? '—' }}</td>
-            </ng-container>
-
-            <!-- Wohnfläche -->
-            <ng-container matColumnDef="wohnflache">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Wohnfläche</th>
-              <td mat-cell *matCellDef="let row">{{ row.wohnflache != null ? (row.wohnflache + ' m²') : '—' }}</td>
-            </ng-container>
-
-            <!-- Status -->
-            <ng-container matColumnDef="status">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
-              <td mat-cell *matCellDef="let row">
-                <mat-chip [ngClass]="chipClass(row.status)" style="font-size:12px;">
-                  {{ row.status }}
-                </mat-chip>
-              </td>
-            </ng-container>
-
-            <!-- Erstellt am -->
-            <ng-container matColumnDef="createdAt">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Erfasst am</th>
-              <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
-            </ng-container>
-
-            <!-- Aktionen -->
-            <ng-container matColumnDef="actions">
-              <th mat-header-cell *matHeaderCellDef></th>
-              <td mat-cell *matCellDef="let row">
-                <button mat-icon-button color="primary" (click)="editProperty(row.id)" title="Bearbeiten">
-                  <mat-icon>edit</mat-icon>
+          <!-- Mobile: card list -->
+          <ng-container *ngIf="!loading && isMobile">
+            <div *ngFor="let row of dataSource.filteredData" class="mobile-row-card" (click)="editProperty(row.id)">
+              <div class="mobile-row-main">
+                <span class="mobile-row-address">{{ row.adresseobjekt }}</span>
+                <mat-chip [ngClass]="chipClass(row.status)" style="font-size:11px;">{{ row.status }}</mat-chip>
+              </div>
+              <div class="mobile-row-meta">
+                <span *ngIf="row.name1">👤 {{ row.name1 }}</span>
+                <span *ngIf="row.objektart">🏠 {{ row.objektart }}</span>
+                <span *ngIf="row.wohnflache">📐 {{ row.wohnflache }} m²</span>
+              </div>
+              <div class="mobile-row-footer">
+                <span style="color:#aaa;font-size:11px;">{{ row.createdAt | date:'dd.MM.yyyy' }}</span>
+                <button mat-icon-button color="primary" (click)="editProperty(row.id); $event.stopPropagation()" style="width:32px;height:32px;line-height:32px;">
+                  <mat-icon style="font-size:18px;">edit</mat-icon>
                 </button>
-              </td>
-            </ng-container>
+              </div>
+            </div>
+            <div *ngIf="dataSource.filteredData.length === 0" style="text-align:center;padding:24px;color:#888;">
+              Noch keine Objekte vorhanden.
+            </div>
+          </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="columns"></tr>
-            <tr mat-row *matRowDef="let row; columns: columns;"
-                class="data-row"
-                (click)="editProperty(row.id)">
-            </tr>
+          <!-- Desktop: table -->
+          <div class="table-scroll-wrapper" *ngIf="!loading && !isMobile">
+            <table mat-table [dataSource]="dataSource" matSort style="width:100%;">
 
-            <!-- Empty state -->
-            <tr class="mat-row" *matNoDataRow>
-              <td class="mat-cell" [attr.colspan]="columns.length" style="text-align:center;padding:32px;color:#888;">
-                Noch keine Objekte vorhanden.
-              </td>
-            </tr>
+              <!-- ID -->
+              <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                <td mat-cell *matCellDef="let row">{{ row.id }}</td>
+              </ng-container>
 
-          </table>
+              <!-- Adresse -->
+              <ng-container matColumnDef="adresseobjekt">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Adresse Objekt</th>
+                <td mat-cell *matCellDef="let row">{{ row.adresseobjekt }}</td>
+              </ng-container>
+
+              <!-- Name -->
+              <ng-container matColumnDef="name1">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Eigentümer</th>
+                <td mat-cell *matCellDef="let row">{{ row.name1 ?? '—' }}</td>
+              </ng-container>
+
+              <!-- Objektart -->
+              <ng-container matColumnDef="objektart">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Objektart</th>
+                <td mat-cell *matCellDef="let row">{{ row.objektart ?? '—' }}</td>
+              </ng-container>
+
+              <!-- Wohnfläche -->
+              <ng-container matColumnDef="wohnflache">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Wohnfläche</th>
+                <td mat-cell *matCellDef="let row">{{ row.wohnflache != null ? (row.wohnflache + ' m²') : '—' }}</td>
+              </ng-container>
+
+              <!-- Status -->
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+                <td mat-cell *matCellDef="let row">
+                  <mat-chip [ngClass]="chipClass(row.status)" style="font-size:12px;">
+                    {{ row.status }}
+                  </mat-chip>
+                </td>
+              </ng-container>
+
+              <!-- Erstellt am -->
+              <ng-container matColumnDef="createdAt">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Erfasst am</th>
+                <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
+              </ng-container>
+
+              <!-- Aktionen -->
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let row">
+                  <button mat-icon-button color="primary" (click)="editProperty(row.id)" title="Bearbeiten">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="columns"></tr>
+              <tr mat-row *matRowDef="let row; columns: columns;"
+                  class="data-row"
+                  (click)="editProperty(row.id)">
+              </tr>
+
+              <!-- Empty state -->
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell" [attr.colspan]="columns.length" style="text-align:center;padding:32px;color:#888;">
+                  Noch keine Objekte vorhanden.
+                </td>
+              </tr>
+
+            </table>
+          </div>
 
           <mat-paginator [pageSizeOptions]="[10, 25, 50]" pageSize="10" showFirstLastButtons></mat-paginator>
         </mat-card-content>
@@ -123,18 +151,82 @@ import { ApiService, PropertyResponse } from '../core/api.service';
     </div>
   `,
   styles: [`
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .data-row { cursor: pointer; }
     .data-row:hover { background: #f5f5f5; }
     :host ::ng-deep .chip-draft    { background: #fff3e0 !important; color: #e65100 !important; }
     :host ::ng-deep .chip-synced   { background: #e8f5e9 !important; color: #2e7d32 !important; }
     :host ::ng-deep .chip-error    { background: #ffebee !important; color: #c62828 !important; }
+
+    .table-scroll-wrapper {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+    }
+
+    /* Mobile card list */
+    .mobile-row-card {
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #fff;
+      transition: box-shadow 0.15s;
+    }
+    .mobile-row-card:active { box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .mobile-row-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .mobile-row-address {
+      font-weight: 500;
+      font-size: 14px;
+      flex: 1;
+      line-height: 1.3;
+    }
+    .mobile-row-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 4px;
+    }
+    .mobile-row-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .list-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .list-header button {
+        width: 100%;
+      }
+    }
   `]
 })
 export class ObjekteComponent implements OnInit {
   router = inject(Router);
   private api = inject(ApiService);
+  private bp = inject(BreakpointObserver);
 
   loading = true;
+  isMobile = false;
   columns = ['id', 'adresseobjekt', 'name1', 'objektart', 'wohnflache', 'status', 'createdAt', 'actions'];
   dataSource = new MatTableDataSource<PropertyResponse>([]);
 
@@ -142,6 +234,9 @@ export class ObjekteComponent implements OnInit {
   @ViewChild(MatPaginator) set paginator(p: MatPaginator) { this.dataSource.paginator = p; }
 
   ngOnInit(): void {
+    this.bp.observe([Breakpoints.XSmall, Breakpoints.Small]).subscribe(r => {
+      this.isMobile = r.matches;
+    });
     this.api.getProperties().subscribe({
       next: props => {
         this.dataSource.data = props;

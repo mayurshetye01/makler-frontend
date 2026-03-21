@@ -10,6 +10,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { ApiService } from '../core/api.service';
 
 @Component({
@@ -39,7 +40,7 @@ import { ApiService } from '../core/api.service';
 
       <mat-progress-bar *ngIf="loading" mode="indeterminate" style="margin-bottom:16px;"></mat-progress-bar>
 
-      <mat-stepper #stepper linear="false" orientation="horizontal">
+      <mat-stepper #stepper linear="false" [orientation]="isMobile ? 'vertical' : 'horizontal'">
 
         <!-- ── Step 1: Basis ─────────────────────────────────────────── -->
         <mat-step label="Basis">
@@ -77,7 +78,7 @@ import { ApiService } from '../core/api.service';
                   <mat-label>Name</mat-label>
                   <input matInput [formControl]="f('name1')">
                 </mat-form-field>
-                <mat-form-field appearance="outline" style="flex:2 1 320px">
+                <mat-form-field appearance="outline" style="flex:2 1 300px">
                   <mat-label>Adresse Objekt *</mat-label>
                   <input matInput [formControl]="f('adresseobjekt')" placeholder="Straße, PLZ, Ort">
                   <mat-error *ngIf="f('adresseobjekt').hasError('required')">Pflichtfeld</mat-error>
@@ -433,8 +434,10 @@ export class ObjekterfassungComponent implements OnInit {
   private snack = inject(MatSnackBar);
   router = inject(Router);
   private route = inject(ActivatedRoute);
+  private bp = inject(BreakpointObserver);
 
   loading = false;
+  isMobile = false;
   editId: number | null = null;
 
   @ViewChild('stepper') stepper!: MatStepper;
@@ -514,6 +517,9 @@ export class ObjekterfassungComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.bp.observe([Breakpoints.XSmall, Breakpoints.Small]).subscribe(r => {
+      this.isMobile = r.matches;
+    });
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
       this.editId = +idParam;

@@ -63,17 +63,17 @@ import { forkJoin } from 'rxjs';
   styles: [`
     .tile-row {
       display: flex;
-      gap: 24px;
+      gap: 16px;
       flex-wrap: wrap;
     }
     .tile {
-      flex: 1 1 260px;
-      min-width: 220px;
+      flex: 1 1 240px;
+      min-width: 200px;
     }
     .count {
       font-size: 48px;
       font-weight: 300;
-      color: #1565c0;
+      color: #333;
       margin: 16px 0 4px;
     }
     .label {
@@ -90,6 +90,24 @@ import { forkJoin } from 'rxjs';
     }
     .clickable-tile:hover {
       box-shadow: 0 4px 16px rgba(21,101,192,0.18);
+    }
+    @media (max-width: 600px) {
+      .tile-row {
+        flex-direction: column;
+        gap: 12px;
+      }
+      .tile {
+        flex: 1 1 100%;
+        min-width: unset;
+      }
+      .count {
+        font-size: 36px;
+      }
+      a[mat-flat-button] {
+        width: 100%;
+        display: block;
+        text-align: center;
+      }
     }
   `]
 })

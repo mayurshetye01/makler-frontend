@@ -8,18 +8,19 @@ html, body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
   background: #f5f5f5;
+  overflow-x: hidden;
 }
 
 .page-container {
   max-width: 1100px;
-  margin: 24px auto;
-  padding: 0 16px;
+  margin: 16px auto;
+  padding: 0 12px;
 }
 
 .full-width { width: 100%; }
 .spacer { flex: 1 1 auto; }
 
-mat-card { margin-bottom: 24px; }
+mat-card { margin-bottom: 16px; }
 
 .status-chip-PENDING  { background: #fff3cd !important; color: #856404 !important; }
 .status-chip-SIGNED   { background: #d1e7dd !important; color: #0f5132 !important; }
@@ -29,17 +30,19 @@ mat-card { margin-bottom: 24px; }
 .status-chip-LISTED   { background: #d1e7dd !important; color: #0f5132 !important; }
 
 .form-section-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: #1565c0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
   margin: 16px 0 8px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 4px;
 }
 
 .form-row {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
 
   mat-form-field { flex: 1 1 220px; }
@@ -49,4 +52,108 @@ mat-card { margin-bottom: 24px; }
   display: flex;
   gap: 12px;
   margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+// Snack colours
+.snack-success .mdc-snackbar__surface { background: #2e7d32 !important; }
+.snack-error   .mdc-snackbar__surface { background: #c62828 !important; }
+
+// Responsive table wrapper (used for vertraege/dokumente tables)
+.table-scroll-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+
+// ── Mobile overrides ─────────────────────────────────────────────────────────
+@media (max-width: 600px) {
+  .page-container {
+    margin: 8px auto;
+    padding: 0 8px;
+  }
+
+  h1 {
+    font-size: 20px !important;
+    margin-bottom: 8px !important;
+  }
+
+  h2 {
+    font-size: 16px !important;
+  }
+
+  .form-section-title {
+    font-size: 12px;
+    margin: 12px 0 4px;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+
+    // Override ALL mat-form-fields in form-row on mobile (even with inline styles)
+    mat-form-field,
+    mat-form-field[style] {
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      min-width: unset !important;
+      max-width: 100% !important;
+    }
+  }
+
+  .step-actions {
+    flex-direction: column;
+
+    button { width: 100%; }
+  }
+
+  mat-card {
+    margin-bottom: 10px;
+  }
+
+  mat-card-content {
+    padding: 12px 10px !important;
+  }
+
+  // All primary flat buttons full-width on mobile
+  button[mat-flat-button][color="primary"],
+  a[mat-flat-button][color="primary"] {
+    width: 100%;
+    display: block;
+    box-sizing: border-box;
+  }
+
+  // Card actions padding
+  mat-card-actions {
+    padding: 8px 10px 12px !important;
+  }
+
+  // Make tables scroll horizontally on small screens
+  .table-scroll-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+  }
+
+  mat-table,
+  table[mat-table] {
+    min-width: 480px;
+  }
+
+  // Smaller table cells
+  .mat-mdc-cell,
+  .mat-mdc-header-cell {
+    padding: 8px 6px !important;
+    font-size: 12px !important;
+  }
+
+  // Paginator
+  .mat-mdc-paginator {
+    font-size: 12px !important;
+  }
+
+  // Stepper label font reduction
+  .mat-step-label {
+    font-size: 13px !important;
+  }
 }
