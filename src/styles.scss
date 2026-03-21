@@ -4,17 +4,17 @@
 
 /* ── Brand tokens ─────────────────────────────────────────────── */
 :root {
-  --brand-dark:   #1a1a2e;   /* deep navy-black (header/toolbar) */
-  --brand-mid:    #16213e;   /* slightly lighter for hover */
-  --brand-gold:   #c9a84c;   /* warm gold accent */
-  --brand-gold-l: #e8c878;   /* lighter gold for hover */
-  --brand-bg:     #f7f7f8;   /* off-white page background */
-  --brand-surface:#ffffff;
-  --brand-border: #e0e0e6;
-  --brand-text:   #1a1a2e;
-  --brand-muted:  #6b7280;
-  --brand-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  --brand-shadow-hover: 0 6px 20px rgba(0,0,0,0.13);
+  --brand-dark:   #000000;   /* pure black for navbar */
+  --brand-mid:    #111111;   /* slightly lighter for hover */
+  --brand-accent: #3B82F6;   /* blue accent */
+  --brand-accent-h: #60A5FA; /* lighter blue hover */
+  --brand-bg:     #0F172A;   /* dark slate page background */
+  --brand-surface:#111827;   /* dark card surface */
+  --brand-border: #1E293B;   /* subtle dark border */
+  --brand-text:   #F1F5F9;   /* near-white text */
+  --brand-muted:  #94A3B8;   /* slate-400 muted text */
+  --brand-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  --brand-shadow-hover: 0 6px 20px rgba(0,0,0,0.6);
   --brand-radius: 10px;
 }
 
@@ -49,6 +49,7 @@ mat-card,
   border: 1px solid var(--brand-border);
   background: var(--brand-surface) !important;
   transition: box-shadow 0.2s ease;
+  color: var(--brand-text) !important;
 }
 
 mat-card:hover,
@@ -67,7 +68,7 @@ mat-card-title,
 .mat-mdc-card-title {
   font-size: 15px !important;
   font-weight: 600 !important;
-  color: var(--brand-dark) !important;
+  color: var(--brand-text) !important;
   letter-spacing: 0.01em;
 }
 
@@ -79,23 +80,23 @@ mat-card-subtitle,
 
 /* ── Toolbar / header ─────────────────────────────────────────── */
 mat-toolbar.mat-toolbar {
-  background: var(--brand-dark) !important;
+  background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%) !important;
   color: #fff !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.25) !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.6) !important;
 }
 
 /* Active nav link indicator */
 .active-link {
-  border-bottom: 2px solid var(--brand-gold) !important;
-  color: var(--brand-gold) !important;
+  border-bottom: 2px solid var(--brand-accent) !important;
+  color: var(--brand-accent) !important;
 }
 
 /* ── Buttons ─────────────────────────────────────────────────── */
-/* Primary flat buttons → gold */
+/* Primary flat buttons → blue */
 button[mat-flat-button][color="primary"],
 a[mat-flat-button][color="primary"] {
-  background-color: var(--brand-gold) !important;
-  color: var(--brand-dark) !important;
+  background-color: var(--brand-accent) !important;
+  color: #ffffff !important;
   font-weight: 600 !important;
   border-radius: 6px !important;
   letter-spacing: 0.02em;
@@ -104,26 +105,26 @@ a[mat-flat-button][color="primary"] {
 
 button[mat-flat-button][color="primary"]:hover,
 a[mat-flat-button][color="primary"]:hover {
-  background-color: var(--brand-gold-l) !important;
-  box-shadow: 0 2px 8px rgba(201,168,76,0.35) !important;
+  background-color: var(--brand-accent-h) !important;
+  box-shadow: 0 2px 12px rgba(59,130,246,0.45) !important;
 }
 
 /* Stroked buttons */
 button[mat-stroked-button],
 a[mat-stroked-button] {
-  border-color: var(--brand-dark) !important;
-  color: var(--brand-dark) !important;
+  border-color: var(--brand-accent) !important;
+  color: var(--brand-accent) !important;
   border-radius: 6px !important;
   font-weight: 500 !important;
 }
 
 /* Icon buttons */
 button[mat-icon-button] {
-  color: var(--brand-dark) !important;
+  color: var(--brand-text) !important;
 }
 
 button[mat-icon-button][color="primary"] {
-  color: var(--brand-gold) !important;
+  color: var(--brand-accent) !important;
 }
 
 /* ── Form fields ─────────────────────────────────────────────── */
@@ -131,23 +132,35 @@ button[mat-icon-button][color="primary"] {
   margin-top: 2px;
 }
 
+/* Input text color on dark background */
+.mat-mdc-input-element,
+.mat-mdc-select-value-text,
+.mat-mdc-floating-label,
+.mdc-floating-label {
+  color: var(--brand-text) !important;
+}
+
+.mat-mdc-form-field-hint {
+  color: var(--brand-muted) !important;
+}
+
 /* Outline border color */
-:host ::ng-deep .mat-mdc-text-field-wrapper .mdc-notched-outline__leading,
-:host ::ng-deep .mat-mdc-text-field-wrapper .mdc-notched-outline__notch,
-:host ::ng-deep .mat-mdc-text-field-wrapper .mdc-notched-outline__trailing {
-  border-color: var(--brand-border) !important;
+.mdc-notched-outline__leading,
+.mdc-notched-outline__notch,
+.mdc-notched-outline__trailing {
+  border-color: #334155 !important;
 }
 
 /* ── Section titles ───────────────────────────────────────────── */
 .form-section-title {
   font-size: 11px;
   font-weight: 700;
-  color: var(--brand-gold);
+  color: var(--brand-accent);
   margin: 18px 0 8px;
   text-transform: uppercase;
   letter-spacing: 0.09em;
   padding-bottom: 4px;
-  border-bottom: 1px solid #f0e8d0;
+  border-bottom: 1px solid #1E293B;
 }
 
 /* ── Form rows ────────────────────────────────────────────────── */
@@ -166,8 +179,13 @@ button[mat-icon-button][color="primary"] {
 }
 
 /* ── Tables ───────────────────────────────────────────────────── */
+.mat-mdc-table {
+  background: var(--brand-surface) !important;
+  color: var(--brand-text) !important;
+}
+
 .mat-mdc-header-row {
-  background: #f9f8f6 !important;
+  background: #0d1426 !important;
 }
 
 .mat-mdc-header-cell {
@@ -179,12 +197,18 @@ button[mat-icon-button][color="primary"] {
   border-bottom: 2px solid var(--brand-border) !important;
 }
 
-.mat-mdc-row:hover {
-  background: #fafaf7 !important;
+.mat-mdc-row {
+  background: var(--brand-surface) !important;
+  color: var(--brand-text) !important;
+  border-bottom: 1px solid var(--brand-border) !important;
 }
 
-.mat-mdc-row {
-  border-bottom: 1px solid var(--brand-border) !important;
+.mat-mdc-row:hover {
+  background: #1E293B !important;
+}
+
+.mat-mdc-cell {
+  color: var(--brand-text) !important;
 }
 
 .table-scroll-wrapper {
@@ -196,12 +220,12 @@ button[mat-icon-button][color="primary"] {
 }
 
 /* ── Status chips ─────────────────────────────────────────────── */
-.status-chip-PENDING           { background: #fef3c7 !important; color: #92400e !important; font-weight: 600 !important; border: 1px solid #fde68a !important; }
-.status-chip-SIGNED            { background: #d1fae5 !important; color: #065f46 !important; font-weight: 600 !important; border: 1px solid #a7f3d0 !important; }
-.status-chip-DECLINED          { background: #fee2e2 !important; color: #991b1b !important; font-weight: 600 !important; border: 1px solid #fca5a5 !important; }
-.status-chip-DRAFT             { background: #f3f4f6 !important; color: #374151 !important; font-weight: 600 !important; border: 1px solid #d1d5db !important; }
-.status-chip-SYNCED_TO_ONOFFICE{ background: #dbeafe !important; color: #1e40af !important; font-weight: 600 !important; border: 1px solid #93c5fd !important; }
-.status-chip-LISTED            { background: #d1fae5 !important; color: #065f46 !important; font-weight: 600 !important; border: 1px solid #a7f3d0 !important; }
+.status-chip-PENDING           { background: #451a03 !important; color: #fbbf24 !important; font-weight: 600 !important; border: 1px solid #78350f !important; }
+.status-chip-SIGNED            { background: #052e16 !important; color: #4ade80 !important; font-weight: 600 !important; border: 1px solid #14532d !important; }
+.status-chip-DECLINED          { background: #450a0a !important; color: #f87171 !important; font-weight: 600 !important; border: 1px solid #7f1d1d !important; }
+.status-chip-DRAFT             { background: #1e293b !important; color: #94a3b8 !important; font-weight: 600 !important; border: 1px solid #334155 !important; }
+.status-chip-SYNCED_TO_ONOFFICE{ background: #172554 !important; color: #60a5fa !important; font-weight: 600 !important; border: 1px solid #1e3a8a !important; }
+.status-chip-LISTED            { background: #052e16 !important; color: #4ade80 !important; font-weight: 600 !important; border: 1px solid #14532d !important; }
 
 /* mat-chip base size */
 .mat-mdc-chip {
@@ -211,32 +235,62 @@ button[mat-icon-button][color="primary"] {
 }
 
 /* ── Snackbar ─────────────────────────────────────────────────── */
-.snack-success .mdc-snackbar__surface { background: #065f46 !important; }
-.snack-error   .mdc-snackbar__surface { background: #991b1b !important; }
+.snack-success .mdc-snackbar__surface { background: #14532d !important; }
+.snack-error   .mdc-snackbar__surface { background: #7f1d1d !important; }
 
 /* ── Stepper ──────────────────────────────────────────────────── */
+.mat-stepper-horizontal,
+.mat-stepper-vertical {
+  background: transparent !important;
+}
+
 .mat-step-header .mat-step-icon-selected {
-  background-color: var(--brand-gold) !important;
-  color: var(--brand-dark) !important;
+  background-color: var(--brand-accent) !important;
+  color: #ffffff !important;
 }
 .mat-step-header .mat-step-icon-state-done {
-  background-color: #065f46 !important;
+  background-color: #14532d !important;
 }
 .mat-step-label-active {
-  color: var(--brand-dark) !important;
+  color: var(--brand-text) !important;
   font-weight: 600 !important;
 }
 
+.mat-step-label {
+  color: var(--brand-muted) !important;
+}
+
 /* ── Mat select / option ──────────────────────────────────────── */
+.mat-mdc-select-panel {
+  background: #1E293B !important;
+}
+
+.mat-mdc-option {
+  color: var(--brand-text) !important;
+}
+
+.mat-mdc-option:hover,
+.mat-mdc-option:focus {
+  background: #334155 !important;
+}
+
 .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
-  color: var(--brand-dark) !important;
+  color: var(--brand-accent) !important;
 }
 
 /* ── Paginator ────────────────────────────────────────────────── */
 .mat-mdc-paginator {
-  background: transparent !important;
+  background: var(--brand-surface) !important;
+  color: var(--brand-muted) !important;
   border-top: 1px solid var(--brand-border);
   font-size: 12px !important;
+}
+
+/* ── Dialog ───────────────────────────────────────────────────── */
+.mat-mdc-dialog-container,
+.mdc-dialog__surface {
+  background: var(--brand-surface) !important;
+  color: var(--brand-text) !important;
 }
 
 /* ── Footer ───────────────────────────────────────────────────── */
@@ -253,7 +307,7 @@ footer {
 h1 {
   font-size: 22px;
   font-weight: 700;
-  color: var(--brand-dark);
+  color: var(--brand-text);
   letter-spacing: -0.01em;
   margin-bottom: 16px;
 }
@@ -261,7 +315,11 @@ h1 {
 h2 {
   font-size: 17px;
   font-weight: 600;
-  color: var(--brand-dark);
+  color: var(--brand-text);
+}
+
+p, span, label {
+  color: var(--brand-text);
 }
 
 /* ── Mobile overrides ─────────────────────────────────────────── */
@@ -298,7 +356,7 @@ h2 {
 
   mat-card { margin-bottom: 12px; }
 
-  mat-card-content { padding: 12px 10px !important; }
+  mat-card_content { padding: 12px 10px !important; }
 
   button[mat-flat-button][color="primary"],
   a[mat-flat-button][color="primary"] {
