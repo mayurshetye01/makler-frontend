@@ -1,933 +1,1158 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, Pipe, PipeTransform } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, Validators, FormControl } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
-import { ApiService } from '../core/api.service';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatBottomSheet, MatBottomSheetModule, MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { MatListModule } from '@angular/material/list';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { trigger, transition, style, animate } from '@angular/animations';
+import { ApiService, PropertyRequest } from '../core/api.service';
 
-interface StepConfig {
-  id: number;
-  title: string;
-  sections: SectionConfig[];
+// ── Pipe for FormGroup casting in template ──────────────────────────────────
+@Pipe({ name: 'asFormGroup', standalone: true, pure: true })
+export class AsFormGroupPipe implements PipeTransform {
+  transform(ctrl: AbstractControl | null): FormGroup {
+    return ctrl as FormGroup;
+  }
 }
 
-interface SectionConfig {
-  id: string;
-  title: string;
-  fields: FieldConfig[];
-  collapsed?: boolean;
-}
-
-interface FieldConfig {
-  name: string;
+// ── Step definitions ────────────────────────────────────────────────────────
+export interface StepDef {
+  key: string;
   label: string;
-  type?: 'text' | 'number' | 'email' | 'textarea' | 'select';
-  rows?: number;
-  min?: number;
-  max?: number;
-  options?: { label: string; value: string }[];
-  required?: boolean;
+  icon: string;
 }
 
+export const STEPS: StepDef[] = [
+  { key: 'basicInfo',  label: 'Basis',      icon: 'home' },
+  { key: 'kontakt',    label: 'Kontakt',     icon: 'person' },
+  { key: 'groessen',   label: 'Größen',      icon: 'straighten' },
+  { key: 'gebaude',    label: 'Gebäude',     icon: 'apartment' },
+  { key: 'ausstattung',label: 'Ausstattung', icon: 'star' },
+  { key: 'lage',       label: 'Lage',        icon: 'place' },
+  { key: 'review',     label: 'Übersicht',   icon: 'checklist' },
+];
+
+// ── Bottom-sheet navigator ──────────────────────────────────────────────────
+@Component({
+  selector: 'app-step-navigator-sheet',
+  standalone: true,
+  imports: [CommonModule, MatListModule, MatIconModule],
+  template: `
+    <div class="nav-sheet">
+      <div class="nav-sheet-title">Zu Schritt springen</div>
+      <mat-list>
+        <mat-list-item
+          *ngFor="let step of steps; let i = index"
+          class="nav-item"
+          [class.nav-item--current]="i === currentStep"
+          [class.nav-item--done]="completedSteps.has(step.key)"
+          (click)="select(i)">
+          <mat-icon matListItemIcon [class.done-icon]="completedSteps.has(step.key)">
+            {{ completedSteps.has(step.key) ? 'check_circle' : step.icon }}
+          </mat-icon>
+          <span matListItemTitle>{{ step.label }}</span>
+          <span matListItemMeta *ngIf="i === currentStep" class="current-badge">●</span>
+        </mat-list-item>
+      </mat-list>
+    </div>
+  `,
+  styles: [`
+    .nav-sheet { padding: 8px 0 24px; }
+    .nav-sheet-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: #64748B; padding: 8px 16px 12px;
+    }
+    mat-list-item { cursor: pointer; border-radius: 6px; margin: 0 8px; }
+    mat-list-item:active { background: #F1F5F9; }
+    .nav-item--current mat-icon, .nav-item--current span { color: #3B82F6 !important; font-weight: 700; }
+    .nav-item--done mat-icon { color: #22C55E !important; }
+    .done-icon { color: #22C55E !important; }
+    .current-badge { color: #3B82F6; font-size: 10px; }
+  `]
+})
+export class StepNavigatorSheetComponent {
+  steps = STEPS;
+  currentStep = 0;
+  completedSteps = new Set<string>();
+  private sheetRef = inject(MatBottomSheetRef);
+
+  select(index: number): void {
+    this.sheetRef.dismiss(index);
+  }
+}
+
+// ── Main component ──────────────────────────────────────────────────────────
 @Component({
   selector: 'app-objekterfassung',
   standalone: true,
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatProgressBarModule,
-    MatSnackBarModule,
-    MatIconModule,
-    MatSelectModule
+    MatFormFieldModule, MatInputModule, MatSelectModule,
+    MatButtonModule, MatIconModule, MatSnackBarModule,
+    MatBottomSheetModule, MatCheckboxModule,
+    MatProgressSpinnerModule,
+    AsFormGroupPipe
   ],
+  animations: [
+    trigger('stepAnim', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateY(12px)' }),
+        animate('200ms ease-out', style({ opacity: 1, transform: 'translateY(0)' }))
+      ]),
+      transition(':leave', [
+        animate('150ms ease-in', style({ opacity: 0, transform: 'translateY(-8px)' }))
+      ])
+    ])
+  ],
+  template: `
+<div class="erfassung-wrap">
+
+  <!-- Inline header (no sticky) -->
+  <div class="step-header">
+    <div class="step-title-row">
+      <button mat-icon-button class="nav-btn" (click)="openNavigator()" aria-label="Navigation">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="step-label">{{ currentStepDef.label }}</span>
+      <span class="step-count">{{ currentStepIndex + 1 }} / {{ steps.length }}</span>
+    </div>
+    <div class="progress-dots">
+      <span *ngFor="let s of steps; let i = index"
+        class="dot"
+        [class.dot--done]="completedSteps.has(s.key)"
+        [class.dot--current]="i === currentStepIndex"
+        (click)="goToStep(i)">
+      </span>
+    </div>
+  </div>
+
+  <!-- Loading spinner -->
+  <div *ngIf="loading" class="loading-overlay">
+    <mat-spinner diameter="36"></mat-spinner>
+  </div>
+
+  <!-- Step content -->
+  <div class="step-body" *ngIf="!loading">
+
+    <!-- ── STEP 0: Basis ─────────────────────────────────────── -->
+    <div *ngIf="currentStepIndex === 0" [@stepAnim] [formGroup]="form.get('basicInfo')! | asFormGroup">
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Adresse des Objekts *</mat-label>
+        <input matInput formControlName="adresseobjekt" placeholder="Musterstraße 1, 80000 München">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Objektart</mat-label>
+        <mat-select formControlName="objektart">
+          <mat-option *ngFor="let o of objektartOptions" [value]="o">{{ o }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Nutzungsart</mat-label>
+        <mat-select formControlName="nutzungsart">
+          <mat-option value="wohnen">Wohnen</mat-option>
+          <mat-option value="gewerbe">Gewerbe</mat-option>
+          <mat-option value="gemischt">Gemischt</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Termin</mat-label>
+        <input matInput formControlName="termin" type="date">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Immobilienberater</mat-label>
+        <input matInput formControlName="immobilienberater">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Herkunft</mat-label>
+        <input matInput formControlName="herkunft">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Verwaltung</mat-label>
+        <input matInput formControlName="verwaltung">
+      </mat-form-field>
+
+      <!-- Collapsible: More details -->
+      <div class="collapsible-trigger" (click)="toggleSection('basicMore')">
+        <mat-icon>{{ openSections.has('basicMore') ? 'expand_less' : 'expand_more' }}</mat-icon>
+        <span>Weitere Details</span>
+      </div>
+      <div *ngIf="openSections.has('basicMore')" class="collapsible-body">
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Wurde die Immobilie…</mat-label>
+          <input matInput formControlName="wurdedieimmobilie">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Liegt bereits…</mat-label>
+          <input matInput formControlName="liegtbereits">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Denkmalschutz</mat-label>
+          <mat-select formControlName="denkmalschutz">
+            <mat-option value="ja">Ja</mat-option>
+            <mat-option value="nein">Nein</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Bezug möglich ab</mat-label>
+          <input matInput formControlName="bezugmoglichab" type="date">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Absprache mit Ihnen</mat-label>
+          <input matInput formControlName="absprachemitihnen">
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- ── STEP 1: Kontakt ───────────────────────────────────── -->
+    <div *ngIf="currentStepIndex === 1" [@stepAnim] [formGroup]="form.get('kontakt')! | asFormGroup">
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Name Eigentümer</mat-label>
+        <input matInput formControlName="name1">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Telefon</mat-label>
+        <input matInput formControlName="telefon1" type="tel">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>E-Mail</mat-label>
+        <input matInput formControlName="email" type="email">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Anzahl Eigentümer</mat-label>
+        <input matInput formControlName="eigentumers" type="number" min="1">
+      </mat-form-field>
+    </div>
+
+    <!-- ── STEP 2: Größen ────────────────────────────────────── -->
+    <div *ngIf="currentStepIndex === 2" [@stepAnim] [formGroup]="form.get('groessen')! | asFormGroup">
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Wohnfläche (m²)</mat-label>
+        <input matInput formControlName="wohnflache" type="number">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Anzahl Zimmer</mat-label>
+        <input matInput formControlName="anzahizimmer" type="number">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Nutzfläche (m²)</mat-label>
+        <input matInput formControlName="nutzflache" type="number">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Grundstücksgröße (m²)</mat-label>
+        <input matInput formControlName="grundstuckgrosse" type="number">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Etage</mat-label>
+        <input matInput formControlName="etage" type="number">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Etagenzahl gesamt</mat-label>
+        <input matInput formControlName="etagenzahigesamt" type="number">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Anzahl Wohneinheiten</mat-label>
+        <input matInput formControlName="anzahiwohneinheiten" type="number">
+      </mat-form-field>
+
+      <!-- Collapsible: More size details -->
+      <div class="collapsible-trigger" (click)="toggleSection('groessenMore')">
+        <mat-icon>{{ openSections.has('groessenMore') ? 'expand_less' : 'expand_more' }}</mat-icon>
+        <span>Weitere Maße</span>
+      </div>
+      <div *ngIf="openSections.has('groessenMore')" class="collapsible-body">
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Anzahl Balkone</mat-label>
+          <input matInput formControlName="balkonanzahl" type="number">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Anzahl Badezimmer</mat-label>
+          <input matInput formControlName="anzahlbadezimmer" type="number">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Stellplatz (Anzahl)</mat-label>
+          <input matInput formControlName="stellplatz" type="number">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Einbauküche (Anzahl)</mat-label>
+          <input matInput formControlName="einbaukuche" type="number">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Wohneinheiten Details</mat-label>
+          <input matInput formControlName="wohneinheiten">
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: Gebäude ───────────────────────────────────── -->
+    <div *ngIf="currentStepIndex === 3" [@stepAnim] [formGroup]="form.get('gebaude')! | asFormGroup">
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Baujahr</mat-label>
+        <input matInput formControlName="baujahr" type="number" placeholder="z.B. 1990">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Bauweise</mat-label>
+        <mat-select formControlName="bauweise">
+          <mat-option value="massiv">Massiv</mat-option>
+          <mat-option value="fertighaus">Fertighaus</mat-option>
+          <mat-option value="fachwerkbau">Fachwerkbau</mat-option>
+          <mat-option value="holzbau">Holzbau</mat-option>
+          <mat-option value="sonstiges">Sonstiges</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Zustand</mat-label>
+        <mat-select formControlName="zustand">
+          <mat-option value="erstbezug">Erstbezug</mat-option>
+          <mat-option value="neuwertig">Neuwertig</mat-option>
+          <mat-option value="gepflegt">Gepflegt</mat-option>
+          <mat-option value="sanierungsbeduerftig">Sanierungsbedürftig</mat-option>
+          <mat-option value="renovierungsbeduerftig">Renovierungsbedürftig</mat-option>
+          <mat-option value="kernsaniert">Kernsaniert</mat-option>
+          <mat-option value="teil_saniert">Teilsaniert</mat-option>
+          <mat-option value="vollstaendig_renoviert">Vollständig renoviert</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Außenfassade</mat-label>
+        <input matInput formControlName="aussenfassade">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Wärmedämmung</mat-label>
+        <input matInput formControlName="warmedammung">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Baustil</mat-label>
+        <input matInput formControlName="baustil">
+      </mat-form-field>
+
+      <!-- Collapsible: More building -->
+      <div class="collapsible-trigger" (click)="toggleSection('gebaudeMore')">
+        <mat-icon>{{ openSections.has('gebaudeMore') ? 'expand_less' : 'expand_more' }}</mat-icon>
+        <span>Weitere Gebäudedaten</span>
+      </div>
+      <div *ngIf="openSections.has('gebaudeMore')" class="collapsible-body">
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Keller</mat-label>
+          <mat-select formControlName="keller">
+            <mat-option value="ja">Ja</mat-option>
+            <mat-option value="nein">Nein</mat-option>
+            <mat-option value="teilweise">Teilweise</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Elektrik Baujahr</mat-label>
+          <input matInput formControlName="elektrikausbaujahr" type="number">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Fischalter</mat-label>
+          <input matInput formControlName="fischalter">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Personenaufzug</mat-label>
+          <mat-select formControlName="personenuafzug">
+            <mat-option value="ja">Ja</mat-option>
+            <mat-option value="nein">Nein</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Garage</mat-label>
+          <input matInput formControlName="garage">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Gemeinschaftliche Einrichtungen</mat-label>
+          <input matInput formControlName="gemeinschaftliche">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Erbbaurecht</mat-label>
+          <mat-select formControlName="erbbaurecht">
+            <mat-option value="ja">Ja</mat-option>
+            <mat-option value="nein">Nein</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- ── STEP 4: Ausstattung ───────────────────────────────── -->
+    <div *ngIf="currentStepIndex === 4" [@stepAnim] [formGroup]="form.get('ausstattung')! | asFormGroup">
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Heizung</mat-label>
+        <mat-select formControlName="heizung">
+          <mat-option value="zentralheizung">Zentralheizung</mat-option>
+          <mat-option value="etagenheizung">Etagenheizung</mat-option>
+          <mat-option value="fernwaerme">Fernwärme</mat-option>
+          <mat-option value="fussbodenheizung">Fußbodenheizung</mat-option>
+          <mat-option value="ofenheizung">Ofenheizung</mat-option>
+          <mat-option value="sonstiges">Sonstiges</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Befeuerung</mat-label>
+        <input matInput formControlName="befeuereng">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Warmwasserversorgung</mat-label>
+        <input matInput formControlName="warmwasserversorgung">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Boden</mat-label>
+        <input matInput formControlName="boden">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Fenster</mat-label>
+        <input matInput formControlName="fenster">
+      </mat-form-field>
+
+      <!-- Collapsible: More features -->
+      <div class="collapsible-trigger" (click)="toggleSection('ausstattungMore')">
+        <mat-icon>{{ openSections.has('ausstattungMore') ? 'expand_less' : 'expand_more' }}</mat-icon>
+        <span>Weitere Ausstattung</span>
+      </div>
+      <div *ngIf="openSections.has('ausstattungMore')" class="collapsible-body">
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Bad mit Fenster</mat-label>
+          <mat-select formControlName="badmitfenster">
+            <mat-option value="ja">Ja</mat-option>
+            <mat-option value="nein">Nein</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>WC</mat-label>
+          <input matInput formControlName="wc">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Außenstellplatz</mat-label>
+          <input matInput formControlName="aussenstellplatz">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Innentüren</mat-label>
+          <input matInput formControlName="innenturen">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Küche mit Fenster</mat-label>
+          <mat-select formControlName="kuchemitfenster">
+            <mat-option value="ja">Ja</mat-option>
+            <mat-option value="nein">Nein</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Betreutes Wohnen</mat-label>
+          <mat-select formControlName="betreuteswohnen">
+            <mat-option value="ja">Ja</mat-option>
+            <mat-option value="nein">Nein</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Seniorengerechtes Wohnen</mat-label>
+          <mat-select formControlName="seniorengerechtes">
+            <mat-option value="ja">Ja</mat-option>
+            <mat-option value="nein">Nein</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Rollstuhlgerecht</mat-label>
+          <mat-select formControlName="rollstuhlgerecht">
+            <mat-option value="ja">Ja</mat-option>
+            <mat-option value="nein">Nein</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Kabelanschluss</mat-label>
+          <mat-select formControlName="kabelanschluss">
+            <mat-option value="ja">Ja</mat-option>
+            <mat-option value="nein">Nein</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ff-full">
+          <mat-label>Teilung</mat-label>
+          <input matInput formControlName="teilung">
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- ── STEP 5: Lage ──────────────────────────────────────── -->
+    <div *ngIf="currentStepIndex === 5" [@stepAnim] [formGroup]="form.get('lage')! | asFormGroup">
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Lage</mat-label>
+        <textarea matInput formControlName="lage" rows="3"></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Infrastruktur</mat-label>
+        <textarea matInput formControlName="infrastruktur" rows="3"></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Verkehr</mat-label>
+        <input matInput formControlName="verkehr">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Autobahnauffahrt (km)</mat-label>
+        <input matInput formControlName="autobahnauffahrt" type="number">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Haltestelle (m)</mat-label>
+        <input matInput formControlName="haltestelle" type="number">
+      </mat-form-field>
+    </div>
+
+    <!-- ── STEP 6: Übersicht ─────────────────────────────────── -->
+    <div *ngIf="currentStepIndex === 6" [@stepAnim]>
+      <div class="review-section" *ngFor="let section of reviewSections">
+        <div class="review-section-header">
+          <span class="review-section-title">{{ section.label }}</span>
+          <button mat-icon-button (click)="goToStep(section.stepIndex)" class="review-edit-btn">
+            <mat-icon>edit</mat-icon>
+          </button>
+        </div>
+        <div class="review-field" *ngFor="let field of section.fields">
+          <span class="review-field-label">{{ field.label }}</span>
+          <span class="review-field-value">{{ getFieldValue(section.group, field.key) || '—' }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- step-body -->
+
+  <!-- Bottom navigation (non-sticky, natural flow) -->
+  <div class="bottom-nav">
+    <button mat-stroked-button (click)="back()" *ngIf="currentStepIndex > 0" class="back-btn">
+      <mat-icon>arrow_back</mat-icon> Zurück
+    </button>
+    <span class="nav-spacer"></span>
+    <button mat-flat-button color="primary" (click)="next()" class="next-btn" [disabled]="saving">
+      <span *ngIf="!saving">
+        {{ currentStepIndex === steps.length - 1 ? (isEdit ? 'Speichern' : 'Anlegen') : 'Weiter' }}
+        <mat-icon *ngIf="currentStepIndex < steps.length - 1">arrow_forward</mat-icon>
+        <mat-icon *ngIf="currentStepIndex === steps.length - 1">check</mat-icon>
+      </span>
+      <mat-spinner *ngIf="saving" diameter="20" style="display:inline-block;"></mat-spinner>
+    </button>
+  </div>
+
+  <!-- Bottom spacer so last form fields are not hidden -->
+  <div style="height: 24px;"></div>
+
+</div><!-- erfassung-wrap -->
+  `,
   styles: [`
-    :host {
-      display: block;
-      height: 100vh;
-      overflow: hidden;
+    .erfassung-wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 14px 0;
     }
 
-    /* ─────────────────────────────────────────────────────
-       MOBILE LAYOUT (primary)
-       ───────────────────────────────────────────────────── */
-    .container {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      background: #F8FAFC;
+    /* ── Header ── */
+    .step-header {
+      margin-bottom: 16px;
     }
-
-    .mobile-header {
-      background: white;
-      border-bottom: 1px solid #e5e7eb;
-      padding: 14px 16px;
+    .step-title-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      gap: 8px;
+      margin-bottom: 8px;
     }
-
-    .mobile-header-back {
-      background: none;
-      border: none;
-      font-size: 22px;
-      cursor: pointer;
-      color: #3B82F6;
-      padding: 4px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .nav-btn {
+      width: 36px; height: 36px;
+      color: var(--brand-muted, #64748B) !important;
+      flex-shrink: 0;
     }
-
-    .mobile-header-title {
-      margin: 0;
+    .step-label {
       font-size: 16px;
-      font-weight: 600;
-      color: #1e293b;
+      font-weight: 700;
+      color: var(--brand-text, #0F172A);
       flex: 1;
     }
-
-    /* ─────────────────────────────────────────────────────
-       PROGRESS BAR & STEP INFO
-       ───────────────────────────────────────────────────── */
-    .progress-section {
-      background: white;
-      border-bottom: 1px solid #e5e7eb;
-      padding: 12px 16px;
+    .step-count {
+      font-size: 12px;
+      color: var(--brand-muted, #64748B);
+      white-space: nowrap;
     }
 
-    .step-counter {
-      font-size: 11px;
-      color: #64748b;
-      font-weight: 500;
-      margin-bottom: 6px;
-      letter-spacing: 0.3px;
-    }
-
+    /* ── Progress dots ── */
     .progress-dots {
       display: flex;
-      gap: 4px;
-      margin-bottom: 10px;
-      justify-content: center;
+      gap: 6px;
+      padding: 0 2px;
     }
-
-    .progress-dot {
-      width: 6px;
-      height: 6px;
+    .dot {
+      width: 8px; height: 8px;
       border-radius: 50%;
-      background: #cbd5e1;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .progress-dot.active {
-      background: #3B82F6;
-      width: 8px;
-      height: 8px;
-    }
-
-    .progress-dot.completed {
-      background: #22C55E;
-    }
-
-    .step-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      color: #1e293b;
-      text-align: center;
-    }
-
-    /* ─────────────────────────────────────────────────────
-       CONTENT AREA
-       ───────────────────────────────────────────────────── */
-    .content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      padding-bottom: 140px;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .step-content {
-      animation: slideIn 0.3s ease-out;
-    }
-
-    @keyframes slideIn {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* ─────────────────────────────────────────────────────
-       SECTION ACCORDION
-       ───────────────────────────────────────────────────── */
-    .section-group {
-      margin-bottom: 0;
-      background: white;
-      border-radius: 6px;
-      border: 1px solid #e5e7eb;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 14px;
-      cursor: pointer;
-      user-select: none;
-      background: #f8fafc;
-      border-bottom: 1px solid #e5e7eb;
-      transition: background 0.2s;
-    }
-
-    .section-header:active {
-      background: #f0f7ff;
-    }
-
-    .section-icon {
-      width: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      color: #3B82F6;
-      font-weight: bold;
-      transition: transform 0.3s ease;
-    }
-
-    .section-icon.open {
-      transform: rotate(180deg);
-    }
-
-    .section-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #3B82F6;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      flex: 1;
-    }
-
-    .section-body {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.3s ease, padding 0.3s ease;
-    }
-
-    .section-body.open {
-      max-height: 8000px;
-    }
-
-    .section-content {
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    /* ─────────────────────────────────────────────────────
-       FORM FIELDS
-       ───────────────────────────────────────────────────── */
-    mat-form-field {
-      width: 100%;
-    }
-
-    .form-row {
-      display: flex;
-      gap: 12px;
-    }
-
-    .form-row mat-form-field {
-      flex: 1;
-    }
-
-    /* ─────────────────────────────────────────────────────
-       STICKY FOOTER
-       ───────────────────────────────────────────────────── */
-    .footer {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: white;
-      border-top: 1px solid #e5e7eb;
-      padding: 12px 16px;
-      display: flex;
-      gap: 12px;
-      z-index: 100;
-      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
-    }
-
-    .footer button {
-      flex: 1;
-      min-height: 44px;
-      font-size: 14px;
-      font-weight: 500;
-      border-radius: 4px;
-      border: none;
+      background: #CBD5E1;
       cursor: pointer;
       transition: all 0.2s;
+    }
+    .dot--done { background: #22C55E; }
+    .dot--current { background: #3B82F6; width: 20px; border-radius: 4px; }
+
+    /* ── Step body ── */
+    .step-body {
+      padding-bottom: 8px;
+    }
+
+    /* ── Form field ── */
+    .ff-full {
+      width: 100%;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* ── Collapsible ── */
+    .collapsible-trigger {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 4px;
+      cursor: pointer;
+      color: #3B82F6;
+      font-size: 13px;
+      font-weight: 600;
+      user-select: none;
+      border-top: 1px solid #E2E8F0;
+      margin-top: 4px;
+    }
+    .collapsible-trigger mat-icon { font-size: 18px; width: 18px; height: 18px; }
+    .collapsible-body {
+      padding-top: 4px;
+      border-left: 2px solid #DBEAFE;
+      padding-left: 10px;
+      margin-left: 4px;
+    }
+
+    /* ── Review ── */
+    .review-section {
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .review-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #F8FAFC;
+      padding: 8px 12px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .review-section-title {
+      font-size: 12px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.07em;
+      color: #64748B;
+    }
+    .review-edit-btn { width: 30px; height: 30px; line-height: 30px; }
+    .review-edit-btn mat-icon { font-size: 16px; color: #3B82F6; }
+    .review-field {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 12px;
+      border-bottom: 1px solid #F1F5F9;
+      gap: 8px;
+    }
+    .review-field:last-child { border-bottom: none; }
+    .review-field-label {
+      font-size: 12px;
+      color: #64748B;
+      flex-shrink: 0;
+      max-width: 45%;
+    }
+    .review-field-value {
+      font-size: 13px;
+      color: #0F172A;
+      text-align: right;
+      word-break: break-word;
     }
 
-    .footer .back-btn {
-      background: #f1f5f9;
-      color: #475569;
+    /* ── Bottom nav ── */
+    .bottom-nav {
+      display: flex;
+      align-items: center;
+      padding: 12px 0 16px;
+      border-top: 1px solid #E2E8F0;
+      margin-top: 8px;
+      gap: 8px;
+    }
+    .nav-spacer { flex: 1; }
+    .back-btn {
+      border-color: #CBD5E1 !important;
+      color: #475569 !important;
+      border-radius: 8px !important;
+      min-width: 88px;
+    }
+    .next-btn {
+      background-color: #3B82F6 !important;
+      color: #fff !important;
+      border-radius: 8px !important;
+      min-width: 110px;
+      font-weight: 600 !important;
+    }
+    .next-btn:disabled {
+      background-color: #93C5FD !important;
     }
 
-    .footer .back-btn:active:not(:disabled) {
-      background: #e2e8f0;
+    /* ── Loading ── */
+    .loading-overlay {
+      display: flex;
+      justify-content: center;
+      padding: 48px 0;
     }
 
-    .footer .back-btn:disabled {
-      color: #cbd5e1;
-      cursor: not-allowed;
+    @media (max-width: 600px) {
+      .erfassung-wrap { padding: 8px 10px 0; }
+      .step-label { font-size: 15px; }
     }
-
-    .footer .next-btn {
-      background: #3B82F6;
-      color: white;
-    }
-
-    .footer .next-btn:active:not(:disabled) {
-      background: #2563EB;
-    }
-
-    .footer .next-btn:disabled {
-      background: #cbd5e1;
-      cursor: not-allowed;
-    }
-
-    /* ─────────────────────────────────────────────────────
-       DESKTOP LAYOUT (hidden by default, shown on larger screens)
-       ───────────────────────────────────────────────────── */
-    .desktop-view {
-      display: none;
-    }
-
-    @media (min-width: 1024px) {
-      .mobile-view {
-        display: none !important;
-      }
-
-      .desktop-view {
-        display: block;
-      }
-
-      .page-container {
-        max-width: 1100px;
-        margin: 24px auto;
-        padding: 0 16px;
-      }
-
-      .desktop-title {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 24px;
-      }
-
-      .desktop-title h1 {
-        margin: 0;
-        font-size: 28px;
-        font-weight: 700;
-        color: #1e293b;
-      }
-
-      .desktop-content {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 24px;
-      }
-
-      .desktop-section {
-        background: white;
-        border-radius: 6px;
-        border: 1px solid #e5e7eb;
-        padding: 20px;
-      }
-
-      .desktop-section-title {
-        font-size: 14px;
-        font-weight: 600;
-        color: #3B82F6;
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
-        margin-bottom: 16px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid #e5e7eb;
-      }
-
-      .desktop-form-group {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-
-      mat-form-field {
-        width: 100%;
-      }
-
-      .desktop-actions {
-        display: flex;
-        gap: 12px;
-        margin-top: 24px;
-        grid-column: 1 / -1;
-      }
-
-      .desktop-actions button {
-        flex: 1;
-        min-height: 40px;
-      }
-    }
-
-    /* ─────────────────────────────────────────────────────
-       STATUS CHIPS (from original)
-       ───────────────────────────────────────────────────── */
-    .status-chip-PENDING  { background: #fff3cd !important; color: #856404 !important; }
-    .status-chip-SIGNED   { background: #d1e7dd !important; color: #0f5132 !important; }
-    .status-chip-DECLINED { background: #f8d7da !important; color: #842029 !important; }
-    .status-chip-DRAFT        { background: #e2e3e5 !important; color: #41464b !important; }
-    .status-chip-SYNCED_TO_ONOFFICE { background: #cfe2ff !important; color: #084298 !important; }
-    .status-chip-LISTED   { background: #d1e7dd !important; color: #0f5132 !important; }
-  `],
-  template: `
-    <!-- MOBILE VIEW -->
-    <div class="mobile-view" *ngIf="true">
-      <div class="container">
-        <!-- Header -->
-        <div class="mobile-header">
-          <button class="mobile-header-back" (click)="goBack()">←</button>
-          <h1 class="mobile-header-title">
-            {{ editId ? 'Bearbeiten #' + editId : 'Neu erfassen' }}
-          </h1>
-        </div>
-
-        <!-- Progress & Step Info -->
-        <div class="progress-section">
-          <div class="step-counter">Schritt {{ currentStep + 1 }} von {{ steps.length }}</div>
-          <div class="progress-dots">
-            <button *ngFor="let i of getStepRange()"
-                    class="progress-dot"
-                    [class.active]="i === currentStep"
-                    [class.completed]="i < currentStep"
-                    (click)="goToStep(i)"
-                    [attr.aria-label]="'Zu Schritt ' + (i + 1)">
-            </button>
-          </div>
-          <h2 class="step-title">{{ steps[currentStep].title }}</h2>
-        </div>
-
-        <!-- Content -->
-        <div class="content">
-          <div class="step-content">
-            <!-- Render sections for current step -->
-            <div *ngFor="let section of steps[currentStep].sections" class="section-group">
-              <div class="section-header" (click)="toggleSection(section.id)">
-                <span class="section-icon" [class.open]="openSections[section.id]">▼</span>
-                <span class="section-title">{{ section.title }}</span>
-              </div>
-              <div class="section-body" [class.open]="openSections[section.id]">
-                <div class="section-content">
-                  <ng-container *ngFor="let field of section.fields">
-                    <!-- Text/Email/Number inputs -->
-                    <ng-container *ngIf="field.type !== 'textarea' && field.type !== 'select'">
-                      <mat-form-field appearance="outline">
-                        <mat-label>{{ field.label }}</mat-label>
-                        <input matInput
-                               [formControl]="getControl(field.name)"
-                               [type]="field.type || 'text'"
-                               [min]="field.min"
-                               [max]="field.max">
-                      </mat-form-field>
-                    </ng-container>
-
-                    <!-- Textarea -->
-                    <ng-container *ngIf="field.type === 'textarea'">
-                      <mat-form-field appearance="outline">
-                        <mat-label>{{ field.label }}</mat-label>
-                        <textarea matInput
-                                  [formControl]="getControl(field.name)"
-                                  [rows]="field.rows || 3">
-                        </textarea>
-                      </mat-form-field>
-                    </ng-container>
-
-                    <!-- Select -->
-                    <ng-container *ngIf="field.type === 'select' && field.options">
-                      <mat-form-field appearance="outline">
-                        <mat-label>{{ field.label }}</mat-label>
-                        <mat-select [formControl]="getControl(field.name)">
-                          <mat-option *ngFor="let opt of field.options" [value]="opt.value">
-                            {{ opt.label }}
-                          </mat-option>
-                        </mat-select>
-                      </mat-form-field>
-                    </ng-container>
-                  </ng-container>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Footer -->
-        <div class="footer">
-          <button class="back-btn" (click)="prevStep()" [disabled]="currentStep === 0">
-            ← Zurück
-          </button>
-          <button class="next-btn" (click)="nextStep()" [disabled]="loading">
-            {{ currentStep === steps.length - 1 ? 'Speichern' : 'Weiter →' }}
-          </button>
-        </div>
-      </div>
-
-      <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
-    </div>
-
-    <!-- DESKTOP VIEW -->
-    <div class="desktop-view">
-      <div class="page-container">
-        <div class="desktop-title">
-          <button mat-icon-button (click)="goBack()">
-            <mat-icon>arrow_back</mat-icon>
-          </button>
-          <h1>{{ editId ? 'Objekt bearbeiten #' + editId : 'Objekterfassung' }}</h1>
-        </div>
-
-        <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
-
-        <div class="desktop-content">
-          <ng-container *ngFor="let section of getAllSections()">
-            <div class="desktop-section">
-              <div class="desktop-section-title">{{ section.title }}</div>
-              <div class="desktop-form-group">
-                <ng-container *ngFor="let field of section.fields">
-                  <!-- Text/Email/Number -->
-                  <ng-container *ngIf="field.type !== 'textarea' && field.type !== 'select'">
-                    <mat-form-field appearance="outline">
-                      <mat-label>{{ field.label }}</mat-label>
-                      <input matInput
-                             [formControl]="getControl(field.name)"
-                             [type]="field.type || 'text'"
-                             [min]="field.min"
-                             [max]="field.max">
-                    </mat-form-field>
-                  </ng-container>
-
-                  <!-- Textarea -->
-                  <ng-container *ngIf="field.type === 'textarea'">
-                    <mat-form-field appearance="outline">
-                      <mat-label>{{ field.label }}</mat-label>
-                      <textarea matInput
-                                [formControl]="getControl(field.name)"
-                                [rows]="field.rows || 3">
-                      </textarea>
-                    </mat-form-field>
-                  </ng-container>
-
-                  <!-- Select -->
-                  <ng-container *ngIf="field.type === 'select' && field.options">
-                    <mat-form-field appearance="outline">
-                      <mat-label>{{ field.label }}</mat-label>
-                      <mat-select [formControl]="getControl(field.name)">
-                        <mat-option *ngFor="let opt of field.options" [value]="opt.value">
-                          {{ opt.label }}
-                        </mat-option>
-                      </mat-select>
-                    </mat-form-field>
-                  </ng-container>
-                </ng-container>
-              </div>
-            </div>
-          </ng-container>
-
-          <div style="grid-column: 1 / -1; display: flex; gap: 12px;">
-            <button mat-stroked-button (click)="goBack()">Abbrechen</button>
-            <button mat-raised-button color="primary" (click)="submit()" [disabled]="loading">
-              {{ editId ? 'Aktualisieren' : 'Speichern' }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  `
+  `]
 })
 export class ObjekterfassungComponent implements OnInit {
-  private fb = inject(FormBuilder);
-  private api = inject(ApiService);
-  private snack = inject(MatSnackBar);
-  router = inject(Router);
-  private route = inject(ActivatedRoute);
+  private fb      = inject(FormBuilder);
+  private api     = inject(ApiService);
+  private router  = inject(Router);
+  private route   = inject(ActivatedRoute);
+  private snack   = inject(MatSnackBar);
+  private sheet   = inject(MatBottomSheet);
 
-  loading = false;
-  editId: number | null = null;
-  currentStep = 0;
-  openSections: { [key: string]: boolean } = {};
+  steps = STEPS;
+  currentStepIndex = 0;
+  completedSteps   = new Set<string>();
+  openSections     = new Set<string>();
+  loading          = false;
+  saving           = false;
+  isEdit           = false;
+  propertyId: number | null = null;
 
-  // Form controls
-  form = this.fb.group({
-    // Step 1: Basic Info
-    termin: [''],
-    immobilienberater: [''],
-    herkunft: [''],
-
-    // Step 2: Owner/Contact
-    name1: [''],
-    adresseobjekt: ['', Validators.required],
-    telefon1: [''],
-    email: ['', Validators.email],
-    verwaltung: [''],
-
-    // Step 3: Price & Sizes
-    eigentumers: [null as any],
-    stellplatz: [null as any],
-    einbaukuche: [null as any],
-    objektart: [''],
-    baujahr: [null as any],
-    wohnflache: [null as any],
-    anzahizimmer: [null as any],
-    nutzflache: [null as any],
-
-    // Step 4: Building
-    grundstuckgrosse: [null as any],
-    bezugmoglichab: [''],
-    denkmalschutz: [''],
-    nutzungsart: [''],
-    bauweise: [''],
-    aussenfassade: [''],
-    warmedammung: [''],
-    baustil: [''],
-    keller: [''],
-    zustand: [''],
-    elektrikausbaujahr: [null as any],
-    erbbaurecht: [''],
-
-    // Step 5: Features & Amenities
-    balkonanzahl: [null as any],
-    fischalter: [''],
-    etage: [null as any],
-    etagezahigesamt: [null as any],
-    anzahiwohneinheiten: [null as any],
-    wohneinheiten: [''],
-    personenuafzug: [''],
-    garage: [''],
-    gemeinschaftliche: [''],
-    heizung: [''],
-    befeuereng: [''],
-    warmwasserversorgung: [''],
-    badmitfenster: [''],
-    anzahlbadezimmer: [null as any],
-    wc: [''],
-    aussenstellplatz: [''],
-    boden: [''],
-    fenster: [''],
-    innenturen: [''],
-    kuchemitfenster: [''],
-    kabelanschluss: [''],
-
-    // Step 6: Accessibility
-    betreuteswohnen: [''],
-    seniorengerechtes: [''],
-    rollstuhlgerecht: [''],
-    teilung: [''],
-
-    // Step 7: Location & Notes
-    lage: [''],
-    infrastruktur: [''],
-    verkehr: [''],
-    autobahnauffahrt: [null as any],
-    haltestelle: [null as any],
-    absprachemitihnen: ['']
-  });
-
-  steps: StepConfig[] = [
-    {
-      id: 0,
-      title: 'Basis Info',
-      sections: [
-        {
-          id: 'basic-info',
-          title: 'Grundinformation',
-          fields: [
-            { name: 'termin', label: 'Termin', type: 'text' },
-            { name: 'immobilienberater', label: 'Immobilienberater', type: 'text' },
-            { name: 'herkunft', label: 'Herkunft / Tippgeber', type: 'textarea', rows: 2 }
-          ]
-        }
-      ]
-    },
-    {
-      id: 1,
-      title: 'Eigentümer & Kontakt',
-      sections: [
-        {
-          id: 'owner-contact',
-          title: 'Kontaktinformationen',
-          fields: [
-            { name: 'name1', label: 'Name Eigentümer', type: 'text' },
-            { name: 'adresseobjekt', label: 'Adresse Objekt *', type: 'text', required: true },
-            { name: 'telefon1', label: 'Telefon Privat', type: 'text' },
-            { name: 'email', label: 'E-Mail Adresse', type: 'email' },
-            { name: 'verwaltung', label: 'Verwaltung', type: 'text' }
-          ]
-        }
-      ]
-    },
-    {
-      id: 2,
-      title: 'Preis & Größen',
-      sections: [
-        {
-          id: 'pricing',
-          title: 'Preisvorstellungen',
-          fields: [
-            { name: 'eigentumers', label: 'Preisvorstellung Eigentümer (€)', type: 'number' },
-            { name: 'stellplatz', label: 'Preis inkl. Stellplatz (€)', type: 'number' },
-            { name: 'einbaukuche', label: 'Preis inkl. Einbauküche (€)', type: 'number' }
-          ]
-        },
-        {
-          id: 'sizes',
-          title: 'Objekttyp & Größen',
-          fields: [
-            { name: 'objektart', label: 'Objektart', type: 'text' },
-            { name: 'baujahr', label: 'Baujahr', type: 'number', min: 1800, max: 2026 },
-            { name: 'wohnflache', label: 'Wohnfläche (m²)', type: 'number' },
-            { name: 'anzahizimmer', label: 'Anzahl Zimmer', type: 'number' },
-            { name: 'nutzflache', label: 'Nutzfläche (m²)', type: 'number' }
-          ]
-        }
-      ]
-    },
-    {
-      id: 3,
-      title: 'Gebäude & Bauweise',
-      sections: [
-        {
-          id: 'property-details',
-          title: 'Grundstück & Bezug',
-          fields: [
-            { name: 'grundstuckgrosse', label: 'Grundstückgröße (m²)', type: 'number' },
-            { name: 'bezugmoglichab', label: 'Bezugmöglichkeit ab', type: 'text' },
-            { name: 'denkmalschutz', label: 'Denkmalschutz', type: 'text' },
-            { name: 'erbbaurecht', label: 'Erbbaurecht', type: 'text' }
-          ]
-        },
-        {
-          id: 'construction',
-          title: 'Bauweise & Zustand',
-          fields: [
-            { name: 'bauweise', label: 'Bauweise', type: 'text' },
-            { name: 'aussenfassade', label: 'Außenfassade', type: 'text' },
-            { name: 'warmedammung', label: 'Wärmedämmung', type: 'text' },
-            { name: 'baustil', label: 'Baustil', type: 'text' },
-            { name: 'keller', label: 'Keller', type: 'text' },
-            { name: 'zustand', label: 'Zustand', type: 'text' },
-            { name: 'elektrikausbaujahr', label: 'Elektrik (Baujahr)', type: 'number' }
-          ]
-        }
-      ]
-    },
-    {
-      id: 4,
-      title: 'Ausstattung & Einheit',
-      sections: [
-        {
-          id: 'unit-info',
-          title: 'Wohneinheit',
-          fields: [
-            { name: 'balkonanzahl', label: 'Balkon Anzahl', type: 'number' },
-            { name: 'etage', label: 'Etage', type: 'number' },
-            { name: 'etagezahigesamt', label: 'Etagenzahl gesamt', type: 'number' },
-            { name: 'anzahiwohneinheiten', label: 'Wohneinheiten gesamt', type: 'number' }
-          ]
-        },
-        {
-          id: 'heating-energy',
-          title: 'Heizung & Energie',
-          fields: [
-            { name: 'heizung', label: 'Heizung', type: 'text' },
-            { name: 'befeuereng', label: 'Befeuerung', type: 'text' },
-            { name: 'warmwasserversorgung', label: 'Warmwasserversorgung', type: 'text' }
-          ]
-        },
-        {
-          id: 'interior',
-          title: 'Innenausstattung',
-          fields: [
-            { name: 'badmitfenster', label: 'Bad mit Fenster', type: 'text' },
-            { name: 'anzahlbadezimmer', label: 'Anzahl Badezimmer', type: 'number' },
-            { name: 'boden', label: 'Boden', type: 'text' },
-            { name: 'innenturen', label: 'Innentüren', type: 'text' },
-            { name: 'fenster', label: 'Fenster (Beschreibung)', type: 'textarea', rows: 2 }
-          ]
-        }
-      ]
-    },
-    {
-      id: 5,
-      title: 'Barrierefreiheit',
-      sections: [
-        {
-          id: 'accessibility',
-          title: 'Barrierefreiheit & Besonderheiten',
-          fields: [
-            { name: 'betreuteswohnen', label: 'Betreutes Wohnen', type: 'text' },
-            { name: 'seniorengerechtes', label: 'Seniorengerechtes Wohnen', type: 'text' },
-            { name: 'rollstuhlgerecht', label: 'Rollstuhlgerecht', type: 'text' },
-            { name: 'teilung', label: 'Teilung möglich', type: 'text' }
-          ]
-        }
-      ]
-    },
-    {
-      id: 6,
-      title: 'Lage & Abschluss',
-      sections: [
-        {
-          id: 'location-infrastructure',
-          title: 'Lage & Infrastruktur',
-          fields: [
-            { name: 'lage', label: 'Lage', type: 'textarea', rows: 2 },
-            { name: 'verkehr', label: 'Verkehrsanbindung', type: 'textarea', rows: 2 },
-            { name: 'autobahnauffahrt', label: 'Fahrminuten bis Autobahn', type: 'number' },
-            { name: 'haltestelle', label: 'Fußminuten bis ÖPNV', type: 'number' },
-            { name: 'infrastruktur', label: 'Infrastruktur', type: 'textarea', rows: 2 },
-            { name: 'absprachemitihnen', label: 'Absprache Fotos / Mieter', type: 'textarea', rows: 2 }
-          ]
-        }
-      ]
-    }
+  objektartOptions = [
+    'Einfamilienhaus','Mehrfamilienhaus','Eigentumswohnung','Doppelhaushälfte',
+    'Reihenhaus','Bungalow','Villa','Gewerbeobjekt','Grundstück','Sonstiges'
   ];
 
-  constructor() {
-    // Initialize open sections (first section of each step open by default)
-    this.steps.forEach(step => {
-      if (step.sections.length > 0) {
-        this.openSections[step.sections[0].id] = true;
+  form!: FormGroup;
+
+  get currentStepDef(): StepDef {
+    return STEPS[this.currentStepIndex];
+  }
+
+  // ── Review section definitions ─────────────────────────────────────────────
+  get reviewSections() {
+    return [
+      {
+        label: 'Basis', stepIndex: 0, group: 'basicInfo',
+        fields: [
+          { label: 'Adresse', key: 'adresseobjekt' },
+          { label: 'Objektart', key: 'objektart' },
+          { label: 'Nutzungsart', key: 'nutzungsart' },
+          { label: 'Termin', key: 'termin' },
+          { label: 'Berater', key: 'immobilienberater' },
+        ]
+      },
+      {
+        label: 'Kontakt', stepIndex: 1, group: 'kontakt',
+        fields: [
+          { label: 'Name', key: 'name1' },
+          { label: 'Telefon', key: 'telefon1' },
+          { label: 'E-Mail', key: 'email' },
+        ]
+      },
+      {
+        label: 'Größen', stepIndex: 2, group: 'groessen',
+        fields: [
+          { label: 'Wohnfläche', key: 'wohnflache' },
+          { label: 'Zimmer', key: 'anzahizimmer' },
+          { label: 'Grundstück', key: 'grundstuckgrosse' },
+        ]
+      },
+      {
+        label: 'Gebäude', stepIndex: 3, group: 'gebaude',
+        fields: [
+          { label: 'Baujahr', key: 'baujahr' },
+          { label: 'Bauweise', key: 'bauweise' },
+          { label: 'Zustand', key: 'zustand' },
+        ]
+      },
+      {
+        label: 'Ausstattung', stepIndex: 4, group: 'ausstattung',
+        fields: [
+          { label: 'Heizung', key: 'heizung' },
+          { label: 'Boden', key: 'boden' },
+          { label: 'Fenster', key: 'fenster' },
+        ]
+      },
+      {
+        label: 'Lage', stepIndex: 5, group: 'lage',
+        fields: [
+          { label: 'Lage', key: 'lage' },
+          { label: 'Infrastruktur', key: 'infrastruktur' },
+          { label: 'Verkehr', key: 'verkehr' },
+        ]
       }
-    });
+    ];
   }
 
   ngOnInit(): void {
-    this.editId = this.route.snapshot.queryParamMap.get('id') ?
-      parseInt(this.route.snapshot.queryParamMap.get('id')!) : null;
-
-    if (this.editId) {
-      this.loading = true;
-      this.api.getProperty(this.editId).subscribe({
-        next: (prop) => {
-          this.loading = false;
-          this.form.patchValue(prop);
-        },
-        error: (err) => {
-          this.loading = false;
-          this.snack.open('Objekt konnte nicht geladen werden.', 'OK', { duration: 5000 });
-          this.router.navigate(['/objekte']);
-        }
+    this.buildForm();
+    const idParam = this.route.snapshot.paramMap.get('id');
+    if (idParam) {
+      this.isEdit    = true;
+      this.propertyId = +idParam;
+      this.loading   = true;
+      this.api.getProperty(this.propertyId).subscribe({
+        next: p => { this.patchForm(p); this.loading = false; },
+        error: ()  => { this.loading = false; }
       });
     }
   }
 
-  getControl(fieldName: string): FormControl {
-    return this.form.get(fieldName) as FormControl;
+  // ── Form builder ────────────────────────────────────────────────────────────
+  private buildForm(): void {
+    this.form = this.fb.group({
+      basicInfo: this.fb.group({
+        adresseobjekt:    ['', Validators.required],
+        objektart:        [null],
+        nutzungsart:      [null],
+        termin:           [null],
+        immobilienberater:[null],
+        herkunft:         [null],
+        verwaltung:       [null],
+        wurdedieimmobilie:[null],
+        liegtbereits:     [null],
+        denkmalschutz:    [null],
+        bezugmoglichab:   [null],
+        absprachemitihnen:[null],
+      }),
+      kontakt: this.fb.group({
+        name1:      [null],
+        telefon1:   [null],
+        email:      [null],
+        eigentumers:[null],
+      }),
+      groessen: this.fb.group({
+        wohnflache:        [null],
+        anzahizimmer:      [null],
+        nutzflache:        [null],
+        grundstuckgrosse:  [null],
+        etage:             [null],
+        etagenzahigesamt:  [null],
+        anzahiwohneinheiten:[null],
+        balkonanzahl:      [null],
+        anzahlbadezimmer:  [null],
+        stellplatz:        [null],
+        einbaukuche:       [null],
+        wohneinheiten:     [null],
+      }),
+      gebaude: this.fb.group({
+        baujahr:           [null],
+        bauweise:          [null],
+        zustand:           [null],
+        aussenfassade:     [null],
+        warmedammung:      [null],
+        baustil:           [null],
+        keller:            [null],
+        elektrikausbaujahr:[null],
+        fischalter:        [null],
+        personenuafzug:    [null],
+        garage:            [null],
+        gemeinschaftliche: [null],
+        erbbaurecht:       [null],
+      }),
+      ausstattung: this.fb.group({
+        heizung:            [null],
+        befeuereng:         [null],
+        warmwasserversorgung:[null],
+        boden:              [null],
+        fenster:            [null],
+        badmitfenster:      [null],
+        wc:                 [null],
+        aussenstellplatz:   [null],
+        innenturen:         [null],
+        kuchemitfenster:    [null],
+        betreuteswohnen:    [null],
+        seniorengerechtes:  [null],
+        rollstuhlgerecht:   [null],
+        kabelanschluss:     [null],
+        teilung:            [null],
+      }),
+      lage: this.fb.group({
+        lage:              [null],
+        infrastruktur:     [null],
+        verkehr:           [null],
+        autobahnauffahrt:  [null],
+        haltestelle:       [null],
+      }),
+    });
   }
 
-  getStepRange(): number[] {
-    return Array.from({ length: this.steps.length }, (_, i) => i);
+  // ── Patch form from API response ────────────────────────────────────────────
+  private patchForm(p: any): void {
+    this.form.patchValue({
+      basicInfo: {
+        adresseobjekt:    p.adresseobjekt,
+        objektart:        p.objektart,
+        nutzungsart:      p.nutzungsart,
+        termin:           p.termin,
+        immobilienberater:p.immobilienberater,
+        herkunft:         p.herkunft,
+        verwaltung:       p.verwaltung,
+        wurdedieimmobilie:p.wurdedieimmobilie,
+        liegtbereits:     p.liegtbereits,
+        denkmalschutz:    p.denkmalschutz,
+        bezugmoglichab:   p.bezugmoglichab,
+        absprachemitihnen:p.absprachemitihnen,
+      },
+      kontakt: {
+        name1:     p.name1,
+        telefon1:  p.telefon1,
+        email:     p.email,
+        eigentumers:p.eigentumers,
+      },
+      groessen: {
+        wohnflache:         p.wohnflache,
+        anzahizimmer:       p.anzahizimmer,
+        nutzflache:         p.nutzflache,
+        grundstuckgrosse:   p.grundstuckgrosse,
+        etage:              p.etage,
+        etagenzahigesamt:   p.etagenzahigesamt,
+        anzahiwohneinheiten:p.anzahiwohneinheiten,
+        balkonanzahl:       p.balkonanzahl,
+        anzahlbadezimmer:   p.anzahlbadezimmer,
+        stellplatz:         p.stellplatz,
+        einbaukuche:        p.einbaukuche,
+        wohneinheiten:      p.wohneinheiten,
+      },
+      gebaude: {
+        baujahr:           p.baujahr,
+        bauweise:          p.bauweise,
+        zustand:           p.zustand,
+        aussenfassade:     p.aussenfassade,
+        warmedammung:      p.warmedammung,
+        baustil:           p.baustil,
+        keller:            p.keller,
+        elektrikausbaujahr:p.elektrikausbaujahr,
+        fischalter:        p.fischalter,
+        personenuafzug:    p.personenuafzug,
+        garage:            p.garage,
+        gemeinschaftliche: p.gemeinschaftliche,
+        erbbaurecht:       p.erbbaurecht,
+      },
+      ausstattung: {
+        heizung:             p.heizung,
+        befeuereng:          p.befeuereng,
+        warmwasserversorgung:p.warmwasserversorgung,
+        boden:               p.boden,
+        fenster:             p.fenster,
+        badmitfenster:       p.badmitfenster,
+        wc:                  p.wc,
+        aussenstellplatz:    p.aussenstellplatz,
+        innenturen:          p.innenturen,
+        kuchemitfenster:     p.kuchemitfenster,
+        betreuteswohnen:     p.betreuteswohnen,
+        seniorengerechtes:   p.seniorengerechtes,
+        rollstuhlgerecht:    p.rollstuhlgerecht,
+        kabelanschluss:      p.kabelanschluss,
+        teilung:             p.teilung,
+      },
+      lage: {
+        lage:             p.lage,
+        infrastruktur:    p.infrastruktur,
+        verkehr:          p.verkehr,
+        autobahnauffahrt: p.autobahnauffahrt,
+        haltestelle:      p.haltestelle,
+      },
+    });
   }
 
-  getAllSections(): SectionConfig[] {
-    return this.steps.flatMap(s => s.sections);
-  }
-
-  toggleSection(sectionId: string): void {
-    this.openSections[sectionId] = !this.openSections[sectionId];
-  }
-
-  goToStep(step: number): void {
-    if (step >= 0 && step < this.steps.length) {
-      this.currentStep = step;
-      // Open first section of the new step
-      const firstSection = this.steps[step].sections[0];
-      if (firstSection) {
-        this.openSections[firstSection.id] = true;
-      }
-    }
-  }
-
-  prevStep(): void {
-    if (this.currentStep > 0) {
-      this.goToStep(this.currentStep - 1);
-    }
-  }
-
-  nextStep(): void {
-    if (this.currentStep === this.steps.length - 1) {
+  // ── Navigation ──────────────────────────────────────────────────────────────
+  next(): void {
+    if (this.currentStepIndex === STEPS.length - 1) {
       this.submit();
-    } else if (this.currentStep < this.steps.length - 1) {
-      this.goToStep(this.currentStep + 1);
+      return;
+    }
+    this.completedSteps.add(STEPS[this.currentStepIndex].key);
+    this.currentStepIndex++;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  back(): void {
+    if (this.currentStepIndex > 0) {
+      this.currentStepIndex--;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 
-  goBack(): void {
-    this.router.navigate(['/objekte']);
+  goToStep(index: number): void {
+    this.currentStepIndex = index;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  // ── Bottom-sheet navigator ──────────────────────────────────────────────────
+  openNavigator(): void {
+    const ref = this.sheet.open(StepNavigatorSheetComponent);
+    const instance = ref.instance as StepNavigatorSheetComponent;
+    instance.currentStep    = this.currentStepIndex;
+    instance.completedSteps = this.completedSteps;
+    ref.afterDismissed().subscribe((index: number | undefined) => {
+      if (index !== undefined && index !== null) {
+        this.goToStep(index);
+      }
+    });
+  }
+
+  // ── Collapsible ─────────────────────────────────────────────────────────────
+  toggleSection(key: string): void {
+    if (this.openSections.has(key)) {
+      this.openSections.delete(key);
+    } else {
+      this.openSections.add(key);
+    }
+  }
+
+  // ── Review helpers ──────────────────────────────────────────────────────────
+  getFieldValue(groupName: string, key: string): string {
+    const val = this.form.get(groupName)?.get(key)?.value;
+    if (val === null || val === undefined || val === '') return '';
+    return String(val);
+  }
+
+  // ── Submit ──────────────────────────────────────────────────────────────────
   submit(): void {
-    if (this.form.get('adresseobjekt')!.invalid) {
-      this.snack.open('Bitte Adresse Objekt eingeben.', 'OK', { duration: 4000 });
+    const bi = this.form.get('basicInfo')!;
+    if (bi.get('adresseobjekt')?.invalid) {
+      this.goToStep(0);
+      this.snack.open('Bitte Adresse angeben.', 'OK', { duration: 3000, panelClass: 'snack-error' });
       return;
     }
 
-    this.loading = true;
-    const raw = this.form.getRawValue();
-    const payload: any = {};
+    this.saving = true;
+    const req = this.buildRequest();
 
-    for (const [key, value] of Object.entries(raw)) {
-      payload[key] = value === '' ? null : value;
-    }
+    const obs = this.isEdit && this.propertyId
+      ? this.api.updateProperty(this.propertyId, req)
+      : this.api.createProperty(req);
 
-    const request$ = this.editId
-      ? this.api.updateProperty(this.editId, payload)
-      : this.api.createProperty(payload);
-
-    request$.subscribe({
-      next: (res) => {
-        this.loading = false;
-        const msg = this.editId
-          ? `Objekt #${res.id} aktualisiert.`
-          : `Objekt gespeichert.`;
-        this.snack.open(msg, 'OK', { duration: 5000, panelClass: ['snack-success'] });
+    obs.subscribe({
+      next: () => {
+        this.saving = false;
+        this.snack.open(
+          this.isEdit ? 'Objekt gespeichert.' : 'Objekt angelegt.',
+          'OK', { duration: 3000, panelClass: 'snack-success' }
+        );
         this.router.navigate(['/objekte']);
       },
-      error: (err) => {
-        this.loading = false;
-        const msg = err?.error?.message ?? err?.message ?? 'Unbekannter Fehler';
-        this.snack.open(`Fehler: ${msg}`, 'OK', { duration: 8000, panelClass: ['snack-error'] });
+      error: () => {
+        this.saving = false;
+        this.snack.open('Fehler beim Speichern.', 'OK', { duration: 4000, panelClass: 'snack-error' });
       }
     });
+  }
+
+  private buildRequest(): PropertyRequest {
+    const v = this.form.value;
+    const bi = v.basicInfo;
+    const kt = v.kontakt;
+    const gr = v.groessen;
+    const gb = v.gebaude;
+    const au = v.ausstattung;
+    const la = v.lage;
+
+    const n = (val: any): number | null => (val !== null && val !== '' && val !== undefined) ? +val : null;
+    const s = (val: any): string | null => (val !== null && val !== '' && val !== undefined) ? String(val) : null;
+
+    return {
+      adresseobjekt:      bi.adresseobjekt,
+      objektart:          s(bi.objektart),
+      nutzungsart:        s(bi.nutzungsart),
+      termin:             s(bi.termin),
+      immobilienberater:  s(bi.immobilienberater),
+      herkunft:           s(bi.herkunft),
+      verwaltung:         s(bi.verwaltung),
+      wurdedieimmobilie:  s(bi.wurdedieimmobilie),
+      liegtbereits:       s(bi.liegtbereits),
+      denkmalschutz:      s(bi.denkmalschutz),
+      bezugmoglichab:     s(bi.bezugmoglichab),
+      absprachemitihnen:  s(bi.absprachemitihnen),
+      name1:              s(kt.name1),
+      telefon1:           s(kt.telefon1),
+      email:              s(kt.email),
+      eigentumers:        n(kt.eigentumers),
+      wohnflache:         n(gr.wohnflache),
+      anzahizimmer:       n(gr.anzahizimmer),
+      nutzflache:         n(gr.nutzflache),
+      grundstuckgrosse:   n(gr.grundstuckgrosse),
+      etage:              n(gr.etage),
+      etagenzahigesamt:   n(gr.etagenzahigesamt),
+      anzahiwohneinheiten:n(gr.anzahiwohneinheiten),
+      balkonanzahl:       n(gr.balkonanzahl),
+      anzahlbadezimmer:   n(gr.anzahlbadezimmer),
+      stellplatz:         n(gr.stellplatz),
+      einbaukuche:        n(gr.einbaukuche),
+      wohneinheiten:      s(gr.wohneinheiten),
+      baujahr:            n(gb.baujahr),
+      bauweise:           s(gb.bauweise),
+      zustand:            s(gb.zustand),
+      aussenfassade:      s(gb.aussenfassade),
+      warmedammung:       s(gb.warmedammung),
+      baustil:            s(gb.baustil),
+      keller:             s(gb.keller),
+      elektrikausbaujahr: n(gb.elektrikausbaujahr),
+      fischalter:         s(gb.fischalter),
+      personenuafzug:     s(gb.personenuafzug),
+      garage:             s(gb.garage),
+      gemeinschaftliche:  s(gb.gemeinschaftliche),
+      erbbaurecht:        s(gb.erbbaurecht),
+      heizung:            s(au.heizung),
+      befeuereng:         s(au.befeuereng),
+      warmwasserversorgung:s(au.warmwasserversorgung),
+      boden:              s(au.boden),
+      fenster:            s(au.fenster),
+      badmitfenster:      s(au.badmitfenster),
+      wc:                 s(au.wc),
+      aussenstellplatz:   s(au.aussenstellplatz),
+      innenturen:         s(au.innenturen),
+      kuchemitfenster:    s(au.kuchemitfenster),
+      betreuteswohnen:    s(au.betreuteswohnen),
+      seniorengerechtes:  s(au.seniorengerechtes),
+      rollstuhlgerecht:   s(au.rollstuhlgerecht),
+      kabelanschluss:     s(au.kabelanschluss),
+      teilung:            s(au.teilung),
+      lage:               s(la.lage),
+      infrastruktur:      s(la.infrastruktur),
+      verkehr:            s(la.verkehr),
+      autobahnauffahrt:   n(la.autobahnauffahrt),
+      haltestelle:        n(la.haltestelle),
+    };
   }
 }
 
