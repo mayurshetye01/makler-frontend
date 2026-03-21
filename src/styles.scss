@@ -86,6 +86,25 @@ mat-toolbar.mat-toolbar {
   box-shadow: 0 2px 12px rgba(0,0,0,0.4) !important;
 }
 
+mat-toolbar.mat-toolbar a,
+mat-toolbar.mat-toolbar button,
+mat-toolbar.mat-toolbar .mat-mdc-button,
+mat-toolbar.mat-toolbar .mdc-button__label,
+mat-toolbar.mat-toolbar .mat-mdc-icon-button mat-icon {
+  color: #ffffff !important;
+}
+
+/* Force MDC button labels inside toolbar to white */
+mat-toolbar .mdc-button .mdc-button__label,
+mat-toolbar .mat-mdc-button .mdc-button__label,
+mat-toolbar .mat-mdc-button:not(:disabled) {
+  color: rgba(255,255,255,0.85) !important;
+}
+
+mat-toolbar .mat-mdc-button:not(:disabled):hover {
+  color: #ffffff !important;
+}
+
 .active-link {
   border-bottom: 2px solid var(--brand-accent) !important;
   color: var(--brand-accent) !important;

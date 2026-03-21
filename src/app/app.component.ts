@@ -57,19 +57,22 @@ import { MatMenuModule } from '@angular/material/menu';
       white-space: nowrap;
       letter-spacing: 0.03em;
     }
-    a[mat-button] {
-      color: rgba(255,255,255,0.85);
+    a[mat-button],
+    a[mat-button] .mdc-button__label {
+      color: rgba(255,255,255,0.85) !important;
       font-size: 13px;
       font-weight: 500;
       letter-spacing: 0.03em;
       border-radius: 4px;
       transition: color 0.15s;
     }
-    a[mat-button]:hover {
-      color: #e8c878;
+    a[mat-button]:hover,
+    a[mat-button]:hover .mdc-button__label {
+      color: #e8c878 !important;
       background: rgba(255,255,255,0.06) !important;
     }
-    .active-link {
+    .active-link,
+    .active-link .mdc-button__label {
       color: #e8c878 !important;
       border-bottom: 2px solid #c9a84c !important;
     }
