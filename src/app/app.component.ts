@@ -42,20 +42,53 @@ import { MatMenuModule } from '@angular/material/menu';
     </footer>
   `,
   styles: [`
-    mat-toolbar { position: sticky; top: 0; z-index: 100; min-height: 56px; }
-    .brand-link { color: white; text-decoration: none; font-size: 16px; font-weight: 600; white-space: nowrap; }
-    a[mat-button] { color: white; }
-    .active-link { border-bottom: 2px solid white; }
-    footer { text-align: center; padding: 20px 16px; color: #888; font-size: 12px; }
-
-    .mobile-menu-btn { display: none; color: white; }
-    .desktop-nav { display: flex; }
+    mat-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      min-height: 56px;
+      background: #1a1a2e !important;
+    }
+    .brand-link {
+      color: #e8c878;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: 0.03em;
+    }
+    a[mat-button] {
+      color: rgba(255,255,255,0.85);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      border-radius: 4px;
+      transition: color 0.15s;
+    }
+    a[mat-button]:hover {
+      color: #e8c878;
+      background: rgba(255,255,255,0.06) !important;
+    }
+    .active-link {
+      color: #e8c878 !important;
+      border-bottom: 2px solid #c9a84c !important;
+    }
+    footer {
+      text-align: center;
+      padding: 20px 16px;
+      color: #6b7280;
+      font-size: 12px;
+      border-top: 1px solid #e0e0e6;
+      margin-top: 32px;
+    }
+    .mobile-menu-btn { display: none; color: rgba(255,255,255,0.85); }
+    .desktop-nav { display: flex; align-items: center; }
 
     @media (max-width: 600px) {
       .desktop-nav { display: none; }
       .mobile-menu-btn { display: inline-flex; }
-      .brand-link { font-size: 15px; }
-      mat-toolbar { min-height: 48px; padding: 0 8px; }
+      .brand-link { font-size: 14px; }
+      mat-toolbar { min-height: 48px; padding: 0 8px !important; }
     }
   `]
 })

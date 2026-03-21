@@ -160,38 +160,46 @@ import { ApiService, PropertyResponse } from '../core/api.service';
       gap: 8px;
     }
     .data-row { cursor: pointer; }
-    .data-row:hover { background: #f5f5f5; }
-    :host ::ng-deep .chip-draft    { background: #fff3e0 !important; color: #e65100 !important; }
-    :host ::ng-deep .chip-synced   { background: #e8f5e9 !important; color: #2e7d32 !important; }
-    :host ::ng-deep .chip-error    { background: #ffebee !important; color: #c62828 !important; }
+    .data-row:hover { background: #fafaf7 !important; }
+
+    :host ::ng-deep .chip-draft   { background: #fef3c7 !important; color: #92400e !important; border: 1px solid #fde68a !important; font-weight:600 !important; }
+    :host ::ng-deep .chip-synced  { background: #d1fae5 !important; color: #065f46 !important; border: 1px solid #a7f3d0 !important; font-weight:600 !important; }
+    :host ::ng-deep .chip-error   { background: #fee2e2 !important; color: #991b1b !important; border: 1px solid #fca5a5 !important; font-weight:600 !important; }
 
     .table-scroll-wrapper {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       width: 100%;
+      border-radius: 8px;
+      border: 1px solid #e0e0e6;
     }
 
     /* Mobile card list */
     .mobile-row-card {
-      border: 1px solid #e0e0e0;
+      border: 1px solid #e0e0e6;
+      border-left: 3px solid #c9a84c;
       border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
       cursor: pointer;
       background: #fff;
-      transition: box-shadow 0.15s;
+      transition: box-shadow 0.15s, transform 0.1s;
     }
-    .mobile-row-card:active { box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .mobile-row-card:active {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      transform: scale(0.99);
+    }
     .mobile-row-main {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .mobile-row-address {
-      font-weight: 500;
+      font-weight: 600;
       font-size: 14px;
+      color: #1a1a2e;
       flex: 1;
       line-height: 1.3;
     }
@@ -200,13 +208,16 @@ import { ApiService, PropertyResponse } from '../core/api.service';
       flex-wrap: wrap;
       gap: 8px;
       font-size: 12px;
-      color: #666;
-      margin-bottom: 4px;
+      color: #6b7280;
+      margin-bottom: 6px;
     }
     .mobile-row-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      border-top: 1px solid #f3f4f6;
+      padding-top: 6px;
+      margin-top: 2px;
     }
 
     @media (max-width: 600px) {
@@ -214,9 +225,7 @@ import { ApiService, PropertyResponse } from '../core/api.service';
         flex-direction: column;
         align-items: flex-start;
       }
-      .list-header button {
-        width: 100%;
-      }
+      .list-header button { width: 100%; }
     }
   `]
 })

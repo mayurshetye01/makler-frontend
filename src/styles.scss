@@ -1,50 +1,160 @@
 @use '@angular/material' as mat;
 
-// Pre-built M3 theme — no SCSS palette functions needed in Material 19
 @include mat.core();
 
+/* ── Brand tokens ─────────────────────────────────────────────── */
+:root {
+  --brand-dark:   #1a1a2e;   /* deep navy-black (header/toolbar) */
+  --brand-mid:    #16213e;   /* slightly lighter for hover */
+  --brand-gold:   #c9a84c;   /* warm gold accent */
+  --brand-gold-l: #e8c878;   /* lighter gold for hover */
+  --brand-bg:     #f7f7f8;   /* off-white page background */
+  --brand-surface:#ffffff;
+  --brand-border: #e0e0e6;
+  --brand-text:   #1a1a2e;
+  --brand-muted:  #6b7280;
+  --brand-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --brand-shadow-hover: 0 6px 20px rgba(0,0,0,0.13);
+  --brand-radius: 10px;
+}
+
+/* ── Reset / base ─────────────────────────────────────────────── */
 html, body {
   height: 100%;
   margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
-  background: #f5f5f5;
+  font-family: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--brand-bg);
+  color: var(--brand-text);
   overflow-x: hidden;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
+/* ── Page layout ─────────────────────────────────────────────── */
 .page-container {
   max-width: 1100px;
-  margin: 16px auto;
-  padding: 0 12px;
+  margin: 20px auto;
+  padding: 0 16px;
 }
 
 .full-width { width: 100%; }
 .spacer { flex: 1 1 auto; }
 
-mat-card { margin-bottom: 16px; }
-
-.status-chip-PENDING  { background: #fff3cd !important; color: #856404 !important; }
-.status-chip-SIGNED   { background: #d1e7dd !important; color: #0f5132 !important; }
-.status-chip-DECLINED { background: #f8d7da !important; color: #842029 !important; }
-.status-chip-DRAFT        { background: #e2e3e5 !important; color: #41464b !important; }
-.status-chip-SYNCED_TO_ONOFFICE { background: #cfe2ff !important; color: #084298 !important; }
-.status-chip-LISTED   { background: #d1e7dd !important; color: #0f5132 !important; }
-
-.form-section-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: #333;
-  margin: 16px 0 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid #e0e0e0;
-  padding-bottom: 4px;
+/* ── Cards ────────────────────────────────────────────────────── */
+mat-card,
+.mat-mdc-card {
+  margin-bottom: 20px;
+  border-radius: var(--brand-radius) !important;
+  box-shadow: var(--brand-shadow) !important;
+  border: 1px solid var(--brand-border);
+  background: var(--brand-surface) !important;
+  transition: box-shadow 0.2s ease;
 }
 
+mat-card:hover,
+.mat-mdc-card:hover {
+  box-shadow: var(--brand-shadow-hover) !important;
+}
+
+mat-card-header,
+.mat-mdc-card-header {
+  border-bottom: 1px solid var(--brand-border);
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+}
+
+mat-card-title,
+.mat-mdc-card-title {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: var(--brand-dark) !important;
+  letter-spacing: 0.01em;
+}
+
+mat-card-subtitle,
+.mat-mdc-card-subtitle {
+  color: var(--brand-muted) !important;
+  font-size: 12px !important;
+}
+
+/* ── Toolbar / header ─────────────────────────────────────────── */
+mat-toolbar.mat-toolbar {
+  background: var(--brand-dark) !important;
+  color: #fff !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25) !important;
+}
+
+/* Active nav link indicator */
+.active-link {
+  border-bottom: 2px solid var(--brand-gold) !important;
+  color: var(--brand-gold) !important;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+/* Primary flat buttons → gold */
+button[mat-flat-button][color="primary"],
+a[mat-flat-button][color="primary"] {
+  background-color: var(--brand-gold) !important;
+  color: var(--brand-dark) !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+  letter-spacing: 0.02em;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+button[mat-flat-button][color="primary"]:hover,
+a[mat-flat-button][color="primary"]:hover {
+  background-color: var(--brand-gold-l) !important;
+  box-shadow: 0 2px 8px rgba(201,168,76,0.35) !important;
+}
+
+/* Stroked buttons */
+button[mat-stroked-button],
+a[mat-stroked-button] {
+  border-color: var(--brand-dark) !important;
+  color: var(--brand-dark) !important;
+  border-radius: 6px !important;
+  font-weight: 500 !important;
+}
+
+/* Icon buttons */
+button[mat-icon-button] {
+  color: var(--brand-dark) !important;
+}
+
+button[mat-icon-button][color="primary"] {
+  color: var(--brand-gold) !important;
+}
+
+/* ── Form fields ─────────────────────────────────────────────── */
+.mat-mdc-form-field-subscript-wrapper {
+  margin-top: 2px;
+}
+
+/* Outline border color */
+:host ::ng-deep .mat-mdc-text-field-wrapper .mdc-notched-outline__leading,
+:host ::ng-deep .mat-mdc-text-field-wrapper .mdc-notched-outline__notch,
+:host ::ng-deep .mat-mdc-text-field-wrapper .mdc-notched-outline__trailing {
+  border-color: var(--brand-border) !important;
+}
+
+/* ── Section titles ───────────────────────────────────────────── */
+.form-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--brand-gold);
+  margin: 18px 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #f0e8d0;
+}
+
+/* ── Form rows ────────────────────────────────────────────────── */
 .form-row {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
-
   mat-form-field { flex: 1 1 220px; }
 }
 
@@ -55,43 +165,123 @@ mat-card { margin-bottom: 16px; }
   flex-wrap: wrap;
 }
 
-// Snack colours
-.snack-success .mdc-snackbar__surface { background: #2e7d32 !important; }
-.snack-error   .mdc-snackbar__surface { background: #c62828 !important; }
+/* ── Tables ───────────────────────────────────────────────────── */
+.mat-mdc-header-row {
+  background: #f9f8f6 !important;
+}
 
-// Responsive table wrapper (used for vertraege/dokumente tables)
+.mat-mdc-header-cell {
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  color: var(--brand-muted) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid var(--brand-border) !important;
+}
+
+.mat-mdc-row:hover {
+  background: #fafaf7 !important;
+}
+
+.mat-mdc-row {
+  border-bottom: 1px solid var(--brand-border) !important;
+}
+
 .table-scroll-wrapper {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   width: 100%;
+  border-radius: var(--brand-radius);
+  border: 1px solid var(--brand-border);
 }
 
-// ── Mobile overrides ─────────────────────────────────────────────────────────
+/* ── Status chips ─────────────────────────────────────────────── */
+.status-chip-PENDING           { background: #fef3c7 !important; color: #92400e !important; font-weight: 600 !important; border: 1px solid #fde68a !important; }
+.status-chip-SIGNED            { background: #d1fae5 !important; color: #065f46 !important; font-weight: 600 !important; border: 1px solid #a7f3d0 !important; }
+.status-chip-DECLINED          { background: #fee2e2 !important; color: #991b1b !important; font-weight: 600 !important; border: 1px solid #fca5a5 !important; }
+.status-chip-DRAFT             { background: #f3f4f6 !important; color: #374151 !important; font-weight: 600 !important; border: 1px solid #d1d5db !important; }
+.status-chip-SYNCED_TO_ONOFFICE{ background: #dbeafe !important; color: #1e40af !important; font-weight: 600 !important; border: 1px solid #93c5fd !important; }
+.status-chip-LISTED            { background: #d1fae5 !important; color: #065f46 !important; font-weight: 600 !important; border: 1px solid #a7f3d0 !important; }
+
+/* mat-chip base size */
+.mat-mdc-chip {
+  font-size: 11px !important;
+  height: 22px !important;
+  border-radius: 4px !important;
+}
+
+/* ── Snackbar ─────────────────────────────────────────────────── */
+.snack-success .mdc-snackbar__surface { background: #065f46 !important; }
+.snack-error   .mdc-snackbar__surface { background: #991b1b !important; }
+
+/* ── Stepper ──────────────────────────────────────────────────── */
+.mat-step-header .mat-step-icon-selected {
+  background-color: var(--brand-gold) !important;
+  color: var(--brand-dark) !important;
+}
+.mat-step-header .mat-step-icon-state-done {
+  background-color: #065f46 !important;
+}
+.mat-step-label-active {
+  color: var(--brand-dark) !important;
+  font-weight: 600 !important;
+}
+
+/* ── Mat select / option ──────────────────────────────────────── */
+.mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+  color: var(--brand-dark) !important;
+}
+
+/* ── Paginator ────────────────────────────────────────────────── */
+.mat-mdc-paginator {
+  background: transparent !important;
+  border-top: 1px solid var(--brand-border);
+  font-size: 12px !important;
+}
+
+/* ── Footer ───────────────────────────────────────────────────── */
+footer {
+  text-align: center;
+  padding: 20px 16px;
+  color: var(--brand-muted);
+  font-size: 12px;
+  border-top: 1px solid var(--brand-border);
+  margin-top: 32px;
+}
+
+/* ── Page headings ────────────────────────────────────────────── */
+h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--brand-dark);
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+}
+
+h2 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--brand-dark);
+}
+
+/* ── Mobile overrides ─────────────────────────────────────────── */
 @media (max-width: 600px) {
   .page-container {
     margin: 8px auto;
     padding: 0 8px;
   }
 
-  h1 {
-    font-size: 20px !important;
-    margin-bottom: 8px !important;
-  }
-
-  h2 {
-    font-size: 16px !important;
-  }
+  h1 { font-size: 18px !important; }
+  h2 { font-size: 15px !important; }
 
   .form-section-title {
-    font-size: 12px;
+    font-size: 10px;
     margin: 12px 0 4px;
   }
 
   .form-row {
     flex-direction: column;
     gap: 0;
-
-    // Override ALL mat-form-fields in form-row on mobile (even with inline styles)
     mat-form-field,
     mat-form-field[style] {
       flex: 1 1 100% !important;
@@ -103,19 +293,13 @@ mat-card { margin-bottom: 16px; }
 
   .step-actions {
     flex-direction: column;
-
     button { width: 100%; }
   }
 
-  mat-card {
-    margin-bottom: 10px;
-  }
+  mat-card { margin-bottom: 12px; }
 
-  mat-card-content {
-    padding: 12px 10px !important;
-  }
+  mat-card-content { padding: 12px 10px !important; }
 
-  // All primary flat buttons full-width on mobile
   button[mat-flat-button][color="primary"],
   a[mat-flat-button][color="primary"] {
     width: 100%;
@@ -123,37 +307,19 @@ mat-card { margin-bottom: 16px; }
     box-sizing: border-box;
   }
 
-  // Card actions padding
-  mat-card-actions {
-    padding: 8px 10px 12px !important;
-  }
+  mat-card-actions { padding: 8px 10px 12px !important; }
 
-  // Make tables scroll horizontally on small screens
-  .table-scroll-wrapper {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    width: 100%;
-  }
+  .table-scroll-wrapper { overflow-x: auto; }
 
-  mat-table,
-  table[mat-table] {
-    min-width: 480px;
-  }
+  mat-table, table[mat-table] { min-width: 480px; }
 
-  // Smaller table cells
   .mat-mdc-cell,
   .mat-mdc-header-cell {
     padding: 8px 6px !important;
     font-size: 12px !important;
   }
 
-  // Paginator
-  .mat-mdc-paginator {
-    font-size: 12px !important;
-  }
+  .mat-mdc-paginator { font-size: 12px !important; }
 
-  // Stepper label font reduction
-  .mat-step-label {
-    font-size: 13px !important;
-  }
+  .mat-step-label { font-size: 12px !important; }
 }
