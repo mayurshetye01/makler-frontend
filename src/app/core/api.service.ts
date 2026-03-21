@@ -21,6 +21,7 @@ export interface PropertyResponse {
   eigentumers: number | null;
   stellplatz: number | null;
   einbaukuche: number | null;
+  preisvorstellung: number | null;
   baujahr: number | null;
   wohnflache: number | null;
   anzahizimmer: number | null;
@@ -88,6 +89,7 @@ export interface PropertyRequest {
   eigentumers?: number | null;
   stellplatz?: number | null;
   einbaukuche?: number | null;
+  preisvorstellung?: number | null;
   objektart?: string | null;
   baujahr?: number | null;
   wohnflache?: number | null;

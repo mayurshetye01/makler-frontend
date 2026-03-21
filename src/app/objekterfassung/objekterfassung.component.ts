@@ -34,6 +34,7 @@ export const STEPS: StepDef[] = [
   { key: 'basicInfo',  label: 'Basis',      icon: 'home' },
   { key: 'kontakt',    label: 'Kontakt',     icon: 'person' },
   { key: 'groessen',   label: 'Größen',      icon: 'straighten' },
+  { key: 'preis',      label: 'Preis',       icon: 'euro' },
   { key: 'gebaude',    label: 'Gebäude',     icon: 'apartment' },
   { key: 'ausstattung',label: 'Ausstattung', icon: 'star' },
   { key: 'lage',       label: 'Lage',        icon: 'place' },
@@ -193,12 +194,18 @@ export class StepNavigatorSheetComponent {
       </div>
       <div *ngIf="openSections.has('basicMore')" class="collapsible-body">
         <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Wurde die Immobilie…</mat-label>
-          <input matInput formControlName="wurdedieimmobilie">
+          <mat-label>Wurde die Immobilie bereits auf dem Markt angeboten?</mat-label>
+          <mat-select formControlName="wurdedieimmobilie">
+            <mat-option value="ja">Ja</mat-option>
+            <mat-option value="nein">Nein</mat-option>
+          </mat-select>
         </mat-form-field>
         <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Liegt bereits…</mat-label>
-          <input matInput formControlName="liegtbereits">
+          <mat-label>Liegt bereits ein Energieausweis vor?</mat-label>
+          <mat-select formControlName="liegtbereits">
+            <mat-option value="ja">Ja</mat-option>
+            <mat-option value="nein">Nein</mat-option>
+          </mat-select>
         </mat-form-field>
         <mat-form-field appearance="outline" class="ff-full">
           <mat-label>Denkmalschutz</mat-label>
@@ -212,8 +219,8 @@ export class StepNavigatorSheetComponent {
           <input matInput formControlName="bezugmoglichab" type="date">
         </mat-form-field>
         <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Absprache mit Ihnen</mat-label>
-          <input matInput formControlName="absprachemitihnen">
+          <mat-label>In Absprache mit Ihnen bzw. dem Mieter werden wir Fotos aufnehmen</mat-label>
+          <textarea matInput formControlName="absprachemitihnen" rows="3"></textarea>
         </mat-form-field>
       </div>
     </div>
@@ -285,7 +292,7 @@ export class StepNavigatorSheetComponent {
       </div>
       <div *ngIf="openSections.has('groessenMore')" class="collapsible-body">
         <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Anzahl Balkone</mat-label>
+          <mat-label>Balkon Anzahl</mat-label>
           <input matInput formControlName="balkonanzahl" type="number">
         </mat-form-field>
         <mat-form-field appearance="outline" class="ff-full">
@@ -293,22 +300,32 @@ export class StepNavigatorSheetComponent {
           <input matInput formControlName="anzahlbadezimmer" type="number">
         </mat-form-field>
         <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Stellplatz (Anzahl)</mat-label>
-          <input matInput formControlName="stellplatz" type="number">
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Einbauküche (Anzahl)</mat-label>
-          <input matInput formControlName="einbaukuche" type="number">
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Wohneinheiten Details</mat-label>
+          <mat-label>Wohneinheiten mtl.</mat-label>
           <input matInput formControlName="wohneinheiten">
         </mat-form-field>
       </div>
     </div>
 
-    <!-- ── STEP 3: Gebäude ───────────────────────────────────── -->
-    <div *ngIf="currentStepIndex === 3" [@stepAnim] [formGroup]="form.get('gebaude')! | asFormGroup">
+    <!-- ── STEP 3: Preis ─────────────────────────────────────── -->
+    <div *ngIf="currentStepIndex === 3" [@stepAnim] [formGroup]="form.get('preis')! | asFormGroup">
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Preisvorstellung des Eigentümers (€)</mat-label>
+        <input matInput formControlName="preisvorstellung" type="number">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Preis inkl. Stellplatz (€)</mat-label>
+        <input matInput formControlName="stellplatz" type="number">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="ff-full">
+        <mat-label>Preis inkl. Einbauküche (€)</mat-label>
+        <input matInput formControlName="einbaukuche" type="number">
+      </mat-form-field>
+    </div>
+
+    <!-- ── STEP 4: Gebäude ───────────────────────────────────── -->
+    <div *ngIf="currentStepIndex === 4" [@stepAnim] [formGroup]="form.get('gebaude')! | asFormGroup">
       <mat-form-field appearance="outline" class="ff-full">
         <mat-label>Baujahr</mat-label>
         <input matInput formControlName="baujahr" type="number" placeholder="z.B. 1990">
@@ -401,8 +418,8 @@ export class StepNavigatorSheetComponent {
       </div>
     </div>
 
-    <!-- ── STEP 4: Ausstattung ───────────────────────────────── -->
-    <div *ngIf="currentStepIndex === 4" [@stepAnim] [formGroup]="form.get('ausstattung')! | asFormGroup">
+    <!-- ── STEP 5: Ausstattung ───────────────────────────────── -->
+    <div *ngIf="currentStepIndex === 5" [@stepAnim] [formGroup]="form.get('ausstattung')! | asFormGroup">
       <mat-form-field appearance="outline" class="ff-full">
         <mat-label>Heizung</mat-label>
         <mat-select formControlName="heizung">
@@ -502,8 +519,8 @@ export class StepNavigatorSheetComponent {
       </div>
     </div>
 
-    <!-- ── STEP 5: Lage ──────────────────────────────────────── -->
-    <div *ngIf="currentStepIndex === 5" [@stepAnim] [formGroup]="form.get('lage')! | asFormGroup">
+    <!-- ── STEP 6: Lage ──────────────────────────────────────── -->
+    <div *ngIf="currentStepIndex === 6" [@stepAnim] [formGroup]="form.get('lage')! | asFormGroup">
       <mat-form-field appearance="outline" class="ff-full">
         <mat-label>Lage</mat-label>
         <textarea matInput formControlName="lage" rows="3"></textarea>
@@ -530,8 +547,8 @@ export class StepNavigatorSheetComponent {
       </mat-form-field>
     </div>
 
-    <!-- ── STEP 6: Übersicht ─────────────────────────────────── -->
-    <div *ngIf="currentStepIndex === 6" [@stepAnim]>
+    <!-- ── STEP 7: Übersicht ─────────────────────────────────── -->
+    <div *ngIf="currentStepIndex === 7" [@stepAnim]>
       <div class="review-section" *ngFor="let section of reviewSections">
         <div class="review-section-header">
           <span class="review-section-title">{{ section.label }}</span>
@@ -774,7 +791,6 @@ export class ObjekterfassungComponent implements OnInit {
         fields: [
           { label: 'Adresse', key: 'adresseobjekt' },
           { label: 'Objektart', key: 'objektart' },
-          { label: 'Nutzungsart', key: 'nutzungsart' },
           { label: 'Termin', key: 'termin' },
           { label: 'Berater', key: 'immobilienberater' },
         ]
@@ -796,7 +812,15 @@ export class ObjekterfassungComponent implements OnInit {
         ]
       },
       {
-        label: 'Gebäude', stepIndex: 3, group: 'gebaude',
+        label: 'Preis', stepIndex: 3, group: 'preis',
+        fields: [
+          { label: 'Preisvorstellung', key: 'preisvorstellung' },
+          { label: 'Preis inkl. Stellplatz', key: 'stellplatz' },
+          { label: 'Preis inkl. Einbauküche', key: 'einbaukuche' },
+        ]
+      },
+      {
+        label: 'Gebäude', stepIndex: 4, group: 'gebaude',
         fields: [
           { label: 'Baujahr', key: 'baujahr' },
           { label: 'Bauweise', key: 'bauweise' },
@@ -804,7 +828,7 @@ export class ObjekterfassungComponent implements OnInit {
         ]
       },
       {
-        label: 'Ausstattung', stepIndex: 4, group: 'ausstattung',
+        label: 'Ausstattung', stepIndex: 5, group: 'ausstattung',
         fields: [
           { label: 'Heizung', key: 'heizung' },
           { label: 'Boden', key: 'boden' },
@@ -812,7 +836,7 @@ export class ObjekterfassungComponent implements OnInit {
         ]
       },
       {
-        label: 'Lage', stepIndex: 5, group: 'lage',
+        label: 'Lage', stepIndex: 6, group: 'lage',
         fields: [
           { label: 'Lage', key: 'lage' },
           { label: 'Infrastruktur', key: 'infrastruktur' },
@@ -860,18 +884,21 @@ export class ObjekterfassungComponent implements OnInit {
         eigentumers:[null],
       }),
       groessen: this.fb.group({
-        wohnflache:        [null],
-        anzahizimmer:      [null],
-        nutzflache:        [null],
-        grundstuckgrosse:  [null],
-        etage:             [null],
-        etagenzahigesamt:  [null],
+        wohnflache:         [null],
+        anzahizimmer:       [null],
+        nutzflache:         [null],
+        grundstuckgrosse:   [null],
+        etage:              [null],
+        etagenzahigesamt:   [null],
         anzahiwohneinheiten:[null],
-        balkonanzahl:      [null],
-        anzahlbadezimmer:  [null],
-        stellplatz:        [null],
-        einbaukuche:       [null],
-        wohneinheiten:     [null],
+        balkonanzahl:       [null],
+        anzahlbadezimmer:   [null],
+        wohneinheiten:      [null],
+      }),
+      preis: this.fb.group({
+        preisvorstellung: [null],
+        stellplatz:       [null],
+        einbaukuche:      [null],
       }),
       gebaude: this.fb.group({
         baujahr:           [null],
@@ -948,9 +975,12 @@ export class ObjekterfassungComponent implements OnInit {
         anzahiwohneinheiten:p.anzahiwohneinheiten,
         balkonanzahl:       p.balkonanzahl,
         anzahlbadezimmer:   p.anzahlbadezimmer,
-        stellplatz:         p.stellplatz,
-        einbaukuche:        p.einbaukuche,
         wohneinheiten:      p.wohneinheiten,
+      },
+      preis: {
+        preisvorstellung: p.preisvorstellung,
+        stellplatz:       p.stellplatz,
+        einbaukuche:      p.einbaukuche,
       },
       gebaude: {
         baujahr:           p.baujahr,
@@ -1083,6 +1113,7 @@ export class ObjekterfassungComponent implements OnInit {
     const bi = v.basicInfo;
     const kt = v.kontakt;
     const gr = v.groessen;
+    const pr = v.preis;
     const gb = v.gebaude;
     const au = v.ausstattung;
     const la = v.lage;
@@ -1116,9 +1147,10 @@ export class ObjekterfassungComponent implements OnInit {
       anzahiwohneinheiten:n(gr.anzahiwohneinheiten),
       balkonanzahl:       n(gr.balkonanzahl),
       anzahlbadezimmer:   n(gr.anzahlbadezimmer),
-      stellplatz:         n(gr.stellplatz),
-      einbaukuche:        n(gr.einbaukuche),
       wohneinheiten:      s(gr.wohneinheiten),
+      preisvorstellung:   n(pr.preisvorstellung),
+      stellplatz:         n(pr.stellplatz),
+      einbaukuche:        n(pr.einbaukuche),
       baujahr:            n(gb.baujahr),
       bauweise:           s(gb.bauweise),
       zustand:            s(gb.zustand),
