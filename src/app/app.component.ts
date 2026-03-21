@@ -18,10 +18,9 @@ import { MatMenuModule } from '@angular/material/menu';
 
       <!-- Desktop nav (hidden on mobile) -->
       <div class="desktop-nav">
-        <a mat-button routerLink="/objekte"         routerLinkActive="active-link">Objekte</a>
-        <a mat-button routerLink="/objekterfassung" routerLinkActive="active-link">Erfassung</a>
-        <a mat-button routerLink="/vertraege"       routerLinkActive="active-link">Verträge</a>
-        <a mat-button routerLink="/dokumente"       routerLinkActive="active-link">Dokumente</a>
+        <a mat-button routerLink="/objekte"   routerLinkActive="active-link">Objekte</a>
+        <a mat-button routerLink="/vertraege" routerLinkActive="active-link">Verträge</a>
+        <a mat-button routerLink="/dokumente" routerLinkActive="active-link">Dokumente</a>
       </div>
 
       <!-- Mobile hamburger (hidden on desktop) -->
@@ -31,7 +30,6 @@ import { MatMenuModule } from '@angular/material/menu';
       <mat-menu #mobileMenu="matMenu">
         <a mat-menu-item routerLink="/">Dashboard</a>
         <a mat-menu-item routerLink="/objekte">Objekte</a>
-        <a mat-menu-item routerLink="/objekterfassung">Objekterfassung</a>
         <a mat-menu-item routerLink="/vertraege">Verträge</a>
         <a mat-menu-item routerLink="/dokumente">Dokumente</a>
       </mat-menu>
