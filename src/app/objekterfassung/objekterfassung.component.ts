@@ -120,19 +120,16 @@ export class StepNavigatorSheetComponent {
   <!-- Inline header (no sticky) -->
   <div class="step-header">
     <div class="step-title-row">
-      <button mat-icon-button class="nav-btn" (click)="openNavigator()" aria-label="Navigation">
-        <mat-icon>menu</mat-icon>
-      </button>
-      <span class="step-label">{{ currentStepDef.label }}</span>
-      <span class="step-count">{{ currentStepIndex + 1 }} / {{ steps.length }}</span>
-    </div>
-    <div class="progress-dots">
+      <span class="step-label step-label--clickable" (click)="openNavigator()" role="button" tabindex="0" (keyup.enter)="openNavigator()">{{ currentStepDef.label }} <mat-icon class="step-label-arrow">expand_more</mat-icon></span>
+      <div class="progress-dots">
       <span *ngFor="let s of steps; let i = index"
-        class="dot"
-        [class.dot--done]="completedSteps.has(s.key)"
-        [class.dot--current]="i === currentStepIndex"
-        (click)="goToStep(i)">
+            class="dot"
+            [class.dot--done]="completedSteps.has(s.key)"
+            [class.dot--current]="i === currentStepIndex"
+            (click)="goToStep(i)">
       </span>
+      </div>
+      <span class="step-count">{{ currentStepIndex + 1 }} / {{ steps.length }}</span>
     </div>
   </div>
 
@@ -603,16 +600,33 @@ export class StepNavigatorSheetComponent {
       gap: 8px;
       margin-bottom: 8px;
     }
-    .nav-btn {
-      width: 36px; height: 36px;
-      color: var(--brand-muted, #64748B) !important;
-      flex-shrink: 0;
-    }
     .step-label {
       font-size: 16px;
       font-weight: 700;
       color: var(--brand-text, #0F172A);
       flex: 1;
+    }
+    .step-label--clickable {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      user-select: none;
+      border-radius: 4px;
+      padding: 2px 4px;
+      margin-left: -4px;
+      transition: background 0.15s;
+    }
+    .step-label--clickable:hover, .step-label--clickable:focus {
+      background: #F1F5F9;
+      outline: none;
+    }
+    .step-label-arrow {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: #64748B;
+      vertical-align: middle;
     }
     .step-count {
       font-size: 12px;
