@@ -2,13 +2,16 @@
   <h1>Kaufabsichtserklärungen</h1>
 
   <!-- Send Form -->
-  <mat-card>
+  <mat-card style="margin-bottom:24px;">
     <mat-card-header>
       <mat-card-title>Kaufabsichtserklärung versenden</mat-card-title>
-      <mat-card-subtitle>Das PDF wird automatisch aus den Objektdaten befüllt und per Skribble an den Käufer gesendet.</mat-card-subtitle>
+      <mat-card-subtitle>Das PDF wird befüllt und per E-Mail an den Käufer gesendet.</mat-card-subtitle>
     </mat-card-header>
     <mat-card-content>
       <form [formGroup]="form">
+
+        <!-- Objekt -->
+        <p class="form-section-title">Objekt</p>
         <div class="form-row">
           <mat-form-field appearance="outline" style="flex:2 1 320px">
             <mat-label>Objekt auswählen *</mat-label>
@@ -19,7 +22,15 @@
             </mat-select>
             <mat-error *ngIf="form.get('propertyId')!.hasError('required')">Pflichtfeld</mat-error>
           </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Kaufpreis</mat-label>
+            <span matPrefix>€&nbsp;</span>
+            <input matInput formControlName="kaufpreis" type="number" min="0">
+          </mat-form-field>
         </div>
+
+        <!-- Kaufinteressent -->
+        <p class="form-section-title">Kaufinteressent</p>
         <div class="form-row">
           <mat-form-field appearance="outline">
             <mat-label>Name des Käufers *</mat-label>
@@ -33,6 +44,59 @@
             <mat-error *ngIf="form.get('buyerEmail')!.hasError('email')">Ungültige E-Mail</mat-error>
           </mat-form-field>
         </div>
+        <div class="form-row">
+          <mat-form-field appearance="outline" style="flex:2 1 240px">
+            <mat-label>Straße</mat-label>
+            <input matInput formControlName="buyerStrasse">
+          </mat-form-field>
+          <mat-form-field appearance="outline" style="flex:0 1 120px">
+            <mat-label>Hausnummer</mat-label>
+            <input matInput formControlName="buyerHausnummer">
+          </mat-form-field>
+          <mat-form-field appearance="outline" style="flex:0 1 120px">
+            <mat-label>PLZ</mat-label>
+            <input matInput formControlName="buyerPlz">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Ort</mat-label>
+            <input matInput formControlName="buyerOrt">
+          </mat-form-field>
+        </div>
+
+        <!-- Reservierungsgebühr -->
+        <p class="form-section-title">Reservierungsgebühr</p>
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Betrag in €</mat-label>
+            <span matPrefix>€&nbsp;</span>
+            <input matInput formControlName="reservierungsgebuehr" type="number" min="0">
+          </mat-form-field>
+          <mat-form-field appearance="outline" style="flex:2 1 240px">
+            <mat-label>Betrag in Worten</mat-label>
+            <input matInput formControlName="gebuehrInWorten" placeholder="z.B. Fünftausend Euro">
+          </mat-form-field>
+        </div>
+        <div class="form-row" style="align-items:center;gap:24px;">
+          <span style="color:#555;font-size:14px;">Zahlungsart:</span>
+          <mat-radio-group formControlName="zahlungsart" style="display:flex;gap:24px;">
+            <mat-radio-button value="Überweisung">Überweisung</mat-radio-button>
+            <mat-radio-button value="Barzahlung">Barzahlung</mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <!-- Reservierungsdauer -->
+        <p class="form-section-title">Reservierungsdauer</p>
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Von (Datum)</mat-label>
+            <input matInput formControlName="reservierungVon" type="date">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Bis (Datum)</mat-label>
+            <input matInput formControlName="reservierungBis" type="date">
+          </mat-form-field>
+        </div>
+
       </form>
     </mat-card-content>
     <mat-card-actions style="padding:16px">
@@ -40,7 +104,7 @@
               [disabled]="sending || form.invalid"
               (click)="send()">
         <mat-spinner *ngIf="sending" diameter="20" style="display:inline-block;margin-right:8px"></mat-spinner>
-        Kaufabsichtserklärung versenden
+        Kaufabsichtserklärung per E-Mail versenden
       </button>
     </mat-card-actions>
   </mat-card>
@@ -49,7 +113,6 @@
   <mat-card>
     <mat-card-header>
       <mat-card-title>Versendete Dokumente</mat-card-title>
-      <mat-card-subtitle>Status wird alle 30 Sekunden aktualisiert.</mat-card-subtitle>
     </mat-card-header>
     <mat-card-content>
       <table mat-table [dataSource]="dataSource" matSort class="full-width">
@@ -77,12 +140,12 @@
         <ng-container matColumnDef="status">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
           <td mat-cell *matCellDef="let row">
-            <mat-chip [class]="'status-chip-' + row.status">{{ statusLabel(row.status) }}</mat-chip>
+            <mat-chip [ngClass]="chipClass(row.status)">{{ statusLabel(row.status) }}</mat-chip>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="createdAt">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header>Erstellt am</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Versendet am</th>
           <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
         </ng-container>
 

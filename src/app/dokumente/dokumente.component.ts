@@ -12,7 +12,7 @@ import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { interval, Subscription } from 'rxjs';
+import { MatRadioModule } from '@angular/material/radio';
 import { ApiService, DocumentResponse, PropertyResponse } from '../core/api.service';
 
 @Component({
@@ -22,7 +22,7 @@ import { ApiService, DocumentResponse, PropertyResponse } from '../core/api.serv
     CommonModule, ReactiveFormsModule,
     MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule,
     MatTableModule, MatSortModule, MatPaginatorModule, MatChipsModule,
-    MatProgressSpinnerModule, MatSnackBarModule
+    MatProgressSpinnerModule, MatSnackBarModule, MatRadioModule
   ],
   templateUrl: './dokumente.component.html'
 })
@@ -30,7 +30,6 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);
   private snack = inject(MatSnackBar);
   private fb = inject(FormBuilder);
-  private pollSub?: Subscription;
 
   properties: PropertyResponse[] = [];
   sending = false;
@@ -41,21 +40,27 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   @ViewChild(MatPaginator) set paginator(p: MatPaginator) { this.dataSource.paginator = p; }
 
   form = this.fb.group({
-    propertyId: [null as number | null, Validators.required],
-    buyerName:  ['', Validators.required],
-    buyerEmail: ['', [Validators.required, Validators.email]]
+    propertyId:           [null as number | null, Validators.required],
+    buyerName:            ['', Validators.required],
+    buyerEmail:           ['', [Validators.required, Validators.email]],
+    buyerStrasse:         [''],
+    buyerHausnummer:      [''],
+    buyerPlz:             [''],
+    buyerOrt:             [''],
+    kaufpreis:            [null as number | null],
+    reservierungsgebuehr: [null as number | null],
+    gebuehrInWorten:      [''],
+    zahlungsart:          ['Überweisung'],
+    reservierungVon:      [''],
+    reservierungBis:      ['']
   });
 
   ngOnInit(): void {
     this.api.getProperties().subscribe({ next: p => this.properties = p });
     this.loadDocuments();
-    // Poll every 30 seconds for signature status updates from Skribble webhook
-    this.pollSub = interval(30000).subscribe(() => this.loadDocuments());
   }
 
-  ngOnDestroy(): void {
-    this.pollSub?.unsubscribe();
-  }
+  ngOnDestroy(): void {}
 
   loadDocuments(): void {
     this.api.getDocuments().subscribe({ next: d => this.dataSource.data = d });
@@ -64,16 +69,19 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   send(): void {
     if (this.form.invalid) return;
     this.sending = true;
-    const { propertyId, buyerName, buyerEmail } = this.form.getRawValue();
+    const raw = this.form.getRawValue();
+    const payload: any = {};
+    for (const [k, v] of Object.entries(raw)) { payload[k] = v === '' ? null : v; }
 
-    this.api.sendDocument({ propertyId: propertyId!, buyerName: buyerName!, buyerEmail: buyerEmail! }).subscribe({
+    this.api.sendDocument(payload).subscribe({
       next: (res) => {
         this.sending = false;
+        const statusMsg = res.status === 'SENT' ? 'E-Mail erfolgreich versendet.' : 'E-Mail-Versand fehlgeschlagen.';
         this.snack.open(
-          `Dokument an ${res.buyerEmail} versendet. Signatur-Status: AUSSTEHEND.`,
+          `Dokument an ${res.buyerEmail} versendet. ${statusMsg}`,
           'OK', { duration: 6000, panelClass: ['snack-success'] }
         );
-        this.form.reset();
+        this.form.reset({ zahlungsart: 'Überweisung' });
         this.loadDocuments();
       },
       error: (err) => {
@@ -85,8 +93,11 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   }
 
   statusLabel(status: string): string {
-    const map: Record<string, string> = { PENDING: 'Ausstehend', SIGNED: 'Unterzeichnet', DECLINED: 'Abgelehnt' };
+    const map: Record<string, string> = { SENT: 'Versendet', FAILED: 'Fehlgeschlagen' };
     return map[status] ?? status;
   }
-}
 
+  chipClass(status: string): string {
+    return status === 'SENT' ? 'chip-sent' : 'chip-failed';
+  }
+}

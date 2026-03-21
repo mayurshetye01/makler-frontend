@@ -199,7 +199,16 @@ export interface DocumentResponse {
   propertyAddress: string;
   buyerName: string;
   buyerEmail: string;
-  skribbleDocumentId: string | null;
+  buyerStrasse: string | null;
+  buyerHausnummer: string | null;
+  buyerPlz: string | null;
+  buyerOrt: string | null;
+  kaufpreis: number | null;
+  reservierungsgebuehr: number | null;
+  gebuehrInWorten: string | null;
+  zahlungsart: string | null;
+  reservierungVon: string | null;
+  reservierungBis: string | null;
   status: string;
   createdAt: string;
 }
@@ -208,6 +217,16 @@ export interface DocumentRequest {
   propertyId: number;
   buyerName: string;
   buyerEmail: string;
+  buyerStrasse?: string | null;
+  buyerHausnummer?: string | null;
+  buyerPlz?: string | null;
+  buyerOrt?: string | null;
+  kaufpreis?: number | null;
+  reservierungsgebuehr?: number | null;
+  gebuehrInWorten?: string | null;
+  zahlungsart?: string | null;
+  reservierungVon?: string | null;
+  reservierungBis?: string | null;
 }
 
 // ── Service ───────────────────────────────────────────────────────────────────
