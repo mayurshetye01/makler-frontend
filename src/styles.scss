@@ -4,18 +4,19 @@
 
 /* ── Brand tokens ─────────────────────────────────────────────── */
 :root {
-  --brand-dark:   #000000;   /* pure black for navbar */
-  --brand-mid:    #111111;   /* slightly lighter for hover */
-  --brand-accent: #3B82F6;   /* blue accent */
-  --brand-accent-h: #60A5FA; /* lighter blue hover */
-  --brand-bg:     #0F172A;   /* dark slate page background */
-  --brand-surface:#111827;   /* dark card surface */
-  --brand-border: #1E293B;   /* subtle dark border */
-  --brand-text:   #F1F5F9;   /* near-white text */
-  --brand-muted:  #94A3B8;   /* slate-400 muted text */
-  --brand-shadow: 0 2px 8px rgba(0,0,0,0.4);
-  --brand-shadow-hover: 0 6px 20px rgba(0,0,0,0.6);
-  --brand-radius: 10px;
+  --brand-dark:     #000000;
+  --brand-mid:      #1a1a1a;
+  --brand-accent:   #3B82F6;
+  --brand-accent-h: #2563EB;
+  --brand-success:  #22C55E;
+  --brand-bg:       #F8FAFC;
+  --brand-surface:  #FFFFFF;
+  --brand-border:   #E2E8F0;
+  --brand-text:     #0F172A;
+  --brand-muted:    #64748B;
+  --brand-shadow:   0 1px 4px rgba(0,0,0,0.08);
+  --brand-shadow-hover: 0 4px 16px rgba(0,0,0,0.13);
+  --brand-radius:   10px;
 }
 
 /* ── Reset / base ─────────────────────────────────────────────── */
@@ -82,17 +83,15 @@ mat-card-subtitle,
 mat-toolbar.mat-toolbar {
   background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%) !important;
   color: #fff !important;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.6) !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.4) !important;
 }
 
-/* Active nav link indicator */
 .active-link {
   border-bottom: 2px solid var(--brand-accent) !important;
   color: var(--brand-accent) !important;
 }
 
 /* ── Buttons ─────────────────────────────────────────────────── */
-/* Primary flat buttons → blue */
 button[mat-flat-button][color="primary"],
 a[mat-flat-button][color="primary"] {
   background-color: var(--brand-accent) !important;
@@ -106,10 +105,9 @@ a[mat-flat-button][color="primary"] {
 button[mat-flat-button][color="primary"]:hover,
 a[mat-flat-button][color="primary"]:hover {
   background-color: var(--brand-accent-h) !important;
-  box-shadow: 0 2px 12px rgba(59,130,246,0.45) !important;
+  box-shadow: 0 2px 12px rgba(37,99,235,0.35) !important;
 }
 
-/* Stroked buttons */
 button[mat-stroked-button],
 a[mat-stroked-button] {
   border-color: var(--brand-accent) !important;
@@ -118,7 +116,6 @@ a[mat-stroked-button] {
   font-weight: 500 !important;
 }
 
-/* Icon buttons */
 button[mat-icon-button] {
   color: var(--brand-text) !important;
 }
@@ -132,7 +129,6 @@ button[mat-icon-button][color="primary"] {
   margin-top: 2px;
 }
 
-/* Input text color on dark background */
 .mat-mdc-input-element,
 .mat-mdc-select-value-text,
 .mat-mdc-floating-label,
@@ -144,11 +140,10 @@ button[mat-icon-button][color="primary"] {
   color: var(--brand-muted) !important;
 }
 
-/* Outline border color */
 .mdc-notched-outline__leading,
 .mdc-notched-outline__notch,
 .mdc-notched-outline__trailing {
-  border-color: #334155 !important;
+  border-color: #CBD5E1 !important;
 }
 
 /* ── Section titles ───────────────────────────────────────────── */
@@ -160,7 +155,7 @@ button[mat-icon-button][color="primary"] {
   text-transform: uppercase;
   letter-spacing: 0.09em;
   padding-bottom: 4px;
-  border-bottom: 1px solid #1E293B;
+  border-bottom: 1px solid var(--brand-border);
 }
 
 /* ── Form rows ────────────────────────────────────────────────── */
@@ -185,13 +180,13 @@ button[mat-icon-button][color="primary"] {
 }
 
 .mat-mdc-header-row {
-  background: #0d1426 !important;
+  background: #F1F5F9 !important;
 }
 
 .mat-mdc-header-cell {
   font-weight: 700 !important;
   font-size: 12px !important;
-  color: var(--brand-muted) !important;
+  color: #374151 !important;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   border-bottom: 2px solid var(--brand-border) !important;
@@ -204,7 +199,7 @@ button[mat-icon-button][color="primary"] {
 }
 
 .mat-mdc-row:hover {
-  background: #1E293B !important;
+  background: #EFF6FF !important;
 }
 
 .mat-mdc-cell {
@@ -220,14 +215,13 @@ button[mat-icon-button][color="primary"] {
 }
 
 /* ── Status chips ─────────────────────────────────────────────── */
-.status-chip-PENDING           { background: #451a03 !important; color: #fbbf24 !important; font-weight: 600 !important; border: 1px solid #78350f !important; }
-.status-chip-SIGNED            { background: #052e16 !important; color: #4ade80 !important; font-weight: 600 !important; border: 1px solid #14532d !important; }
-.status-chip-DECLINED          { background: #450a0a !important; color: #f87171 !important; font-weight: 600 !important; border: 1px solid #7f1d1d !important; }
-.status-chip-DRAFT             { background: #1e293b !important; color: #94a3b8 !important; font-weight: 600 !important; border: 1px solid #334155 !important; }
-.status-chip-SYNCED_TO_ONOFFICE{ background: #172554 !important; color: #60a5fa !important; font-weight: 600 !important; border: 1px solid #1e3a8a !important; }
-.status-chip-LISTED            { background: #052e16 !important; color: #4ade80 !important; font-weight: 600 !important; border: 1px solid #14532d !important; }
+.status-chip-PENDING           { background: #FEF3C7 !important; color: #92400E !important; font-weight: 600 !important; border: 1px solid #FCD34D !important; }
+.status-chip-SIGNED            { background: #DCFCE7 !important; color: #15803D !important; font-weight: 600 !important; border: 1px solid #86EFAC !important; }
+.status-chip-DECLINED          { background: #FEE2E2 !important; color: #991B1B !important; font-weight: 600 !important; border: 1px solid #FCA5A5 !important; }
+.status-chip-DRAFT             { background: #F1F5F9 !important; color: #475569 !important; font-weight: 600 !important; border: 1px solid #CBD5E1 !important; }
+.status-chip-SYNCED_TO_ONOFFICE{ background: #DBEAFE !important; color: #1D4ED8 !important; font-weight: 600 !important; border: 1px solid #93C5FD !important; }
+.status-chip-LISTED            { background: #DCFCE7 !important; color: #15803D !important; font-weight: 600 !important; border: 1px solid #86EFAC !important; }
 
-/* mat-chip base size */
 .mat-mdc-chip {
   font-size: 11px !important;
   height: 22px !important;
@@ -235,8 +229,8 @@ button[mat-icon-button][color="primary"] {
 }
 
 /* ── Snackbar ─────────────────────────────────────────────────── */
-.snack-success .mdc-snackbar__surface { background: #14532d !important; }
-.snack-error   .mdc-snackbar__surface { background: #7f1d1d !important; }
+.snack-success .mdc-snackbar__surface { background: #15803D !important; color: #fff !important; }
+.snack-error   .mdc-snackbar__surface { background: #991B1B !important; color: #fff !important; }
 
 /* ── Stepper ──────────────────────────────────────────────────── */
 .mat-stepper-horizontal,
@@ -248,9 +242,12 @@ button[mat-icon-button][color="primary"] {
   background-color: var(--brand-accent) !important;
   color: #ffffff !important;
 }
+
 .mat-step-header .mat-step-icon-state-done {
-  background-color: #14532d !important;
+  background-color: #15803D !important;
+  color: var(--brand-success) !important;
 }
+
 .mat-step-label-active {
   color: var(--brand-text) !important;
   font-weight: 600 !important;
@@ -262,7 +259,9 @@ button[mat-icon-button][color="primary"] {
 
 /* ── Mat select / option ──────────────────────────────────────── */
 .mat-mdc-select-panel {
-  background: #1E293B !important;
+  background: #FFFFFF !important;
+  border: 1px solid var(--brand-border) !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1) !important;
 }
 
 .mat-mdc-option {
@@ -271,11 +270,12 @@ button[mat-icon-button][color="primary"] {
 
 .mat-mdc-option:hover,
 .mat-mdc-option:focus {
-  background: #334155 !important;
+  background: #F1F5F9 !important;
 }
 
 .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
   color: var(--brand-accent) !important;
+  background: #DBEAFE !important;
 }
 
 /* ── Paginator ────────────────────────────────────────────────── */
@@ -356,7 +356,7 @@ p, span, label {
 
   mat-card { margin-bottom: 12px; }
 
-  mat-card_content { padding: 12px 10px !important; }
+  mat-card-content { padding: 12px 10px !important; }
 
   button[mat-flat-button][color="primary"],
   a[mat-flat-button][color="primary"] {
