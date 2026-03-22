@@ -13,9 +13,9 @@ import { MatSortModule, MatSort } from '@angular/material/sort';
 import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
 import { trigger, transition, style, animate } from '@angular/animations';
 
-import { StepDef, ReviewSection } from '../shared/step-form.types';
-import { StepFormShellComponent, ReviewBlockComponent, AsFormGroupPipe } from '../shared/step-form-shell.component';
-import { CollapsibleSectionComponent } from '../shared/collapsible-section.component';
+import { StepDef, ReviewSection } from '../shared/step-form-shell/step-form.types';
+import { StepFormShellComponent, ReviewBlockComponent, AsFormGroupPipe } from '../shared/step-form-shell/step-form-shell.component';
+import { CollapsibleSectionComponent } from '../shared/collapsible-section/collapsible-section.component';
 import { ApiService } from '../core/api.service';
 import { Property } from '../models/property.model';
 import { MaklerVertrag } from '../models/makler-vertrag.model';

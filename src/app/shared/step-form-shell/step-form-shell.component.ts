@@ -22,8 +22,8 @@ export class AsFormGroupPipe implements PipeTransform {
   selector: 'app-step-navigator-sheet',
   standalone: true,
   imports: [CommonModule, MatListModule, MatIconModule],
-  templateUrl: './step-navigator-sheet.component.html',
-  styleUrls: ['./step-navigator-sheet.component.scss']
+  templateUrl: '../step-navigator/step-navigator-sheet.component.html',
+  styleUrls: ['../step-navigator/step-navigator-sheet.component.scss']
 })
 export class StepNavigatorSheetComponent {
   steps: StepDef[] = [];
@@ -91,8 +91,8 @@ export class StepFormShellComponent implements OnChanges {
   selector: 'app-review-block',
   standalone: true,
   imports: [CommonModule, MatIconModule, MatButtonModule],
-  templateUrl: './review-block.component.html',
-  styleUrls: ['./review-block.component.scss']
+  templateUrl: '../review-block/review-block.component.html',
+  styleUrls: ['../review-block/review-block.component.scss']
 })
 export class ReviewBlockComponent {
   @Input() section!: ReviewSection;
