@@ -67,7 +67,8 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   });
 
   get sendLabel(): string {
-    if (!this.maklerSignature) return 'Ohne Käufer-Unterschrift versenden';
+    if (!this.maklerSignature) return 'Kaufabsichtserklärung versenden';
+    if(!this.kaeuferSignature) return 'Ohne Käufer-Unterschrift versenden';
     return 'Kaufabsichtserklärung versenden';
   }
 
