@@ -13,40 +13,40 @@ export { Document } from '../models/document.model';
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private http = inject(HttpClient);
-  private base = environment.apiUrl;
+  private baseApiUrl = environment.baseApiUrl;
 
   // ── Properties ─────────────────────────────────────────────────────────
   getProperties(): Observable<Property[]> {
-    return this.http.get<Property[]>(`${this.base}/api/properties`);
+    return this.http.get<Property[]>(`${this.baseApiUrl}/properties`);
   }
 
   getProperty(id: number): Observable<Property> {
-    return this.http.get<Property>(`${this.base}/api/properties/${id}`);
+    return this.http.get<Property>(`${this.baseApiUrl}/properties/${id}`);
   }
 
   createProperty(dto: Property): Observable<Property> {
-    return this.http.post<Property>(`${this.base}/api/properties`, dto);
+    return this.http.post<Property>(`${this.baseApiUrl}/properties`, dto);
   }
 
   updateProperty(id: number, dto: Property): Observable<Property> {
-    return this.http.put<Property>(`${this.base}/api/properties/${id}`, dto);
+    return this.http.put<Property>(`${this.baseApiUrl}/properties/${id}`, dto);
   }
 
   // ── Verträge ───────────────────────────────────────────────────────────
   getVertraege(): Observable<MaklerVertrag[]> {
-    return this.http.get<MaklerVertrag[]>(`${this.base}/api/vertraege`);
+    return this.http.get<MaklerVertrag[]>(`${this.baseApiUrl}/vertraege`);
   }
 
   sendVertrag(dto: MaklerVertrag): Observable<MaklerVertrag> {
-    return this.http.post<MaklerVertrag>(`${this.base}/api/vertraege/send`, dto);
+    return this.http.post<MaklerVertrag>(`${this.baseApiUrl}/vertraege/send`, dto);
   }
 
   // ── Dokumente ──────────────────────────────────────────────────────────
   getDocuments(): Observable<Document[]> {
-    return this.http.get<Document[]>(`${this.base}/api/documents`);
+    return this.http.get<Document[]>(`${this.baseApiUrl}/documents`);
   }
 
   sendDocument(dto: Document): Observable<Document> {
-    return this.http.post<Document>(`${this.base}/api/documents/send`, dto);
+    return this.http.post<Document>(`${this.baseApiUrl}/documents/send`, dto);
   }
 }
