@@ -1,0 +1,13 @@
+<div class="sig-wrap">
+  <div class="sig-label">
+    {{ label }}<span *ngIf="required" class="req">*</span>
+  </div>
+  <div class="sig-canvas-wrap" [class.signed]="isSigned">
+    <canvas #canvas></canvas>
+    <span class="sig-placeholder" *ngIf="!isSigned">Hier unterschreiben</span>
+  </div>
+  <button type="button" class="sig-clear-btn" (click)="clear()" [disabled]="!isSigned">
+    Löschen
+  </button>
+</div>
+

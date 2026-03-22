@@ -49,4 +49,8 @@ export class ApiService {
   sendDocument(dto: Document): Observable<Document> {
     return this.http.post<Document>(`${this.baseApiUrl}/documents/send`, dto);
   }
+
+  getDocumentPdfUrl(id: number): string {
+    return `${this.baseApiUrl}/documents/${id}/pdf`;
+  }
 }

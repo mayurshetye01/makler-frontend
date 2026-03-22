@@ -12,9 +12,12 @@ import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatRadioModule } from '@angular/material/radio';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { ApiService } from '../core/api.service';
 import { Property } from '../models/property.model';
 import { Document } from '../models/document.model';
+import { SignaturePadComponent } from '../shared/signature-pad/signature-pad.component';
 
 @Component({
   selector: 'app-dokumente',
@@ -23,7 +26,9 @@ import { Document } from '../models/document.model';
     CommonModule, ReactiveFormsModule,
     MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule,
     MatTableModule, MatSortModule, MatPaginatorModule,
-    MatProgressSpinnerModule, MatSnackBarModule, MatRadioModule
+    MatProgressSpinnerModule, MatSnackBarModule, MatRadioModule,
+    MatIconModule, MatTooltipModule,
+    SignaturePadComponent
   ],
   templateUrl: './dokumente.component.html',
   styleUrl: './dokumente.component.scss'
@@ -35,8 +40,11 @@ export class DokumenteComponent implements OnInit, OnDestroy {
 
   properties: Property[] = [];
   sending = false;
-  columns = ['id', 'buyerName', 'buyerEmail', 'propertyAddress', 'status', 'createdAt'];
+  columns = ['id', 'buyerName', 'buyerEmail', 'propertyAddress', 'status', 'createdAt', 'pdf'];
   dataSource = new MatTableDataSource<Document>([]);
+
+  maklerSignature: string | null = null;
+  kaeuferSignature: string | null = null;
 
   @ViewChild(MatSort) set sort(s: MatSort) { this.dataSource.sort = s; }
   @ViewChild(MatPaginator) set paginator(p: MatPaginator) { this.dataSource.paginator = p; }
@@ -57,6 +65,15 @@ export class DokumenteComponent implements OnInit, OnDestroy {
     reservierungBis:      ['']
   });
 
+  get sendLabel(): string {
+    if (!this.maklerSignature) return 'Ohne Käufer-Unterschrift versenden';
+    return 'Kaufabsichtserklärung versenden';
+  }
+
+  get canSend(): boolean {
+    return this.form.valid && !!this.maklerSignature;
+  }
+
   ngOnInit(): void {
     this.api.getProperties().subscribe({ next: p => this.properties = p });
     this.loadDocuments();
@@ -68,22 +85,33 @@ export class DokumenteComponent implements OnInit, OnDestroy {
     this.api.getDocuments().subscribe({ next: d => this.dataSource.data = d });
   }
 
+  onMaklerSignature(sig: string | null): void { this.maklerSignature = sig; }
+  onKaeuferSignature(sig: string | null): void { this.kaeuferSignature = sig; }
+
+  openPdf(id: number): void {
+    window.open(this.api.getDocumentPdfUrl(id), '_blank');
+  }
+
   send(): void {
-    if (this.form.invalid) return;
+    if (!this.canSend) return;
     this.sending = true;
     const raw = this.form.getRawValue();
     const payload: any = {};
     for (const [k, v] of Object.entries(raw)) { payload[k] = v === '' ? null : v; }
+    payload['maklerSignatureBase64'] = this.maklerSignature;
+    payload['kaeuferSignatureBase64'] = this.kaeuferSignature;
 
     this.api.sendDocument(payload).subscribe({
       next: (res) => {
         this.sending = false;
-        const statusMsg = res.status === 'SENT' ? 'E-Mail erfolgreich versendet.' : 'E-Mail-Versand fehlgeschlagen.';
+        const statusMsg = this.statusLabel(res.status ?? '');
         this.snack.open(
-          `Dokument an ${res.buyerEmail} versendet. ${statusMsg}`,
+          `Dokument an ${res.buyerEmail} versendet. Status: ${statusMsg}`,
           'OK', { duration: 6000, panelClass: ['snack-success'] }
         );
         this.form.reset({ zahlungsart: 'Überweisung' });
+        this.maklerSignature = null;
+        this.kaeuferSignature = null;
         this.loadDocuments();
       },
       error: (err) => {
@@ -95,7 +123,12 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   }
 
   statusLabel(status: string): string {
-    const map: Record<string, string> = { SENT: 'Versendet', FAILED: 'Fehlgeschlagen' };
+    const map: Record<string, string> = {
+      PENDING:       'Ausstehend',
+      MAKLER_SIGNED: 'Makler unterschrieben',
+      FULLY_SIGNED:  'Vollständig unterschrieben',
+      FAILED:        'Fehlgeschlagen'
+    };
     return map[status] ?? status;
   }
 }

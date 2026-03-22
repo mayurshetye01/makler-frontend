@@ -1,0 +1,68 @@
+.sig-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sig-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+
+  .req { color: #EF4444; margin-left: 2px; }
+}
+
+.sig-canvas-wrap {
+  position: relative;
+  border: 1px solid #CBD5E1;
+  border-radius: 6px;
+  background: #fff;
+  height: 120px;
+  cursor: crosshair;
+  overflow: hidden;
+  transition: border-color 0.15s;
+
+  &:hover { border-color: #94A3B8; }
+  &.signed { border-color: #3B82F6; }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+}
+
+.sig-placeholder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  color: #94A3B8;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sig-clear-btn {
+  align-self: flex-end;
+  padding: 4px 12px;
+  font-size: 12px;
+  border: 1px solid #CBD5E1;
+  border-radius: 6px;
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+
+  &:hover:not(:disabled) {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+

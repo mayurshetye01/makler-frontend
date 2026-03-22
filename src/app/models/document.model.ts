@@ -23,5 +23,8 @@ export interface Document {
   zahlungsart?: string | null;
   reservierungVon?: string | null;
   reservierungBis?: string | null;
-}
 
+  // ── Signatures (base64 PNG, inbound only) ────────────────────────────
+  maklerSignatureBase64?: string | null;
+  kaeuferSignatureBase64?: string | null;
+}
