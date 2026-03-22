@@ -15,13 +15,13 @@ export interface PropertyResponse {
   herkunft: string | null;
   telefon1: string | null;
   email: string | null;
+  anzahlEigentuemer: number | null;
   verwaltung: string | null;
   wurdedieimmobilie: string | null;
   liegtbereits: string | null;
-  eigentumers: number | null;
+  preisvorstellung: number | null;
   stellplatz: number | null;
   einbaukuche: number | null;
-  preisvorstellung: number | null;
   baujahr: number | null;
   wohnflache: number | null;
   anzahizimmer: number | null;
@@ -83,13 +83,13 @@ export interface PropertyRequest {
   adresseobjekt: string;
   telefon1?: string | null;
   email?: string | null;
+  anzahlEigentuemer?: number | null;
   verwaltung?: string | null;
   wurdedieimmobilie?: string | null;
   liegtbereits?: string | null;
-  eigentumers?: number | null;
+  preisvorstellung?: number | null;
   stellplatz?: number | null;
   einbaukuche?: number | null;
-  preisvorstellung?: number | null;
   objektart?: string | null;
   baujahr?: number | null;
   wohnflache?: number | null;
@@ -165,7 +165,6 @@ export interface MaklerVertragResponse {
   anschriftdesverbrauchers: string | null;
   eintragung: string | null;
   berufshaftpflichtversicherung: string | null;
-  skribbleDocumentId: string | null;
   status: string;
   createdAt: string;
 }

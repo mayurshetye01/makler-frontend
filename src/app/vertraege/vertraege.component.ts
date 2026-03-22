@@ -339,10 +339,10 @@ const REVIEW_SECTIONS: ReviewSection[] = [
     /* Status chips */
     .status-chip { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
     .status-chip-PENDING  { background: #fff3cd; color: #856404; }
+    .status-chip-SENT     { background: #DBEAFE; color: #1D4ED8; }
     .status-chip-SIGNED   { background: #d1e7dd; color: #0f5132; }
     .status-chip-DECLINED { background: #f8d7da; color: #842029; }
     .status-chip-DRAFT    { background: #e2e3e5; color: #41464b; }
-    .status-chip-SYNCED_TO_ONOFFICE { background: #DBEAFE; color: #1D4ED8; }
   `]
 })
 export class VertraegeComponent implements OnInit {
@@ -499,7 +499,10 @@ export class VertraegeComponent implements OnInit {
 
   statusLabel(status: string): string {
     const map: Record<string, string> = {
-      PENDING: 'Ausstehend', SIGNED: 'Unterzeichnet', DECLINED: 'Abgelehnt', DRAFT: 'Entwurf'
+      DRAFT:    'Entwurf',
+      SENT:     'Versendet',
+      SIGNED:   'Unterzeichnet',
+      DECLINED: 'Abgelehnt',
     };
     return map[status] ?? status;
   }

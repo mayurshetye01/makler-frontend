@@ -637,7 +637,7 @@ export class ObjekterfassungComponent implements OnInit {
         name1:     p.name1,
         telefon1:  p.telefon1,
         email:     p.email,
-        eigentumers:p.eigentumers,
+        eigentumers:p.anzahlEigentuemer,
       },
       groessen: {
         wohnflache:         p.wohnflache,
@@ -783,7 +783,7 @@ export class ObjekterfassungComponent implements OnInit {
       name1:              s(kt.name1),
       telefon1:           s(kt.telefon1),
       email:              s(kt.email),
-      eigentumers:        n(kt.eigentumers),
+      anzahlEigentuemer:  n(kt.eigentumers),
       wohnflache:         n(gr.wohnflache),
       anzahizimmer:       n(gr.anzahizimmer),
       nutzflache:         n(gr.nutzflache),
@@ -797,6 +797,7 @@ export class ObjekterfassungComponent implements OnInit {
       preisvorstellung:   n(pr.preisvorstellung),
       stellplatz:         n(pr.stellplatz),
       einbaukuche:        n(pr.einbaukuche),
+
       baujahr:            n(gb.baujahr),
       bauweise:           s(gb.bauweise),
       zustand:            s(gb.zustand),
