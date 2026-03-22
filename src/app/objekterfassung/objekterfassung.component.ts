@@ -83,10 +83,13 @@ export class ObjekterfassungComponent implements OnInit {
       {
         label: 'Basis', stepIndex: 0, group: 'basicInfo',
         fields: [
-          { label: 'Adresse', key: 'adresseobjekt' },
+          { label: 'Straße',    key: 'strasse' },
+          { label: 'Hausnummer',key: 'hausnummer' },
+          { label: 'PLZ',       key: 'plz' },
+          { label: 'Ort',       key: 'ort' },
           { label: 'Objektart', key: 'objektart' },
-          { label: 'Termin', key: 'termin' },
-          { label: 'Berater', key: 'immobilienberater' },
+          { label: 'Termin',    key: 'termin' },
+          { label: 'Berater',   key: 'immobilienberater' },
         ]
       },
       {
@@ -157,7 +160,10 @@ export class ObjekterfassungComponent implements OnInit {
   private buildForm(): void {
     this.form = this.fb.group({
       basicInfo: this.fb.group({
-        adresseobjekt:    ['', Validators.required],
+        strasse:          ['', Validators.required],
+        hausnummer:       [null],
+        plz:              [null],
+        ort:              [null],
         objektart:        [null],
         nutzungsart:      [null],
         termin:           [null],
@@ -239,7 +245,10 @@ export class ObjekterfassungComponent implements OnInit {
   private patchForm(p: any): void {
     this.form.patchValue({
       basicInfo: {
-        adresseobjekt:    p.adresseobjekt,
+        strasse:          p.strasse,
+        hausnummer:       p.hausnummer,
+        plz:              p.plz,
+        ort:              p.ort,
         objektart:        p.objektart,
         nutzungsart:      p.nutzungsart,
         termin:           p.termin,
@@ -344,9 +353,9 @@ export class ObjekterfassungComponent implements OnInit {
   // ── Submit ──────────────────────────────────────────────────────────────────
   submit(): void {
     const bi = this.form.get('basicInfo')!;
-    if (bi.get('adresseobjekt')?.invalid) {
+    if (bi.get('strasse')?.invalid) {
       this.goToStep(0);
-      this.snack.open('Bitte Adresse angeben.', 'OK', { duration: 3000, panelClass: 'snack-error' });
+      this.snack.open('Bitte Straße angeben.', 'OK', { duration: 3000, panelClass: 'snack-error' });
       return;
     }
 
@@ -387,7 +396,10 @@ export class ObjekterfassungComponent implements OnInit {
     const s = (val: any): string | null => (val !== null && val !== '' && val !== undefined) ? String(val) : null;
 
     return {
-      adresseobjekt:      bi.adresseobjekt,
+      strasse:            bi.strasse,
+      hausnummer:         s(bi.hausnummer),
+      plz:                s(bi.plz),
+      ort:                s(bi.ort),
       objektart:          s(bi.objektart),
       nutzungsart:        s(bi.nutzungsart),
       termin:             s(bi.termin),

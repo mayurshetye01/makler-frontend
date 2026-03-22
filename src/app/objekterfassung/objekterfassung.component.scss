@@ -10,7 +10,17 @@
   padding: 48px 0;
 }
 
+/* 3-col address row: street takes 2fr, plz 1fr, ort 1.5fr */
+.g3-addr {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.5fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
 @media (max-width: 600px) {
   .erfassung-wrap { padding: 0 8px 80px; }
+  .g3-addr { grid-template-columns: 1fr 1fr; }
+  .g3-addr__street { grid-column: 1 / -1; }
 }
 
