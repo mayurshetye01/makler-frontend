@@ -12,7 +12,9 @@ import { MatMenuModule } from '@angular/material/menu';
   template: `
     <mat-toolbar color="primary">
       <a routerLink="/" class="brand-link">
-        🏠 Traumimmobilien
+        <span class="brand-logo-wrap">
+          <img src="traum-immobilien-logo.png" alt="Traum Immobilien" class="brand-logo">
+        </span>
       </a>
       <span class="spacer"></span>
 
@@ -47,50 +49,70 @@ import { MatMenuModule } from '@angular/material/menu';
       top: 0;
       z-index: 100;
       min-height: 56px;
-      background: #1a1a2e !important;
+      background: #111827 !important;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 1px 8px rgba(0,0,0,0.3) !important;
     }
+
+    /* Logo pill — white badge on dark bar */
     .brand-link {
-      color: #e8c878;
+      display: flex;
+      align-items: center;
       text-decoration: none;
-      font-size: 16px;
-      font-weight: 700;
-      white-space: nowrap;
-      letter-spacing: 0.03em;
+      padding: 4px 0;
     }
+    .brand-logo-wrap {
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 4px 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+    .brand-logo {
+      height: 28px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Nav links */
     a[mat-button],
     a[mat-button] .mdc-button__label {
-      color: rgba(255,255,255,0.85) !important;
+      color: rgba(255,255,255,0.75) !important;
       font-size: 13px;
       font-weight: 500;
       letter-spacing: 0.03em;
       border-radius: 4px;
-      transition: color 0.15s;
+      transition: color 0.15s, background 0.15s;
     }
     a[mat-button]:hover,
     a[mat-button]:hover .mdc-button__label {
-      color: #e8c878 !important;
-      background: rgba(255,255,255,0.06) !important;
+      color: #ffffff !important;
+      background: rgba(255,255,255,0.08) !important;
     }
     .active-link,
     .active-link .mdc-button__label {
-      color: #e8c878 !important;
-      border-bottom: 2px solid #c9a84c !important;
+      color: #ffffff !important;
+      font-weight: 600 !important;
+      border-bottom: 2px solid #3B82F6 !important;
     }
+
+    .mobile-menu-btn { display: none; color: rgba(255,255,255,0.75) !important; }
+    .desktop-nav { display: flex; align-items: center; }
+
     footer {
       text-align: center;
       padding: 20px 16px;
       color: #6b7280;
       font-size: 12px;
-      border-top: 1px solid #e0e0e6;
+      border-top: 1px solid #E2E8F0;
       margin-top: 32px;
     }
-    .mobile-menu-btn { display: none; color: rgba(255,255,255,0.85); }
-    .desktop-nav { display: flex; align-items: center; }
 
     @media (max-width: 600px) {
       .desktop-nav { display: none; }
       .mobile-menu-btn { display: inline-flex; }
-      .brand-link { font-size: 14px; }
       mat-toolbar { min-height: 48px; padding: 0 8px !important; }
     }
   `]

@@ -81,9 +81,9 @@ mat-card-subtitle,
 
 /* ── Toolbar / header ─────────────────────────────────────────── */
 mat-toolbar.mat-toolbar {
-  background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%) !important;
-  color: #fff !important;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.4) !important;
+  background: #111827 !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.3) !important;
 }
 
 mat-toolbar.mat-toolbar a,
@@ -91,14 +91,13 @@ mat-toolbar.mat-toolbar button,
 mat-toolbar.mat-toolbar .mat-mdc-button,
 mat-toolbar.mat-toolbar .mdc-button__label,
 mat-toolbar.mat-toolbar .mat-mdc-icon-button mat-icon {
-  color: #ffffff !important;
+  color: rgba(255,255,255,0.75) !important;
 }
 
-/* Force MDC button labels inside toolbar to white */
 mat-toolbar .mdc-button .mdc-button__label,
 mat-toolbar .mat-mdc-button .mdc-button__label,
 mat-toolbar .mat-mdc-button:not(:disabled) {
-  color: rgba(255,255,255,0.85) !important;
+  color: rgba(255,255,255,0.75) !important;
 }
 
 mat-toolbar .mat-mdc-button:not(:disabled):hover {
