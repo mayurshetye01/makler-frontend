@@ -1,0 +1,16 @@
+.erfassung-wrap {
+  max-width: 720px;
+  margin: 20px auto;
+  padding: 0 16px 80px;
+}
+
+.loading-overlay {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+@media (max-width: 600px) {
+  .erfassung-wrap { padding: 0 8px 80px; }
+}
+

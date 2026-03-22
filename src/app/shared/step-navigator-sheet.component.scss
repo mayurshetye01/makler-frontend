@@ -1,0 +1,12 @@
+.nav-sheet { padding: 8px 0 24px; }
+.nav-sheet-title {
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; color: #64748B; padding: 8px 16px 12px;
+}
+mat-list-item { cursor: pointer; border-radius: 6px; margin: 0 8px; }
+mat-list-item:active { background: #F1F5F9; }
+.nav-item--current mat-icon, .nav-item--current span { color: #3B82F6 !important; font-weight: 700; }
+.nav-item--done mat-icon { color: #22C55E !important; }
+.done-icon { color: #22C55E !important; }
+.current-badge { color: #3B82F6; font-size: 10px; }
+

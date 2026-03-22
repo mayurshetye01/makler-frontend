@@ -1,0 +1,13 @@
+<div class="review-section">
+  <div class="review-section-header">
+    <span class="review-section-title">{{ section.label }}</span>
+    <button mat-icon-button class="review-edit-btn" (click)="editStep.emit(section.stepIndex)">
+      <mat-icon>edit</mat-icon>
+    </button>
+  </div>
+  <div class="review-field" *ngFor="let field of section.fields">
+    <span class="review-field-label">{{ field.label }}</span>
+    <span class="review-field-value">{{ getValue(field.key) || '—' }}</span>
+  </div>
+</div>
+

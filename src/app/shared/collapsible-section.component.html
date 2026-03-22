@@ -1,0 +1,8 @@
+<div class="collapsible-trigger" (click)="open = !open">
+  <mat-icon>{{ open ? 'expand_less' : 'expand_more' }}</mat-icon>
+  <span>{{ label }}</span>
+</div>
+<div *ngIf="open" class="collapsible-body">
+  <ng-content></ng-content>
+</div>
+

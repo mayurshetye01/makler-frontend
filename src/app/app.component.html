@@ -1,0 +1,28 @@
+<mat-toolbar>
+  <a routerLink="/" class="brand-link">
+    <img src="traum-immobilien-logo.png" alt="Traum Immobilien" class="brand-logo">
+  </a>
+  <span class="spacer"></span>
+
+  <nav class="nav">
+    <a routerLink="/objekte"   routerLinkActive="active-link" class="nav-link">
+      <mat-icon>home_work</mat-icon>
+      <span class="nav-label">Objekte</span>
+    </a>
+    <a routerLink="/vertraege" routerLinkActive="active-link" class="nav-link">
+      <mat-icon>description</mat-icon>
+      <span class="nav-label">Verträge</span>
+    </a>
+    <a routerLink="/dokumente" routerLinkActive="active-link" class="nav-link">
+      <mat-icon>send</mat-icon>
+      <span class="nav-label">Dokumente</span>
+    </a>
+  </nav>
+</mat-toolbar>
+
+<router-outlet />
+
+<footer>
+  <p>© 2026 Traumimmobilien Projekt — Nur für internen Gebrauch.</p>
+</footer>
+

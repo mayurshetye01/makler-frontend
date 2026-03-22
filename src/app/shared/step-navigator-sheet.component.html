@@ -1,0 +1,18 @@
+<div class="nav-sheet">
+  <div class="nav-sheet-title">Zu Schritt springen</div>
+  <mat-list>
+    <mat-list-item
+      *ngFor="let step of steps; let i = index"
+      class="nav-item"
+      [class.nav-item--current]="i === currentStep"
+      [class.nav-item--done]="completedSteps.has(step.key)"
+      (click)="select(i)">
+      <mat-icon matListItemIcon [class.done-icon]="completedSteps.has(step.key)">
+        {{ completedSteps.has(step.key) ? 'check_circle' : step.icon }}
+      </mat-icon>
+      <span matListItemTitle>{{ step.label }}</span>
+      <span matListItemMeta *ngIf="i === currentStep" class="current-badge">●</span>
+    </mat-list-item>
+  </mat-list>
+</div>
+

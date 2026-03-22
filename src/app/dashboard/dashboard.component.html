@@ -1,0 +1,51 @@
+<div class="page-container">
+  <h1 style="margin-bottom:24px;">Dashboard</h1>
+
+  <div class="tile-row">
+    <!-- Objekte -->
+    <mat-card class="tile clickable-tile" routerLink="/objekte">
+      <div class="tile-accent"></div>
+      <mat-card-header>
+        <mat-card-title>🏡 Objekte</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="count">{{ propertyCount !== null ? propertyCount : '...' }}</div>
+        <div class="label">Erfasste Objekte</div>
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-flat-button color="primary" routerLink="/objekterfassung" (click)="$event.stopPropagation()">+ Neues Objekt</a>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Verträge -->
+    <mat-card class="tile clickable-tile" routerLink="/vertraege">
+      <div class="tile-accent"></div>
+      <mat-card-header>
+        <mat-card-title>📄 Verträge</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="count">{{ vertragCount !== null ? vertragCount : '...' }}</div>
+        <div class="label">Versendete Verträge</div>
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-flat-button color="primary" routerLink="/vertraege">Neuen Vertrag →</a>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Dokumente -->
+    <mat-card class="tile clickable-tile" routerLink="/dokumente">
+      <div class="tile-accent"></div>
+      <mat-card-header>
+        <mat-card-title>✍️ Dokumente</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="count">{{ pendingDocCount !== null ? pendingDocCount : '...' }}</div>
+        <div class="label">Ausstehende Signaturen</div>
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-flat-button color="primary" routerLink="/dokumente">Dokument senden →</a>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>
+

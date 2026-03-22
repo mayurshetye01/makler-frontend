@@ -1,0 +1,42 @@
+<div class="shell-card">
+
+  <div class="shell-card-header">
+    <div class="step-title-row">
+      <span class="step-label step-label--clickable"
+            (click)="openNavigator()" role="button" tabindex="0" (keyup.enter)="openNavigator()">
+        {{ currentStepDef.label }}
+        <mat-icon class="step-label-arrow">expand_more</mat-icon>
+      </span>
+      <div class="progress-dots">
+        <span
+          *ngFor="let s of steps; let i = index"
+          class="dot"
+          [class.dot--done]="completedSteps.has(s.key)"
+          [class.dot--current]="i === currentStepIndex"
+          (click)="stepClicked(i)">
+        </span>
+      </div>
+      <span class="step-count">{{ currentStepIndex + 1 }} / {{ steps.length }}</span>
+    </div>
+  </div>
+
+  <div class="shell-card-body">
+    <ng-content></ng-content>
+  </div>
+
+  <div class="shell-card-footer">
+    <button mat-stroked-button *ngIf="currentStepIndex > 0" class="back-btn" (click)="backClicked()">
+      <span class="btn-inner"><mat-icon>arrow_back</mat-icon> Zurück</span>
+    </button>
+    <span class="nav-spacer"></span>
+    <button mat-flat-button color="primary" class="next-btn" [class.final-btn]="isLastStep" [disabled]="busy" (click)="nextClicked()">
+      <span class="btn-inner" *ngIf="!busy">
+        {{ isLastStep ? finalLabel : 'Weiter' }}
+        <mat-icon>{{ isLastStep ? finalIcon : 'arrow_forward' }}</mat-icon>
+      </span>
+      <mat-spinner *ngIf="busy" diameter="18"></mat-spinner>
+    </button>
+  </div>
+
+</div>
+
