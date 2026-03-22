@@ -605,4 +605,11 @@ mat-toolbar label {
   .mat-mdc-paginator { font-size: 12px !important; }
 
   .mat-step-label { font-size: 12px !important; }
+
+  /* Prevent iOS Safari auto-zoom on input focus */
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    font-size: 16px !important;
+  }
 }
