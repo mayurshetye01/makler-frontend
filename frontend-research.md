@@ -108,7 +108,7 @@ The step titles (shown as step labels in the stepper):
 ## Page 3 — Verträge `/vertraege`
 
 ### Purpose
-The agent sends a Maklervertrag (brokerage contract) to the seller for e-signature via Skribble. Also shows a list of all previously sent contracts with their current status.
+The agent sends a Maklervertrag (brokerage contract) to the seller as a PDF via email. Also shows a list of all previously sent contracts with their current status.
 
 ### Layout — Two-panel view
 
@@ -129,13 +129,13 @@ These mirror the `MaklerVertragRequest.java` and the original HTML form:
 
 All fields are `mat-form-field appearance="outline"`. Required fields: Vor/Zuname, E-Mail, Objekt (dropdown).
 
-**Submit button:** `Vertrag per E-Signatur versenden` (blue, full-width).
+**Submit button:** `Vertrag versenden` (blue, full-width).
 
 ### Submit Behaviour
 
 1. POST `http://localhost:8080/api/vertraege/send`.
 2. Loading spinner shown on button.
-3. On success → green snackbar: *"Maklervertrag wurde an [email] versendet. Skribble-ID: [id]"*.
+3. On success → green snackbar: *"Maklervertrag wurde als PDF an [email] versendet."*.
 4. On error → red snackbar with error text.
 5. Table refreshes automatically after success.
 
@@ -187,7 +187,7 @@ All three fields are required.
 Columns: **ID | Käufer | E-Mail | Objekt | Status | Erstellt am**
 
 - Status chips: `PENDING` (amber) → `SIGNED` (green) / `DECLINED` (red).
-- Status is updated by Skribble webhook hitting the backend; the table re-fetches every 30 seconds (simple polling via `interval(30000)` — no websockets for MVP).
+- Status is updated by the backend; the table re-fetches after each successful send.
 - No actions column for MVP (future: resend, download PDF).
 
 ---
@@ -268,8 +268,6 @@ makler-frontend/
 - [x] onOffice stub client with DB-first fallback
 - [x] MaklerVertrag entity, controller, service, repository (feature branch)
 - [x] Document entity, controller, service, repository
-- [x] SkribbleClient
-- [x] WebhookController (`POST /api/webhooks/skribble`)
 - [ ] Wire real onOffice HMAC logic (waiting for API credentials)
 
 ### Frontend

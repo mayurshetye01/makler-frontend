@@ -1,6 +1,6 @@
-import { Component, OnInit, inject, Pipe, PipeTransform } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -8,87 +8,25 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatBottomSheet, MatBottomSheetModule, MatBottomSheetRef } from '@angular/material/bottom-sheet';
-import { MatListModule } from '@angular/material/list';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { ApiService, PropertyRequest } from '../core/api.service';
-
-// ── Pipe for FormGroup casting in template ──────────────────────────────────
-@Pipe({ name: 'asFormGroup', standalone: true, pure: true })
-export class AsFormGroupPipe implements PipeTransform {
-  transform(ctrl: AbstractControl | null): FormGroup {
-    return ctrl as FormGroup;
-  }
-}
-
-// ── Step definitions ────────────────────────────────────────────────────────
-export interface StepDef {
-  key: string;
-  label: string;
-  icon: string;
-}
+import { StepDef, ReviewSection } from '../shared/step-form.types';
+import { StepFormShellComponent, ReviewBlockComponent, AsFormGroupPipe } from '../shared/step-form-shell.component';
+import { CollapsibleSectionComponent } from '../shared/collapsible-section.component';
 
 export const STEPS: StepDef[] = [
-  { key: 'basicInfo',  label: 'Basis',      icon: 'home' },
-  { key: 'kontakt',    label: 'Kontakt',     icon: 'person' },
-  { key: 'groessen',   label: 'Größen',      icon: 'straighten' },
-  { key: 'preis',      label: 'Preis',       icon: 'euro' },
-  { key: 'gebaude',    label: 'Gebäude',     icon: 'apartment' },
-  { key: 'ausstattung',label: 'Ausstattung', icon: 'star' },
-  { key: 'lage',       label: 'Lage',        icon: 'place' },
-  { key: 'review',     label: 'Übersicht',   icon: 'checklist' },
+  { key: 'basicInfo',   label: 'Basis',       icon: 'home' },
+  { key: 'kontakt',     label: 'Kontakt',      icon: 'person' },
+  { key: 'groessen',    label: 'Größen',       icon: 'straighten' },
+  { key: 'preis',       label: 'Preis',        icon: 'euro' },
+  { key: 'gebaude',     label: 'Gebäude',      icon: 'apartment' },
+  { key: 'ausstattung', label: 'Ausstattung',  icon: 'star' },
+  { key: 'lage',        label: 'Lage',         icon: 'place' },
+  { key: 'review',      label: 'Übersicht',    icon: 'checklist' },
 ];
 
-// ── Bottom-sheet navigator ──────────────────────────────────────────────────
-@Component({
-  selector: 'app-step-navigator-sheet',
-  standalone: true,
-  imports: [CommonModule, MatListModule, MatIconModule],
-  template: `
-    <div class="nav-sheet">
-      <div class="nav-sheet-title">Zu Schritt springen</div>
-      <mat-list>
-        <mat-list-item
-          *ngFor="let step of steps; let i = index"
-          class="nav-item"
-          [class.nav-item--current]="i === currentStep"
-          [class.nav-item--done]="completedSteps.has(step.key)"
-          (click)="select(i)">
-          <mat-icon matListItemIcon [class.done-icon]="completedSteps.has(step.key)">
-            {{ completedSteps.has(step.key) ? 'check_circle' : step.icon }}
-          </mat-icon>
-          <span matListItemTitle>{{ step.label }}</span>
-          <span matListItemMeta *ngIf="i === currentStep" class="current-badge">●</span>
-        </mat-list-item>
-      </mat-list>
-    </div>
-  `,
-  styles: [`
-    .nav-sheet { padding: 8px 0 24px; }
-    .nav-sheet-title {
-      font-size: 12px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.08em; color: #64748B; padding: 8px 16px 12px;
-    }
-    mat-list-item { cursor: pointer; border-radius: 6px; margin: 0 8px; }
-    mat-list-item:active { background: #F1F5F9; }
-    .nav-item--current mat-icon, .nav-item--current span { color: #3B82F6 !important; font-weight: 700; }
-    .nav-item--done mat-icon { color: #22C55E !important; }
-    .done-icon { color: #22C55E !important; }
-    .current-badge { color: #3B82F6; font-size: 10px; }
-  `]
-})
-export class StepNavigatorSheetComponent {
-  steps = STEPS;
-  currentStep = 0;
-  completedSteps = new Set<string>();
-  private sheetRef = inject(MatBottomSheetRef);
-
-  select(index: number): void {
-    this.sheetRef.dismiss(index);
-  }
-}
 
 // ── Main component ──────────────────────────────────────────────────────────
 @Component({
@@ -99,9 +37,9 @@ export class StepNavigatorSheetComponent {
     ReactiveFormsModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
     MatButtonModule, MatIconModule, MatSnackBarModule,
-    MatBottomSheetModule, MatCheckboxModule,
-    MatProgressSpinnerModule,
-    AsFormGroupPipe
+    MatCheckboxModule, MatProgressSpinnerModule,
+    StepFormShellComponent, ReviewBlockComponent, AsFormGroupPipe,
+    CollapsibleSectionComponent,
   ],
   animations: [
     trigger('stepAnim', [
@@ -117,32 +55,25 @@ export class StepNavigatorSheetComponent {
   template: `
 <div class="erfassung-wrap">
 
-  <!-- Inline header (no sticky) -->
-  <div class="step-header">
-    <div class="step-title-row">
-      <span class="step-label step-label--clickable" (click)="openNavigator()" role="button" tabindex="0" (keyup.enter)="openNavigator()">{{ currentStepDef.label }} <mat-icon class="step-label-arrow">expand_more</mat-icon></span>
-      <div class="progress-dots">
-      <span *ngFor="let s of steps; let i = index"
-            class="dot"
-            [class.dot--done]="completedSteps.has(s.key)"
-            [class.dot--current]="i === currentStepIndex"
-            (click)="goToStep(i)">
-      </span>
-      </div>
-      <span class="step-count">{{ currentStepIndex + 1 }} / {{ steps.length }}</span>
-    </div>
-  </div>
-
-  <!-- Loading spinner -->
+  <!-- Loading spinner (shown before shell when editing) -->
   <div *ngIf="loading" class="loading-overlay">
     <mat-spinner diameter="36"></mat-spinner>
   </div>
 
-  <!-- Step content -->
-  <div class="step-body" *ngIf="!loading">
+  <app-step-form-shell
+    *ngIf="!loading"
+    [steps]="steps"
+    [currentStepIndex]="currentStepIndex"
+    [completedSteps]="completedSteps"
+    [busy]="saving"
+    [finalLabel]="isEdit ? 'Speichern' : 'Anlegen'"
+    finalIcon="check"
+    (stepChange)="goToStep($event)"
+    (back)="back()"
+    (next)="next()">
 
     <!-- ── STEP 0: Basis ─────────────────────────────────────── -->
-    <div *ngIf="currentStepIndex === 0" [@stepAnim] [formGroup]="form.get('basicInfo')! | asFormGroup">
+    <ng-container *ngIf="currentStepIndex === 0" [@stepAnim] [formGroup]="form.get('basicInfo')! | asFormGroup">
       <mat-form-field appearance="outline" class="ff-full">
         <mat-label>Adresse des Objekts *</mat-label>
         <input matInput formControlName="adresseobjekt" placeholder="Musterstraße 1, 80000 München">
@@ -185,11 +116,7 @@ export class StepNavigatorSheetComponent {
       </mat-form-field>
 
       <!-- Collapsible: More details -->
-      <div class="collapsible-trigger" (click)="toggleSection('basicMore')">
-        <mat-icon>{{ openSections.has('basicMore') ? 'expand_less' : 'expand_more' }}</mat-icon>
-        <span>Weitere Details</span>
-      </div>
-      <div *ngIf="openSections.has('basicMore')" class="collapsible-body">
+      <app-collapsible-section label="Weitere Details">
         <mat-form-field appearance="outline" class="ff-full">
           <mat-label>Wurde die Immobilie bereits auf dem Markt angeboten?</mat-label>
           <mat-select formControlName="wurdedieimmobilie">
@@ -219,11 +146,11 @@ export class StepNavigatorSheetComponent {
           <mat-label>In Absprache mit Ihnen bzw. dem Mieter werden wir Fotos aufnehmen</mat-label>
           <textarea matInput formControlName="absprachemitihnen" rows="3"></textarea>
         </mat-form-field>
-      </div>
-    </div>
+      </app-collapsible-section>
+    </ng-container>
 
     <!-- ── STEP 1: Kontakt ───────────────────────────────────── -->
-    <div *ngIf="currentStepIndex === 1" [@stepAnim] [formGroup]="form.get('kontakt')! | asFormGroup">
+    <ng-container *ngIf="currentStepIndex === 1" [@stepAnim] [formGroup]="form.get('kontakt')! | asFormGroup">
       <mat-form-field appearance="outline" class="ff-full">
         <mat-label>Name Eigentümer</mat-label>
         <input matInput formControlName="name1">
@@ -243,10 +170,10 @@ export class StepNavigatorSheetComponent {
         <mat-label>Anzahl Eigentümer</mat-label>
         <input matInput formControlName="eigentumers" type="number" min="1">
       </mat-form-field>
-    </div>
+    </ng-container>
 
     <!-- ── STEP 2: Größen ────────────────────────────────────── -->
-    <div *ngIf="currentStepIndex === 2" [@stepAnim] [formGroup]="form.get('groessen')! | asFormGroup">
+    <ng-container *ngIf="currentStepIndex === 2" [@stepAnim] [formGroup]="form.get('groessen')! | asFormGroup">
       <mat-form-field appearance="outline" class="ff-full">
         <mat-label>Wohnfläche (m²)</mat-label>
         <input matInput formControlName="wohnflache" type="number">
@@ -282,12 +209,7 @@ export class StepNavigatorSheetComponent {
         <input matInput formControlName="anzahiwohneinheiten" type="number">
       </mat-form-field>
 
-      <!-- Collapsible: More size details -->
-      <div class="collapsible-trigger" (click)="toggleSection('groessenMore')">
-        <mat-icon>{{ openSections.has('groessenMore') ? 'expand_less' : 'expand_more' }}</mat-icon>
-        <span>Weitere Maße</span>
-      </div>
-      <div *ngIf="openSections.has('groessenMore')" class="collapsible-body">
+      <app-collapsible-section label="Weitere Maße">
         <mat-form-field appearance="outline" class="ff-full">
           <mat-label>Balkon Anzahl</mat-label>
           <input matInput formControlName="balkonanzahl" type="number">
@@ -300,11 +222,11 @@ export class StepNavigatorSheetComponent {
           <mat-label>Wohneinheiten mtl.</mat-label>
           <input matInput formControlName="wohneinheiten">
         </mat-form-field>
-      </div>
-    </div>
+      </app-collapsible-section>
+    </ng-container>
 
     <!-- ── STEP 3: Preis ─────────────────────────────────────── -->
-    <div *ngIf="currentStepIndex === 3" [@stepAnim] [formGroup]="form.get('preis')! | asFormGroup">
+    <ng-container *ngIf="currentStepIndex === 3" [@stepAnim] [formGroup]="form.get('preis')! | asFormGroup">
       <mat-form-field appearance="outline" class="ff-full">
         <mat-label>Preisvorstellung des Eigentümers (€)</mat-label>
         <input matInput formControlName="preisvorstellung" type="number">
@@ -319,10 +241,10 @@ export class StepNavigatorSheetComponent {
         <mat-label>Preis inkl. Einbauküche (€)</mat-label>
         <input matInput formControlName="einbaukuche" type="number">
       </mat-form-field>
-    </div>
+    </ng-container>
 
     <!-- ── STEP 4: Gebäude ───────────────────────────────────── -->
-    <div *ngIf="currentStepIndex === 4" [@stepAnim] [formGroup]="form.get('gebaude')! | asFormGroup">
+    <ng-container *ngIf="currentStepIndex === 4" [@stepAnim] [formGroup]="form.get('gebaude')! | asFormGroup">
       <mat-form-field appearance="outline" class="ff-full">
         <mat-label>Baujahr</mat-label>
         <input matInput formControlName="baujahr" type="number" placeholder="z.B. 1990">
@@ -368,12 +290,7 @@ export class StepNavigatorSheetComponent {
         <input matInput formControlName="baustil">
       </mat-form-field>
 
-      <!-- Collapsible: More building -->
-      <div class="collapsible-trigger" (click)="toggleSection('gebaudeMore')">
-        <mat-icon>{{ openSections.has('gebaudeMore') ? 'expand_less' : 'expand_more' }}</mat-icon>
-        <span>Weitere Gebäudedaten</span>
-      </div>
-      <div *ngIf="openSections.has('gebaudeMore')" class="collapsible-body">
+      <app-collapsible-section label="Weitere Gebäudedaten">
         <mat-form-field appearance="outline" class="ff-full">
           <mat-label>Keller</mat-label>
           <mat-select formControlName="keller">
@@ -412,11 +329,11 @@ export class StepNavigatorSheetComponent {
             <mat-option value="nein">Nein</mat-option>
           </mat-select>
         </mat-form-field>
-      </div>
-    </div>
+      </app-collapsible-section>
+    </ng-container>
 
     <!-- ── STEP 5: Ausstattung ───────────────────────────────── -->
-    <div *ngIf="currentStepIndex === 5" [@stepAnim] [formGroup]="form.get('ausstattung')! | asFormGroup">
+    <ng-container *ngIf="currentStepIndex === 5" [@stepAnim] [formGroup]="form.get('ausstattung')! | asFormGroup">
       <mat-form-field appearance="outline" class="ff-full">
         <mat-label>Heizung</mat-label>
         <mat-select formControlName="heizung">
@@ -449,12 +366,7 @@ export class StepNavigatorSheetComponent {
         <input matInput formControlName="fenster">
       </mat-form-field>
 
-      <!-- Collapsible: More features -->
-      <div class="collapsible-trigger" (click)="toggleSection('ausstattungMore')">
-        <mat-icon>{{ openSections.has('ausstattungMore') ? 'expand_less' : 'expand_more' }}</mat-icon>
-        <span>Weitere Ausstattung</span>
-      </div>
-      <div *ngIf="openSections.has('ausstattungMore')" class="collapsible-body">
+      <app-collapsible-section label="Weitere Ausstattung">
         <mat-form-field appearance="outline" class="ff-full">
           <mat-label>Bad mit Fenster</mat-label>
           <mat-select formControlName="badmitfenster">
@@ -513,11 +425,11 @@ export class StepNavigatorSheetComponent {
           <mat-label>Teilung</mat-label>
           <input matInput formControlName="teilung">
         </mat-form-field>
-      </div>
-    </div>
+      </app-collapsible-section>
+    </ng-container>
 
     <!-- ── STEP 6: Lage ──────────────────────────────────────── -->
-    <div *ngIf="currentStepIndex === 6" [@stepAnim] [formGroup]="form.get('lage')! | asFormGroup">
+    <ng-container *ngIf="currentStepIndex === 6" [@stepAnim] [formGroup]="form.get('lage')! | asFormGroup">
       <mat-form-field appearance="outline" class="ff-full">
         <mat-label>Lage</mat-label>
         <textarea matInput formControlName="lage" rows="3"></textarea>
@@ -542,218 +454,35 @@ export class StepNavigatorSheetComponent {
         <mat-label>Haltestelle (m)</mat-label>
         <input matInput formControlName="haltestelle" type="number">
       </mat-form-field>
-    </div>
+    </ng-container>
 
     <!-- ── STEP 7: Übersicht ─────────────────────────────────── -->
-    <div *ngIf="currentStepIndex === 7" [@stepAnim]>
-      <div class="review-section" *ngFor="let section of reviewSections">
-        <div class="review-section-header">
-          <span class="review-section-title">{{ section.label }}</span>
-          <button mat-icon-button (click)="goToStep(section.stepIndex)" class="review-edit-btn">
-            <mat-icon>edit</mat-icon>
-          </button>
-        </div>
-        <div class="review-field" *ngFor="let field of section.fields">
-          <span class="review-field-label">{{ field.label }}</span>
-          <span class="review-field-value">{{ getFieldValue(section.group, field.key) || '—' }}</span>
-        </div>
-      </div>
-    </div>
+    <ng-container *ngIf="currentStepIndex === 7">
+      <app-review-block
+        *ngFor="let section of reviewSections"
+        [section]="section"
+        [form]="form"
+        (editStep)="goToStep($event)">
+      </app-review-block>
+    </ng-container>
 
-  </div><!-- step-body -->
+  </app-step-form-shell>
 
-  <!-- Bottom navigation (non-sticky, natural flow) -->
-  <div class="bottom-nav">
-    <button mat-stroked-button (click)="back()" *ngIf="currentStepIndex > 0" class="back-btn">
-      <mat-icon>arrow_back</mat-icon> Zurück
-    </button>
-    <span class="nav-spacer"></span>
-    <button mat-flat-button color="primary" (click)="next()" class="next-btn" [disabled]="saving">
-      <span *ngIf="!saving">
-        {{ currentStepIndex === steps.length - 1 ? (isEdit ? 'Speichern' : 'Anlegen') : 'Weiter' }}
-        <mat-icon *ngIf="currentStepIndex < steps.length - 1">arrow_forward</mat-icon>
-        <mat-icon *ngIf="currentStepIndex === steps.length - 1">check</mat-icon>
-      </span>
-      <mat-spinner *ngIf="saving" diameter="20" style="display:inline-block;"></mat-spinner>
-    </button>
-  </div>
-
-  <!-- Bottom spacer so last form fields are not hidden -->
   <div style="height: 24px;"></div>
 
 </div><!-- erfassung-wrap -->
   `,
   styles: [`
     .erfassung-wrap {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 12px 14px 0;
+      padding: 0 16px;
+      max-width: 1100px;
+      margin: 20px auto;
     }
 
-    /* ── Header ── */
-    .step-header {
-      margin-bottom: 16px;
-    }
-    .step-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .step-label {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--brand-text, #0F172A);
-      flex: 1;
-    }
-    .step-label--clickable {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      cursor: pointer;
-      user-select: none;
-      border-radius: 4px;
-      padding: 2px 4px;
-      margin-left: -4px;
-      transition: background 0.15s;
-    }
-    .step-label--clickable:hover, .step-label--clickable:focus {
-      background: #F1F5F9;
-      outline: none;
-    }
-    .step-label-arrow {
-      font-size: 18px;
-      width: 18px;
-      height: 18px;
-      color: #64748B;
-      vertical-align: middle;
-    }
-    .step-count {
-      font-size: 12px;
-      color: var(--brand-muted, #64748B);
-      white-space: nowrap;
-    }
-
-    /* ── Progress dots ── */
-    .progress-dots {
-      display: flex;
-      gap: 6px;
-      padding: 0 2px;
-    }
-    .dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: #CBD5E1;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .dot--done { background: #22C55E; }
-    .dot--current { background: #3B82F6; width: 20px; border-radius: 4px; }
-
-    /* ── Step body ── */
-    .step-body {
-      padding-bottom: 8px;
-    }
-
-    /* ── Form field ── */
     .ff-full {
       width: 100%;
       display: block;
       margin-bottom: 4px;
-    }
-
-    /* ── Collapsible ── */
-    .collapsible-trigger {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 10px 4px;
-      cursor: pointer;
-      color: #3B82F6;
-      font-size: 13px;
-      font-weight: 600;
-      user-select: none;
-      border-top: 1px solid #E2E8F0;
-      margin-top: 4px;
-    }
-    .collapsible-trigger mat-icon { font-size: 18px; width: 18px; height: 18px; }
-    .collapsible-body {
-      padding-top: 4px;
-      border-left: 2px solid #DBEAFE;
-      padding-left: 10px;
-      margin-left: 4px;
-    }
-
-    /* ── Review ── */
-    .review-section {
-      border: 1px solid #E2E8F0;
-      border-radius: 8px;
-      margin-bottom: 12px;
-      overflow: hidden;
-    }
-    .review-section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #F8FAFC;
-      padding: 8px 12px;
-      border-bottom: 1px solid #E2E8F0;
-    }
-    .review-section-title {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: #64748B;
-    }
-    .review-edit-btn { width: 30px; height: 30px; line-height: 30px; }
-    .review-edit-btn mat-icon { font-size: 16px; color: #3B82F6; }
-    .review-field {
-      display: flex;
-      justify-content: space-between;
-      padding: 6px 12px;
-      border-bottom: 1px solid #F1F5F9;
-      gap: 8px;
-    }
-    .review-field:last-child { border-bottom: none; }
-    .review-field-label {
-      font-size: 12px;
-      color: #64748B;
-      flex-shrink: 0;
-      max-width: 45%;
-    }
-    .review-field-value {
-      font-size: 13px;
-      color: #0F172A;
-      text-align: right;
-      word-break: break-word;
-    }
-
-    /* ── Bottom nav ── */
-    .bottom-nav {
-      display: flex;
-      align-items: center;
-      padding: 12px 0 16px;
-      border-top: 1px solid #E2E8F0;
-      margin-top: 8px;
-      gap: 8px;
-    }
-    .nav-spacer { flex: 1; }
-    .back-btn {
-      border-color: #CBD5E1 !important;
-      color: #475569 !important;
-      border-radius: 8px !important;
-      min-width: 88px;
-    }
-    .next-btn {
-      background-color: #3B82F6 !important;
-      color: #fff !important;
-      border-radius: 8px !important;
-      min-width: 110px;
-      font-weight: 600 !important;
-    }
-    .next-btn:disabled {
-      background-color: #93C5FD !important;
     }
 
     /* ── Loading ── */
@@ -761,11 +490,6 @@ export class StepNavigatorSheetComponent {
       display: flex;
       justify-content: center;
       padding: 48px 0;
-    }
-
-    @media (max-width: 600px) {
-      .erfassung-wrap { padding: 8px 10px 0; }
-      .step-label { font-size: 15px; }
     }
   `]
 })
@@ -775,12 +499,10 @@ export class ObjekterfassungComponent implements OnInit {
   private router  = inject(Router);
   private route   = inject(ActivatedRoute);
   private snack   = inject(MatSnackBar);
-  private sheet   = inject(MatBottomSheet);
 
   steps = STEPS;
   currentStepIndex = 0;
   completedSteps   = new Set<string>();
-  openSections     = new Set<string>();
   loading          = false;
   saving           = false;
   isEdit           = false;
@@ -793,13 +515,8 @@ export class ObjekterfassungComponent implements OnInit {
 
   form!: FormGroup;
 
-  get currentStepDef(): StepDef {
-    return STEPS[this.currentStepIndex];
-  }
-
   // ── Review section definitions ─────────────────────────────────────────────
-  get reviewSections() {
-    return [
+  readonly reviewSections: ReviewSection[] = [
       {
         label: 'Basis', stepIndex: 0, group: 'basicInfo',
         fields: [
@@ -858,7 +575,6 @@ export class ObjekterfassungComponent implements OnInit {
         ]
       }
     ];
-  }
 
   ngOnInit(): void {
     this.buildForm();
@@ -1061,34 +777,6 @@ export class ObjekterfassungComponent implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // ── Bottom-sheet navigator ──────────────────────────────────────────────────
-  openNavigator(): void {
-    const ref = this.sheet.open(StepNavigatorSheetComponent);
-    const instance = ref.instance as StepNavigatorSheetComponent;
-    instance.currentStep    = this.currentStepIndex;
-    instance.completedSteps = this.completedSteps;
-    ref.afterDismissed().subscribe((index: number | undefined) => {
-      if (index !== undefined && index !== null) {
-        this.goToStep(index);
-      }
-    });
-  }
-
-  // ── Collapsible ─────────────────────────────────────────────────────────────
-  toggleSection(key: string): void {
-    if (this.openSections.has(key)) {
-      this.openSections.delete(key);
-    } else {
-      this.openSections.add(key);
-    }
-  }
-
-  // ── Review helpers ──────────────────────────────────────────────────────────
-  getFieldValue(groupName: string, key: string): string {
-    const val = this.form.get(groupName)?.get(key)?.value;
-    if (val === null || val === undefined || val === '') return '';
-    return String(val);
-  }
 
   // ── Submit ──────────────────────────────────────────────────────────────────
   submit(): void {
