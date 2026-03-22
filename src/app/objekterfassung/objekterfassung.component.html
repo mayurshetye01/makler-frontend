@@ -18,17 +18,23 @@
 
     <!-- ── STEP 0: Basis ─────────────────────────────────────── -->
     <ng-container *ngIf="currentStepIndex === 0" [@stepAnim] [formGroup]="form.get('basicInfo')! | asFormGroup">
-      <div class="g3-addr">
-        <div class="field g3-addr__street">
-          <label>Straße, Hausnummer <span class="req">*</span></label>
-          <input type="text" formControlName="strasse" placeholder="Musterstraße 1">
+      <div class="g2">
+        <div class="field">
+          <label>Straße <span class="req">*</span></label>
+          <input type="text" formControlName="strasse" placeholder="Musterstraße">
           <span class="field-error" *ngIf="form.get('basicInfo.strasse')?.invalid && form.get('basicInfo.strasse')?.touched">Pflichtfeld</span>
         </div>
-        <div class="field g3-addr__plz">
+        <div class="field">
+          <label>Hausnummer</label>
+          <input type="text" formControlName="hausnummer" placeholder="1">
+        </div>
+      </div>
+      <div class="g2">
+        <div class="field">
           <label>PLZ</label>
           <input type="text" formControlName="plz" placeholder="80000">
         </div>
-        <div class="field g3-addr__ort">
+        <div class="field">
           <label>Ort</label>
           <input type="text" formControlName="ort" placeholder="München">
         </div>
