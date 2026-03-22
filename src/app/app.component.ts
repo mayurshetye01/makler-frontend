@@ -3,14 +3,13 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatToolbarModule, MatButtonModule, MatIconModule, MatMenuModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatToolbarModule, MatButtonModule, MatIconModule],
   template: `
-    <mat-toolbar color="primary">
+    <mat-toolbar>
       <a routerLink="/" class="brand-link">
         <span class="brand-logo-wrap">
           <img src="traum-immobilien-logo.png" alt="Traum Immobilien" class="brand-logo">
@@ -18,23 +17,20 @@ import { MatMenuModule } from '@angular/material/menu';
       </a>
       <span class="spacer"></span>
 
-      <!-- Desktop nav (hidden on mobile) -->
-      <div class="desktop-nav">
-        <a mat-button routerLink="/objekte"   routerLinkActive="active-link">Objekte</a>
-        <a mat-button routerLink="/vertraege" routerLinkActive="active-link">Verträge</a>
-        <a mat-button routerLink="/dokumente" routerLinkActive="active-link">Dokumente</a>
-      </div>
-
-      <!-- Mobile hamburger (hidden on desktop) -->
-      <button mat-icon-button class="mobile-menu-btn" [matMenuTriggerFor]="mobileMenu" aria-label="Navigation">
-        <mat-icon>menu</mat-icon>
-      </button>
-      <mat-menu #mobileMenu="matMenu">
-        <a mat-menu-item routerLink="/">Dashboard</a>
-        <a mat-menu-item routerLink="/objekte">Objekte</a>
-        <a mat-menu-item routerLink="/vertraege">Verträge</a>
-        <a mat-menu-item routerLink="/dokumente">Dokumente</a>
-      </mat-menu>
+      <nav class="nav">
+        <a routerLink="/objekte"   routerLinkActive="active-link" class="nav-link">
+          <mat-icon>home_work</mat-icon>
+          <span class="nav-label">Objekte</span>
+        </a>
+        <a routerLink="/vertraege" routerLinkActive="active-link" class="nav-link">
+          <mat-icon>description</mat-icon>
+          <span class="nav-label">Verträge</span>
+        </a>
+        <a routerLink="/dokumente" routerLinkActive="active-link" class="nav-link">
+          <mat-icon>send</mat-icon>
+          <span class="nav-label">Dokumente</span>
+        </a>
+      </nav>
     </mat-toolbar>
 
     <router-outlet />
@@ -52,14 +48,15 @@ import { MatMenuModule } from '@angular/material/menu';
       background: #111827 !important;
       border-bottom: 1px solid rgba(255,255,255,0.08);
       box-shadow: 0 1px 8px rgba(0,0,0,0.3) !important;
+      padding: 0 16px;
     }
 
-    /* Logo pill — white badge on dark bar */
+    /* Logo pill */
     .brand-link {
       display: flex;
       align-items: center;
       text-decoration: none;
-      padding: 4px 0;
+      flex-shrink: 0;
     }
     .brand-logo-wrap {
       display: flex;
@@ -76,30 +73,64 @@ import { MatMenuModule } from '@angular/material/menu';
       display: block;
     }
 
-    /* Nav links */
-    a[mat-button],
-    a[mat-button] .mdc-button__label {
-      color: rgba(255,255,255,0.75) !important;
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.03em;
-      border-radius: 4px;
-      transition: color 0.15s, background 0.15s;
-    }
-    a[mat-button]:hover,
-    a[mat-button]:hover .mdc-button__label {
-      color: #ffffff !important;
-      background: rgba(255,255,255,0.08) !important;
-    }
-    .active-link,
-    .active-link .mdc-button__label {
-      color: #ffffff !important;
-      font-weight: 600 !important;
-      border-bottom: 2px solid #3B82F6 !important;
+    .spacer { flex: 1; }
+
+    /* Unified nav — desktop and mobile */
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    .mobile-menu-btn { display: none; color: rgba(255,255,255,0.75) !important; }
-    .desktop-nav { display: flex; align-items: center; }
+    .nav-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      text-decoration: none;
+      color: rgba(255,255,255,0.75) !important;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+      min-width: 60px;
+    }
+    .nav-link mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      line-height: 20px;
+      color: rgba(255,255,255,0.75) !important;
+    }
+    .nav-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      color: rgba(255,255,255,0.75) !important;
+    }
+
+    .nav-link:hover {
+      color: #ffffff !important;
+      background: rgba(255,255,255,0.08);
+    }
+    .nav-link:hover mat-icon,
+    .nav-link:hover .nav-label {
+      color: #ffffff !important;
+    }
+
+    .nav-link.active-link,
+    .nav-link.active-link mat-icon,
+    .nav-link.active-link .nav-label {
+      color: #ffffff !important;
+    }
+    .nav-link.active-link mat-icon {
+      color: #3B82F6 !important;
+    }
+    .nav-link.active-link .nav-label {
+      color: #3B82F6 !important;
+      font-weight: 700;
+    }
 
     footer {
       text-align: center;
@@ -110,12 +141,15 @@ import { MatMenuModule } from '@angular/material/menu';
       margin-top: 32px;
     }
 
-    @media (max-width: 600px) {
-      .desktop-nav { display: none; }
-      .mobile-menu-btn { display: inline-flex; }
-      mat-toolbar { min-height: 48px; padding: 0 8px !important; }
+    /* Mobile — tighten padding, shrink label */
+    @media (max-width: 480px) {
+      mat-toolbar { padding: 0 10px; min-height: 50px; }
+      .nav-link { padding: 4px 8px; min-width: 44px; }
+      .nav-link mat-icon { font-size: 18px; width: 18px; height: 18px; }
+      .nav-label { font-size: 9px; }
+      .brand-logo-wrap { padding: 3px 8px; }
+      .brand-logo { height: 24px; }
     }
   `]
 })
 export class AppComponent {}
-

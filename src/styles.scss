@@ -90,7 +90,10 @@ mat-toolbar.mat-toolbar a,
 mat-toolbar.mat-toolbar button,
 mat-toolbar.mat-toolbar .mat-mdc-button,
 mat-toolbar.mat-toolbar .mdc-button__label,
-mat-toolbar.mat-toolbar .mat-mdc-icon-button mat-icon {
+mat-toolbar.mat-toolbar .mat-mdc-icon-button mat-icon,
+mat-toolbar.mat-toolbar .nav-link,
+mat-toolbar.mat-toolbar .nav-label,
+mat-toolbar.mat-toolbar .nav-link mat-icon {
   color: rgba(255,255,255,0.75) !important;
 }
 
@@ -530,6 +533,11 @@ h2 {
 
 p, span, label {
   color: var(--brand-text);
+}
+mat-toolbar p,
+mat-toolbar span,
+mat-toolbar label {
+  color: inherit;
 }
 
 /* ── Mobile overrides ─────────────────────────────────────────── */
