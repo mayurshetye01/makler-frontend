@@ -11,9 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
   template: `
     <mat-toolbar>
       <a routerLink="/" class="brand-link">
-        <span class="brand-logo-wrap">
-          <img src="traum-immobilien-logo.png" alt="Traum Immobilien" class="brand-logo">
-        </span>
+        <img src="traum-immobilien-logo.png" alt="Traum Immobilien" class="brand-logo">
       </a>
       <span class="spacer"></span>
 
@@ -51,26 +49,20 @@ import { MatIconModule } from '@angular/material/icon';
       padding: 0 16px;
     }
 
-    /* Logo pill */
+    /* Logo */
     .brand-link {
       display: flex;
       align-items: center;
       text-decoration: none;
       flex-shrink: 0;
     }
-    .brand-logo-wrap {
-      display: flex;
-      align-items: center;
-      background: #ffffff;
-      border-radius: 8px;
-      padding: 4px 10px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
-    }
     .brand-logo {
-      height: 28px;
+      height: 32px;
       width: auto;
       object-fit: contain;
       display: block;
+      /* Invert black text/graphics to white for dark navbar */
+      filter: invert(1) brightness(2);
     }
 
     .spacer { flex: 1; }
