@@ -7,7 +7,8 @@ import { MatSortModule, MatSort } from '@angular/material/sort';
 import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatIconModule } from '@angular/material/icon';
-import { ApiService, PropertyResponse } from '../core/api.service';
+import { ApiService } from '../core/api.service';
+import { Property } from '../models/property.model';
 
 @Component({
   selector: 'app-objekte',
@@ -197,7 +198,7 @@ export class ObjekteComponent implements OnInit {
 
   loading = true;
   columns = ['id', 'adresseobjekt', 'name1', 'objektart', 'wohnflache', 'status', 'createdAt', 'actions'];
-  dataSource = new MatTableDataSource<PropertyResponse>([]);
+  dataSource = new MatTableDataSource<Property>([]);
 
   @ViewChild(MatSort) set sort(s: MatSort) { this.dataSource.sort = s; }
   @ViewChild(MatPaginator) set paginator(p: MatPaginator) { this.dataSource.paginator = p; }

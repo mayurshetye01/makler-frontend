@@ -12,7 +12,9 @@ import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatRadioModule } from '@angular/material/radio';
-import { ApiService, DocumentResponse, PropertyResponse } from '../core/api.service';
+import { ApiService } from '../core/api.service';
+import { Property } from '../models/property.model';
+import { Document } from '../models/document.model';
 
 @Component({
   selector: 'app-dokumente',
@@ -31,10 +33,10 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   private snack = inject(MatSnackBar);
   private fb = inject(FormBuilder);
 
-  properties: PropertyResponse[] = [];
+  properties: Property[] = [];
   sending = false;
   columns = ['id', 'buyerName', 'buyerEmail', 'propertyAddress', 'status', 'createdAt'];
-  dataSource = new MatTableDataSource<DocumentResponse>([]);
+  dataSource = new MatTableDataSource<Document>([]);
 
   @ViewChild(MatSort) set sort(s: MatSort) { this.dataSource.sort = s; }
   @ViewChild(MatPaginator) set paginator(p: MatPaginator) { this.dataSource.paginator = p; }

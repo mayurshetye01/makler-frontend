@@ -16,7 +16,9 @@ import { trigger, transition, style, animate } from '@angular/animations';
 import { StepDef, ReviewSection } from '../shared/step-form.types';
 import { StepFormShellComponent, ReviewBlockComponent, AsFormGroupPipe } from '../shared/step-form-shell.component';
 import { CollapsibleSectionComponent } from '../shared/collapsible-section.component';
-import { ApiService, MaklerVertragResponse, PropertyResponse } from '../core/api.service';
+import { ApiService } from '../core/api.service';
+import { Property } from '../models/property.model';
+import { MaklerVertrag } from '../models/makler-vertrag.model';
 
 const STEPS: StepDef[] = [
   { key: 'auftraggeber', label: 'Auftraggeber',  icon: 'person' },
@@ -356,9 +358,9 @@ export class VertraegeComponent implements OnInit {
   completedSteps   = new Set<string>();
   sending          = false;
 
-  properties: PropertyResponse[] = [];
+  properties: Property[] = [];
   columns    = ['id', 'vor', 'propertyAddress', 'status', 'createdAt', 'actions'];
-  dataSource = new MatTableDataSource<MaklerVertragResponse>([]);
+  dataSource = new MatTableDataSource<MaklerVertrag>([]);
 
   @ViewChild(MatSort)      set sort(s: MatSort)           { this.dataSource.sort = s; }
   @ViewChild(MatPaginator) set paginator(p: MatPaginator) { this.dataSource.paginator = p; }

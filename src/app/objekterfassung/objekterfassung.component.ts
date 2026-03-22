@@ -11,7 +11,8 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { trigger, transition, style, animate } from '@angular/animations';
-import { ApiService, PropertyRequest } from '../core/api.service';
+import { ApiService } from '../core/api.service';
+import { Property } from '../models/property.model';
 import { StepDef, ReviewSection } from '../shared/step-form.types';
 import { StepFormShellComponent, ReviewBlockComponent, AsFormGroupPipe } from '../shared/step-form-shell.component';
 import { CollapsibleSectionComponent } from '../shared/collapsible-section.component';
@@ -754,7 +755,7 @@ export class ObjekterfassungComponent implements OnInit {
     });
   }
 
-  private buildRequest(): PropertyRequest {
+  private buildRequest(): Property {
     const v = this.form.value;
     const bi = v.basicInfo;
     const kt = v.kontakt;
