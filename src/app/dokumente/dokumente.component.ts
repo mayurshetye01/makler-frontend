@@ -9,7 +9,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { MatSortModule, MatSort } from '@angular/material/sort';
 import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
-import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatRadioModule } from '@angular/material/radio';
@@ -21,7 +20,7 @@ import { ApiService, DocumentResponse, PropertyResponse } from '../core/api.serv
   imports: [
     CommonModule, ReactiveFormsModule,
     MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule,
-    MatTableModule, MatSortModule, MatPaginatorModule, MatChipsModule,
+    MatTableModule, MatSortModule, MatPaginatorModule,
     MatProgressSpinnerModule, MatSnackBarModule, MatRadioModule
   ],
   templateUrl: './dokumente.component.html'
@@ -95,9 +94,5 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   statusLabel(status: string): string {
     const map: Record<string, string> = { SENT: 'Versendet', FAILED: 'Fehlgeschlagen' };
     return map[status] ?? status;
-  }
-
-  chipClass(status: string): string {
-    return status === 'SENT' ? 'chip-sent' : 'chip-failed';
   }
 }
