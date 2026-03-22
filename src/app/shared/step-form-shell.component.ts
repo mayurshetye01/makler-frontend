@@ -105,16 +105,15 @@ export class StepNavigatorSheetComponent {
   <!-- Card footer: back / next -->
   <div class="shell-card-footer">
     <button mat-stroked-button *ngIf="currentStepIndex > 0" class="back-btn" (click)="backClicked()">
-      <mat-icon>arrow_back</mat-icon> Zurück
+      <span class="btn-inner"><mat-icon>arrow_back</mat-icon> Zurück</span>
     </button>
     <span class="nav-spacer"></span>
     <button mat-flat-button color="primary" class="next-btn" [disabled]="busy" (click)="nextClicked()">
-      <span *ngIf="!busy">
+      <span class="btn-inner" *ngIf="!busy">
         {{ isLastStep ? finalLabel : 'Weiter' }}
-        <mat-icon *ngIf="!isLastStep">arrow_forward</mat-icon>
-        <mat-icon *ngIf="isLastStep">{{ finalIcon }}</mat-icon>
+        <mat-icon>{{ isLastStep ? finalIcon : 'arrow_forward' }}</mat-icon>
       </span>
-      <mat-spinner *ngIf="busy" diameter="20" style="display:inline-block;"></mat-spinner>
+      <mat-spinner *ngIf="busy" diameter="18"></mat-spinner>
     </button>
   </div>
 
@@ -165,9 +164,21 @@ export class StepNavigatorSheetComponent {
       border-top: 1px solid #E2E8F0;
     }
     .nav-spacer { flex: 1; }
-    .back-btn { border-color: #CBD5E1 !important; color: #475569 !important; border-radius: 8px !important; min-width: 80px; font-size: 13px !important; }
-    .next-btn  { background-color: #3B82F6 !important; color: #fff !important; border-radius: 8px !important; min-width: 100px; font-weight: 600 !important; font-size: 13px !important; }
+    .back-btn { border-color: #CBD5E1 !important; color: #475569 !important; border-radius: 8px !important; min-width: 80px; font-size: 13px !important; height: 36px !important; }
+    .next-btn  { background-color: #3B82F6 !important; color: #fff !important; border-radius: 8px !important; min-width: 100px; font-weight: 600 !important; font-size: 13px !important; height: 36px !important; }
     .next-btn:disabled { background-color: #93C5FD !important; }
+    .btn-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      line-height: 1;
+    }
+    .btn-inner mat-icon {
+      font-size: 16px !important;
+      width: 16px !important;
+      height: 16px !important;
+      line-height: 16px !important;
+    }
 
     @media (max-width: 600px) {
       .shell-card-header { padding: 10px 12px 8px; }

@@ -119,6 +119,19 @@ a[mat-flat-button][color="primary"] {
   border-radius: 6px !important;
   letter-spacing: 0.02em;
   transition: background-color 0.2s, box-shadow 0.2s;
+  height: 36px;
+  font-size: 13px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+button[mat-flat-button][color="primary"] mat-icon,
+a[mat-flat-button][color="primary"] mat-icon {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  line-height: 16px !important;
 }
 
 button[mat-flat-button][color="primary"]:hover,

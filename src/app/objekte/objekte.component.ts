@@ -27,20 +27,20 @@ import { ApiService, PropertyResponse } from '../core/api.service';
   template: `
     <div class="page-container">
       <div class="list-header">
-        <h1 style="margin:0;">🏡 Objekte</h1>
+        <h1 style="margin:0;">Objekte</h1>
         <button mat-flat-button color="primary" (click)="router.navigate(['/objekterfassung'])">
-          + Neues Objekt
+          <mat-icon>add</mat-icon> Neues Objekt
         </button>
+      </div>
+
+      <!-- Search bar -->
+      <div class="search-bar">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input class="search-input" type="text" placeholder="Suchen (Adresse, Name, Typ …)" (input)="applyFilter($event)" #filterInput>
       </div>
 
       <mat-card>
         <mat-card-content>
-          <mat-form-field appearance="outline" style="width:100%;margin-bottom:8px;">
-            <mat-label>Suchen (Adresse, Name, Typ …)</mat-label>
-            <input matInput (input)="applyFilter($event)" #filterInput>
-            <mat-icon matSuffix>search</mat-icon>
-          </mat-form-field>
-
           <div *ngIf="loading" style="text-align:center;padding:32px;">
             <mat-spinner diameter="40" style="margin:auto;"></mat-spinner>
           </div>
@@ -155,10 +155,50 @@ import { ApiService, PropertyResponse } from '../core/api.service';
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
       gap: 8px;
     }
+
+    /* ── Search bar ── */
+    .search-bar {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      color: #94A3B8;
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      box-sizing: border-box;
+      height: 36px;
+      padding: 0 12px 0 34px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #0F172A;
+      background: #fff;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-input::placeholder {
+      color: #94A3B8;
+      font-size: 12px;
+    }
+    .search-input:focus {
+      border-color: #3B82F6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+
     .data-row { cursor: pointer; }
     .data-row:hover { background: #fafaf7 !important; }
 
