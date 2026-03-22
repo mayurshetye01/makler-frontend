@@ -263,12 +263,12 @@ const REVIEW_SECTIONS: ReviewSection[] = [
 
   </app-step-form-shell>
 
-  <div style="height:32px"></div>
-
   <!-- Versendete Verträge -->
-  <div class="list-section">
-    <h2>Versendete Verträge</h2>
-    <div class="table-scroll-wrapper">
+  <div class="dok-card">
+    <div class="dok-card-header">
+      <p class="dok-card-title">Versendete Verträge</p>
+    </div>
+    <div class="table-scroll-wrapper" style="border:none;border-radius:0;">
       <table mat-table [dataSource]="dataSource" matSort class="full-width">
         <ng-container matColumnDef="id">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
@@ -314,28 +314,27 @@ const REVIEW_SECTIONS: ReviewSection[] = [
 </div>
   `,
   styles: [`
-    .page-wrap { padding: 0 16px; max-width: 1100px; margin: 20px auto; }
-    h1 { font-size: 22px; font-weight: 700; color: #0F172A; margin-bottom: 16px; }
-    .ff-full { width: 100%; display: block; margin-bottom: 4px; }
+    .page-wrap { padding: 0 16px 80px; max-width: 720px; margin: 20px auto; }
+    @media (max-width: 600px) { .page-wrap { padding: 0 8px 80px; } }
 
-    /* Review block used inline for Objekt row */
-    .review-section { border: 1px solid #E2E8F0; border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
-    .review-section-header {
-      display: flex; align-items: center; justify-content: space-between;
-      background: #F8FAFC; padding: 8px 12px; border-bottom: 1px solid #E2E8F0;
+    /* Table card — matches dok-card */
+    .dok-card {
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      margin-bottom: 16px;
+      overflow: hidden;
     }
-    .review-section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #64748B; }
-    .review-edit-btn { width: 30px; height: 30px; line-height: 30px; }
-    .review-edit-btn mat-icon { font-size: 16px; color: #3B82F6; }
-    .review-field { display: flex; justify-content: space-between; padding: 6px 12px; gap: 8px; }
-    .review-field-label { font-size: 12px; color: #64748B; flex-shrink: 0; max-width: 45%; }
-    .review-field-value { font-size: 13px; color: #0F172A; text-align: right; word-break: break-word; }
-
-    /* List */
-    .list-section { margin-top: 8px; }
-    .list-section h2 { font-size: 16px; font-weight: 700; color: #0F172A; margin-bottom: 10px; }
+    .dok-card-header {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .dok-card-title {
+      font-size: 14px; font-weight: 700; color: #0F172A; margin: 0;
+    }
     .full-width { width: 100%; }
-    .table-scroll-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; border-radius: 10px; border: 1px solid #E2E8F0; }
+    .table-scroll-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
 
     /* Status chips */
     .status-chip { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }

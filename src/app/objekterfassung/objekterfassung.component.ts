@@ -423,22 +423,17 @@ export const STEPS: StepDef[] = [
   `,
   styles: [`
     .erfassung-wrap {
-      padding: 0 16px;
-      max-width: 1100px;
+      max-width: 720px;
       margin: 20px auto;
+      padding: 0 16px 80px;
     }
-
-    .ff-full {
-      width: 100%;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    /* ── Loading ── */
     .loading-overlay {
       display: flex;
       justify-content: center;
       padding: 48px 0;
+    }
+    @media (max-width: 600px) {
+      .erfassung-wrap { padding: 0 8px 80px; }
     }
   `]
 })

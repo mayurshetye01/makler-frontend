@@ -74,10 +74,10 @@ export class StepNavigatorSheetComponent {
     MatProgressSpinnerModule,
   ],
   template: `
-<div class="shell-wrap">
+<div class="shell-card">
 
-  <!-- Step header -->
-  <div class="step-header">
+  <!-- Card header: step label + dots + counter -->
+  <div class="shell-card-header">
     <div class="step-title-row">
       <span class="step-label step-label--clickable"
             (click)="openNavigator()" role="button" tabindex="0" (keyup.enter)="openNavigator()">
@@ -97,13 +97,13 @@ export class StepNavigatorSheetComponent {
     </div>
   </div>
 
-  <!-- Projected step content -->
-  <div class="step-body">
+  <!-- Card body: projected step content -->
+  <div class="shell-card-body">
     <ng-content></ng-content>
   </div>
 
-  <!-- Bottom navigation -->
-  <div class="bottom-nav">
+  <!-- Card footer: back / next -->
+  <div class="shell-card-footer">
     <button mat-stroked-button *ngIf="currentStepIndex > 0" class="back-btn" (click)="backClicked()">
       <mat-icon>arrow_back</mat-icon> Zurück
     </button>
@@ -121,12 +121,22 @@ export class StepNavigatorSheetComponent {
 </div>
   `,
   styles: [`
-    .shell-wrap { max-width: 560px; margin: 0 auto; padding: 12px 14px 0; }
+    .shell-card {
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
 
     /* Header */
-    .step-header { margin-bottom: 16px; }
-    .step-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .step-label { font-size: 16px; font-weight: 700; color: var(--brand-text, #0F172A); flex: 1; }
+    .shell-card-header {
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .step-title-row { display: flex; align-items: center; gap: 8px; }
+    .step-label { font-size: 15px; font-weight: 700; color: var(--brand-text, #0F172A); flex: 1; }
     .step-label--clickable {
       display: inline-flex; align-items: center; gap: 2px;
       cursor: pointer; user-select: none; border-radius: 4px;
@@ -134,35 +144,36 @@ export class StepNavigatorSheetComponent {
     }
     .step-label--clickable:hover, .step-label--clickable:focus { background: #F1F5F9; outline: none; }
     .step-label-arrow { font-size: 18px; width: 18px; height: 18px; color: #64748B; vertical-align: middle; }
-    .step-count { font-size: 12px; color: var(--brand-muted, #64748B); white-space: nowrap; }
+    .step-count { font-size: 11px; color: var(--brand-muted, #64748B); white-space: nowrap; }
 
     /* Progress dots */
-    .progress-dots { display: flex; gap: 6px; padding: 0 2px; }
+    .progress-dots { display: flex; gap: 5px; }
     .dot {
-      width: 8px; height: 8px; border-radius: 50%;
+      width: 7px; height: 7px; border-radius: 50%;
       background: #CBD5E1; cursor: pointer; transition: all 0.2s;
     }
-    .dot--done { background: #22C55E; }
-    .dot--current { background: #3B82F6; width: 20px; border-radius: 4px; }
+    .dot--done    { background: #22C55E; }
+    .dot--current { background: #3B82F6; width: 18px; border-radius: 4px; }
 
-    /* Step body */
-    .step-body { padding-bottom: 8px; }
+    /* Body */
+    .shell-card-body { padding: 14px 16px 8px; }
 
-    /* Bottom nav */
-    .bottom-nav {
-      display: flex; align-items: center;
-      padding: 12px 0 16px;
+    /* Footer nav */
+    .shell-card-footer {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 16px 12px;
       border-top: 1px solid #E2E8F0;
-      margin-top: 8px; gap: 8px;
     }
     .nav-spacer { flex: 1; }
-    .back-btn { border-color: #CBD5E1 !important; color: #475569 !important; border-radius: 8px !important; min-width: 88px; }
-    .next-btn { background-color: #3B82F6 !important; color: #fff !important; border-radius: 8px !important; min-width: 110px; font-weight: 600 !important; }
+    .back-btn { border-color: #CBD5E1 !important; color: #475569 !important; border-radius: 8px !important; min-width: 80px; font-size: 13px !important; }
+    .next-btn  { background-color: #3B82F6 !important; color: #fff !important; border-radius: 8px !important; min-width: 100px; font-weight: 600 !important; font-size: 13px !important; }
     .next-btn:disabled { background-color: #93C5FD !important; }
 
     @media (max-width: 600px) {
-      .shell-wrap { padding: 8px 10px 0; }
-      .step-label { font-size: 15px; }
+      .shell-card-header { padding: 10px 12px 8px; }
+      .shell-card-body   { padding: 12px 12px 6px; }
+      .shell-card-footer { padding: 8px 12px 10px; }
+      .step-label { font-size: 14px; }
     }
   `]
 })
