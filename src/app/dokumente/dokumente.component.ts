@@ -23,7 +23,8 @@ import { ApiService, DocumentResponse, PropertyResponse } from '../core/api.serv
     MatTableModule, MatSortModule, MatPaginatorModule,
     MatProgressSpinnerModule, MatSnackBarModule, MatRadioModule
   ],
-  templateUrl: './dokumente.component.html'
+  templateUrl: './dokumente.component.html',
+  styleUrl: './dokumente.component.scss'
 })
 export class DokumenteComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);

@@ -1,166 +1,184 @@
-<div class="page-container">
+<div class="dok-layout">
   <h1>Kaufabsichtserklärungen</h1>
 
-  <!-- Send Form -->
-  <mat-card style="margin-bottom:16px;">
-    <mat-card-header>
-      <mat-card-title>Kaufabsichtserklärung versenden</mat-card-title>
-      <mat-card-subtitle>Das PDF wird befüllt und per E-Mail an den Käufer gesendet.</mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content>
+  <!-- ── Form card ───────────────────────────────────────────── -->
+  <div class="dok-card">
+    <div class="dok-card-header">
+      <p class="dok-card-title">Kaufabsichtserklärung versenden</p>
+      <p class="dok-card-subtitle">Das PDF wird befüllt und per E-Mail an den Käufer gesendet.</p>
+    </div>
+    <div class="dok-card-body">
       <form [formGroup]="form">
 
         <!-- Objekt -->
-        <p class="form-section-title">Objekt</p>
-        <div class="form-row">
-          <mat-form-field appearance="outline">
-            <mat-label>Objekt auswählen *</mat-label>
-            <mat-select formControlName="propertyId">
-              <mat-option *ngFor="let p of properties" [value]="p.id">
-                {{ p.adresseobjekt }}{{ p.objektart ? ' (' + p.objektart + ')' : '' }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="form.get('propertyId')!.hasError('required')">Pflichtfeld</mat-error>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Kaufpreis</mat-label>
-            <span matPrefix>€&nbsp;</span>
-            <input matInput formControlName="kaufpreis" type="number" min="0">
-          </mat-form-field>
+        <p class="section-title">Objekt</p>
+        <div class="g2">
+          <!-- Property dropdown via mat-form-field for overlay support -->
+          <div class="field">
+            <label>Objekt auswählen <span class="req">*</span></label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-select formControlName="propertyId" placeholder="Objekt wählen…">
+                <mat-option *ngFor="let p of properties" [value]="p.id">
+                  {{ p.adresseobjekt }}{{ p.objektart ? ' (' + p.objektart + ')' : '' }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="form.get('propertyId')!.hasError('required')">Pflichtfeld</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="field">
+            <label>Kaufpreis (€)</label>
+            <div class="prefix-wrap">
+              <span class="prefix">€</span>
+              <input type="number" min="0" step="1000" formControlName="kaufpreis" placeholder="0">
+            </div>
+          </div>
         </div>
 
         <!-- Kaufinteressent -->
-        <p class="form-section-title">Kaufinteressent</p>
-        <div class="form-row">
-          <mat-form-field appearance="outline">
-            <mat-label>Name des Käufers *</mat-label>
-            <input matInput formControlName="buyerName">
-            <mat-error *ngIf="form.get('buyerName')!.hasError('required')">Pflichtfeld</mat-error>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>E-Mail des Käufers *</mat-label>
-            <input matInput formControlName="buyerEmail" type="email">
-            <mat-error *ngIf="form.get('buyerEmail')!.hasError('required')">Pflichtfeld</mat-error>
-            <mat-error *ngIf="form.get('buyerEmail')!.hasError('email')">Ungültige E-Mail</mat-error>
-          </mat-form-field>
+        <p class="section-title">Kaufinteressent</p>
+        <div class="g2">
+          <div class="field">
+            <label>Name des Käufers <span class="req">*</span></label>
+            <input type="text" formControlName="buyerName" placeholder="Vor- und Nachname">
+            <span class="field-error" *ngIf="form.get('buyerName')!.invalid && form.get('buyerName')!.touched">Pflichtfeld</span>
+          </div>
+          <div class="field">
+            <label>E-Mail des Käufers <span class="req">*</span></label>
+            <input type="email" formControlName="buyerEmail" placeholder="käufer@beispiel.de">
+            <span class="field-error" *ngIf="form.get('buyerEmail')!.hasError('required') && form.get('buyerEmail')!.touched">Pflichtfeld</span>
+            <span class="field-error" *ngIf="form.get('buyerEmail')!.hasError('email') && form.get('buyerEmail')!.touched">Ungültige E-Mail</span>
+          </div>
         </div>
-        <div class="form-row">
-          <mat-form-field appearance="outline">
-            <mat-label>Straße</mat-label>
-            <input matInput formControlName="buyerStrasse">
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Hausnummer</mat-label>
-            <input matInput formControlName="buyerHausnummer">
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>PLZ</mat-label>
-            <input matInput formControlName="buyerPlz">
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Ort</mat-label>
-            <input matInput formControlName="buyerOrt">
-          </mat-form-field>
+        <div class="g3">
+          <div class="field">
+            <label>Straße</label>
+            <input type="text" formControlName="buyerStrasse" placeholder="Musterstraße">
+          </div>
+          <div class="field">
+            <label>Hausnummer</label>
+            <input type="text" formControlName="buyerHausnummer" placeholder="12a">
+          </div>
+          <div class="field">
+            <label>PLZ</label>
+            <input type="text" formControlName="buyerPlz" placeholder="80000" maxlength="5">
+          </div>
+        </div>
+        <div class="g1">
+          <div class="field">
+            <label>Ort</label>
+            <input type="text" formControlName="buyerOrt" placeholder="München">
+          </div>
         </div>
 
         <!-- Reservierungsgebühr -->
-        <p class="form-section-title">Reservierungsgebühr</p>
-        <div class="form-row">
-          <mat-form-field appearance="outline">
-            <mat-label>Reservierungsgebühr (€)</mat-label>
-            <span matPrefix>€&nbsp;</span>
-            <input matInput formControlName="reservierungsgebuehr" type="number" min="0">
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Gebühr in Worten</mat-label>
-            <input matInput formControlName="gebuehrInWorten" placeholder="z.B. Fünftausend Euro">
-          </mat-form-field>
+        <p class="section-title">Reservierungsgebühr</p>
+        <div class="g2">
+          <div class="field">
+            <label>Betrag (€)</label>
+            <div class="prefix-wrap">
+              <span class="prefix">€</span>
+              <input type="number" min="0" step="100" formControlName="reservierungsgebuehr" placeholder="0">
+            </div>
+          </div>
+          <div class="field">
+            <label>Betrag in Worten</label>
+            <input type="text" formControlName="gebuehrInWorten" placeholder="z.B. Fünftausend Euro">
+          </div>
         </div>
-        <div class="form-row" style="align-items:center;gap:24px;">
-          <span style="color:#555;font-size:14px;">Zahlungsart:</span>
-          <mat-radio-group formControlName="zahlungsart" style="display:flex;gap:24px;flex-wrap:wrap;">
-            <mat-radio-button value="Überweisung">Überweisung</mat-radio-button>
-            <mat-radio-button value="Barzahlung">Barzahlung</mat-radio-button>
-          </mat-radio-group>
+        <div class="field" style="margin-bottom:8px;">
+          <label>Zahlungsart</label>
+          <div class="zahlungsart-group">
+            <button type="button" class="zahlungsart-btn"
+              [class.active]="form.get('zahlungsart')!.value === 'Überweisung'"
+              (click)="form.get('zahlungsart')!.setValue('Überweisung')">
+              Überweisung
+            </button>
+            <button type="button" class="zahlungsart-btn"
+              [class.active]="form.get('zahlungsart')!.value === 'Barzahlung'"
+              (click)="form.get('zahlungsart')!.setValue('Barzahlung')">
+              Barzahlung
+            </button>
+          </div>
         </div>
 
         <!-- Reservierungsdauer -->
-        <p class="form-section-title">Reservierungsdauer</p>
-        <div class="form-row">
-          <mat-form-field appearance="outline">
-            <mat-label>Reservierung von</mat-label>
-            <input matInput formControlName="reservierungVon" type="date">
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Reservierung bis</mat-label>
-            <input matInput formControlName="reservierungBis" type="date">
-          </mat-form-field>
+        <p class="section-title">Reservierungsdauer</p>
+        <div class="g2" style="margin-bottom:16px;">
+          <div class="field">
+            <label>Reservierung von</label>
+            <input type="date" formControlName="reservierungVon">
+          </div>
+          <div class="field">
+            <label>Reservierung bis</label>
+            <input type="date" formControlName="reservierungBis">
+          </div>
         </div>
 
       </form>
-    </mat-card-content>
-    <mat-card-actions style="padding:16px">
-      <button mat-flat-button color="primary" class="full-width"
-              [disabled]="sending || form.invalid"
-              (click)="send()">
-        <mat-spinner *ngIf="sending" diameter="20" style="display:inline-block;margin-right:8px"></mat-spinner>
-        Kaufabsichtserklärung per E-Mail versenden
-      </button>
-    </mat-card-actions>
-  </mat-card>
+    </div>
+  </div>
 
-  <!-- Table -->
-  <mat-card>
-    <mat-card-header>
-      <mat-card-title>Versendete Dokumente</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <div class="table-scroll-wrapper">
-        <table mat-table [dataSource]="dataSource" matSort class="full-width">
+  <!-- ── Sent documents table ────────────────────────────────── -->
+  <div class="dok-card">
+    <div class="dok-card-header">
+      <p class="dok-card-title">Versendete Dokumente</p>
+    </div>
+    <div class="table-scroll-wrapper" style="border:none;border-radius:0;">
+      <table mat-table [dataSource]="dataSource" matSort class="full-width">
 
-          <ng-container matColumnDef="id">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
-            <td mat-cell *matCellDef="let row">{{ row.id }}</td>
-          </ng-container>
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+          <td mat-cell *matCellDef="let row">{{ row.id }}</td>
+        </ng-container>
 
-          <ng-container matColumnDef="buyerName">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Käufer</th>
-            <td mat-cell *matCellDef="let row">{{ row.buyerName }}</td>
-          </ng-container>
+        <ng-container matColumnDef="buyerName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Käufer</th>
+          <td mat-cell *matCellDef="let row">{{ row.buyerName }}</td>
+        </ng-container>
 
-          <ng-container matColumnDef="buyerEmail">
-            <th mat-header-cell *matHeaderCellDef>E-Mail</th>
-            <td mat-cell *matCellDef="let row">{{ row.buyerEmail }}</td>
-          </ng-container>
+        <ng-container matColumnDef="buyerEmail">
+          <th mat-header-cell *matHeaderCellDef>E-Mail</th>
+          <td mat-cell *matCellDef="let row">{{ row.buyerEmail }}</td>
+        </ng-container>
 
-          <ng-container matColumnDef="propertyAddress">
-            <th mat-header-cell *matHeaderCellDef>Objekt</th>
-            <td mat-cell *matCellDef="let row">{{ row.propertyAddress }}</td>
-          </ng-container>
+        <ng-container matColumnDef="propertyAddress">
+          <th mat-header-cell *matHeaderCellDef>Objekt</th>
+          <td mat-cell *matCellDef="let row">{{ row.propertyAddress }}</td>
+        </ng-container>
 
-          <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
-            <td mat-cell *matCellDef="let row">
-              <span class="status-chip status-chip-{{ row.status }}">{{ statusLabel(row.status) }}</span>
-            </td>
-          </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="status-chip status-chip-{{ row.status }}">{{ statusLabel(row.status) }}</span>
+          </td>
+        </ng-container>
 
-          <ng-container matColumnDef="createdAt">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Erstellt am</th>
-            <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
-          </ng-container>
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Erstellt am</th>
+          <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
+        </ng-container>
 
-          <tr mat-header-row *matHeaderRowDef="columns"></tr>
-          <tr mat-row *matRowDef="let row; columns: columns;"></tr>
-          <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell" [attr.colspan]="columns.length" style="padding:16px;color:#888">
-              Noch keine Einträge vorhanden.
-            </td>
-          </tr>
-        </table>
-      </div>
-      <mat-paginator [pageSize]="10" [pageSizeOptions]="[5,10,25]" showFirstLastButtons></mat-paginator>
-    </mat-card-content>
-  </mat-card>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="columns.length" style="padding:16px;color:#888;text-align:center;">
+            Noch keine Einträge vorhanden.
+          </td>
+        </tr>
+      </table>
+    </div>
+    <mat-paginator [pageSize]="10" [pageSizeOptions]="[5,10,25]" showFirstLastButtons></mat-paginator>
+  </div>
+
+</div>
+
+<!-- ── Sticky CTA ───────────────────────────────────────────────── -->
+<div class="sticky-cta">
+  <button class="cta-btn" mat-flat-button color="primary"
+          [disabled]="sending || form.invalid"
+          (click)="send()">
+    <mat-spinner *ngIf="sending" diameter="18"></mat-spinner>
+    <span>{{ sending ? 'Wird versendet…' : 'Kaufabsichtserklärung per E-Mail versenden' }}</span>
+  </button>
 </div>
 

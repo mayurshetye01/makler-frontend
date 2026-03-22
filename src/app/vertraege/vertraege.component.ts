@@ -91,119 +91,150 @@ const REVIEW_SECTIONS: ReviewSection[] = [
 
     <!-- STEP 0: Auftraggeber -->
     <ng-container *ngIf="currentStepIndex === 0" [@stepAnim] [formGroup]="form.get('auftraggeber')! | asFormGroup">
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Vor/Zuname bzw. Firma des/der Auftraggeber/s *</mat-label>
-        <textarea matInput formControlName="vor" rows="2"></textarea>
-        <mat-error *ngIf="form.get('auftraggeber.vor')?.hasError('required')">Pflichtfeld</mat-error>
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Geburtsdatum / -ort</mat-label>
-        <input matInput formControlName="geburtsdatum">
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Straße, Hausnummer</mat-label>
-        <input matInput formControlName="strasse">
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Postleitzahl</mat-label>
-        <input matInput formControlName="postleitzahl">
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Ort</mat-label>
-        <input matInput formControlName="ort">
-      </mat-form-field>
+      <div class="g1">
+        <div class="field">
+          <label>Vor/Zuname bzw. Firma des/der Auftraggeber/s <span class="req">*</span></label>
+          <textarea formControlName="vor" rows="2" placeholder="Max Mustermann"></textarea>
+          <span class="field-error" *ngIf="form.get('auftraggeber.vor')?.hasError('required') && form.get('auftraggeber.vor')?.touched">Pflichtfeld</span>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="field">
+          <label>Geburtsdatum / -ort</label>
+          <input type="text" formControlName="geburtsdatum" placeholder="01.01.1970, München">
+        </div>
+        <div class="field">
+          <label>Straße, Hausnummer</label>
+          <input type="text" formControlName="strasse" placeholder="Musterstraße 1">
+        </div>
+      </div>
+      <div class="g2">
+        <div class="field">
+          <label>Postleitzahl</label>
+          <input type="text" formControlName="postleitzahl" placeholder="80000">
+        </div>
+        <div class="field">
+          <label>Ort</label>
+          <input type="text" formControlName="ort" placeholder="München">
+        </div>
+      </div>
       <app-collapsible-section label="Weitere Angaben">
-        <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Legitimationsdokument, Behörde, Ausweis Nr.</mat-label>
-          <input matInput formControlName="legitimationsdokument">
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Staatsangehörigkeit</mat-label>
-          <input matInput formControlName="staatsangehorigkeit">
-        </mat-form-field>
+        <div class="g2">
+          <div class="field">
+            <label>Legitimationsdokument, Behörde, Ausweis Nr.</label>
+            <input type="text" formControlName="legitimationsdokument">
+          </div>
+          <div class="field">
+            <label>Staatsangehörigkeit</label>
+            <input type="text" formControlName="staatsangehorigkeit">
+          </div>
+        </div>
       </app-collapsible-section>
     </ng-container>
 
     <!-- STEP 1: Objekt -->
     <ng-container *ngIf="currentStepIndex === 1" [@stepAnim] [formGroup]="form.get('objekt')! | asFormGroup">
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Objekt auswählen *</mat-label>
-        <mat-select formControlName="propertyId">
-          <mat-option *ngFor="let p of properties" [value]="p.id">
-            {{ p.adresseobjekt }}{{ p.objektart ? ' (' + p.objektart + ')' : '' }}
-          </mat-option>
-        </mat-select>
-        <mat-error *ngIf="form.get('objekt.propertyId')?.hasError('required')">Pflichtfeld</mat-error>
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Objektart</mat-label>
-        <input matInput formControlName="objektart">
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Postleitzahl, Straße, Hausnummer</mat-label>
-        <input matInput formControlName="hausnummer">
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Grundbuch, Band, Blatt/Flur Nr.</mat-label>
-        <input matInput formControlName="grandbuch">
-      </mat-form-field>
+      <div class="g1">
+        <div class="field">
+          <label>Objekt auswählen <span class="req">*</span></label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select formControlName="propertyId" placeholder="Objekt wählen…">
+              <mat-option *ngFor="let p of properties" [value]="p.id">
+                {{ p.adresseobjekt }}{{ p.objektart ? ' (' + p.objektart + ')' : '' }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('objekt.propertyId')?.hasError('required')">Pflichtfeld</mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="field">
+          <label>Objektart</label>
+          <input type="text" formControlName="objektart" placeholder="z.B. Eigentumswohnung">
+        </div>
+        <div class="field">
+          <label>Postleitzahl, Straße, Hausnummer</label>
+          <input type="text" formControlName="hausnummer">
+        </div>
+      </div>
+      <div class="g1">
+        <div class="field">
+          <label>Grundbuch, Band, Blatt/Flur Nr.</label>
+          <input type="text" formControlName="grandbuch">
+        </div>
+      </div>
     </ng-container>
 
     <!-- STEP 2: Vertrag -->
     <ng-container *ngIf="currentStepIndex === 2" [@stepAnim] [formGroup]="form.get('vertrag')! | asFormGroup">
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Angestrebter Verkaufspreis</mat-label>
-        <input matInput formControlName="angestrebter">
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Vertragslaufzeit bis</mat-label>
-        <input matInput formControlName="vertragslaufzeit">
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Ort, Datum</mat-label>
-        <input matInput formControlName="ortdatum">
-      </mat-form-field>
+      <div class="g2">
+        <div class="field">
+          <label>Angestrebter Verkaufspreis</label>
+          <div class="prefix-wrap">
+            <span class="prefix">€</span>
+            <input type="number" min="0" step="1000" formControlName="angestrebter" placeholder="0">
+          </div>
+        </div>
+        <div class="field">
+          <label>Vertragslaufzeit bis</label>
+          <input type="date" formControlName="vertragslaufzeit">
+        </div>
+      </div>
+      <div class="g1">
+        <div class="field">
+          <label>Ort, Datum</label>
+          <input type="text" formControlName="ortdatum" placeholder="München, 01.01.2026">
+        </div>
+      </div>
       <app-collapsible-section label="Zusätzliche Vereinbarungen">
-        <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Zusätzliche Vereinbarungen</mat-label>
-          <textarea matInput formControlName="zusatzliche" rows="3"></textarea>
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Anmerkungen (handschriftlich)</mat-label>
-          <textarea matInput formControlName="anmerkungen" rows="3"></textarea>
-        </mat-form-field>
+        <div class="g1">
+          <div class="field">
+            <label>Zusätzliche Vereinbarungen</label>
+            <textarea formControlName="zusatzliche" rows="3"></textarea>
+          </div>
+          <div class="field">
+            <label>Anmerkungen (handschriftlich)</label>
+            <textarea formControlName="anmerkungen" rows="3"></textarea>
+          </div>
+        </div>
       </app-collapsible-section>
     </ng-container>
 
     <!-- STEP 3: Widerruf -->
     <ng-container *ngIf="currentStepIndex === 3" [@stepAnim] [formGroup]="form.get('widerruf')! | asFormGroup">
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>E-Mail Adresse des Verkäufers *</mat-label>
-        <input matInput formControlName="email" type="email">
-        <mat-error *ngIf="form.get('widerruf.email')?.hasError('required')">Pflichtfeld</mat-error>
-        <mat-error *ngIf="form.get('widerruf.email')?.hasError('email')">Ungültige E-Mail-Adresse</mat-error>
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Bestellt am</mat-label>
-        <input matInput formControlName="bestelltam">
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="ff-full">
-        <mat-label>Name des Verbrauchers</mat-label>
-        <input matInput formControlName="namedesverbrauchers">
-      </mat-form-field>
+      <div class="g2">
+        <div class="field">
+          <label>E-Mail Adresse des Verkäufers <span class="req">*</span></label>
+          <input type="email" formControlName="email" placeholder="verkäufer@beispiel.de">
+          <span class="field-error" *ngIf="form.get('widerruf.email')?.hasError('required') && form.get('widerruf.email')?.touched">Pflichtfeld</span>
+          <span class="field-error" *ngIf="form.get('widerruf.email')?.hasError('email') && form.get('widerruf.email')?.touched">Ungültige E-Mail-Adresse</span>
+        </div>
+        <div class="field">
+          <label>Bestellt am</label>
+          <input type="date" formControlName="bestelltam">
+        </div>
+      </div>
+      <div class="g1">
+        <div class="field">
+          <label>Name des Verbrauchers</label>
+          <input type="text" formControlName="namedesverbrauchers">
+        </div>
+      </div>
       <app-collapsible-section label="Verbraucheranschrift &amp; Pflichtangaben">
-        <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Anschrift des Verbrauchers</mat-label>
-          <textarea matInput formControlName="anschriftdesverbrauchers" rows="2"></textarea>
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Eintragung im Handelsregister</mat-label>
-          <input matInput formControlName="eintragung">
-        </mat-form-field>
-        <mat-form-field appearance="outline" class="ff-full">
-          <mat-label>Berufshaftpflichtversicherung</mat-label>
-          <input matInput formControlName="berufshaftpflichtversicherung">
-        </mat-form-field>
+        <div class="g1">
+          <div class="field">
+            <label>Anschrift des Verbrauchers</label>
+            <textarea formControlName="anschriftdesverbrauchers" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label>Eintragung im Handelsregister</label>
+            <input type="text" formControlName="eintragung">
+          </div>
+          <div class="field">
+            <label>Berufshaftpflichtversicherung</label>
+            <input type="text" formControlName="berufshaftpflichtversicherung">
+          </div>
+        </div>
       </app-collapsible-section>
     </ng-container>
 
