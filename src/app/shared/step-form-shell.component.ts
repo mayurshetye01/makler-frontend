@@ -108,7 +108,7 @@ export class StepNavigatorSheetComponent {
       <span class="btn-inner"><mat-icon>arrow_back</mat-icon> Zurück</span>
     </button>
     <span class="nav-spacer"></span>
-    <button mat-flat-button color="primary" class="next-btn" [disabled]="busy" (click)="nextClicked()">
+    <button mat-flat-button color="primary" class="next-btn" [class.final-btn]="isLastStep" [disabled]="busy" (click)="nextClicked()">
       <span class="btn-inner" *ngIf="!busy">
         {{ isLastStep ? finalLabel : 'Weiter' }}
         <mat-icon>{{ isLastStep ? finalIcon : 'arrow_forward' }}</mat-icon>
@@ -164,20 +164,30 @@ export class StepNavigatorSheetComponent {
       border-top: 1px solid #E2E8F0;
     }
     .nav-spacer { flex: 1; }
-    .back-btn { border-color: #CBD5E1 !important; color: #475569 !important; border-radius: 8px !important; min-width: 80px; font-size: 13px !important; height: 36px !important; }
-    .next-btn  { background-color: #3B82F6 !important; color: #fff !important; border-radius: 8px !important; min-width: 100px; font-weight: 600 !important; font-size: 13px !important; height: 36px !important; }
+    .back-btn {
+      border-color: #CBD5E1 !important; color: #475569 !important;
+      border-radius: 8px !important; min-width: 80px;
+      font-size: 13px !important; height: 36px !important;
+    }
+    .next-btn {
+      background-color: #3B82F6 !important; color: #fff !important;
+      border-radius: 8px !important; min-width: 100px;
+      font-weight: 600 !important; font-size: 13px !important; height: 36px !important;
+    }
+    .next-btn.final-btn {
+      background-color: #16A34A !important;
+    }
+    .next-btn.final-btn:hover {
+      background-color: #15803D !important;
+      box-shadow: 0 2px 10px rgba(22,163,74,0.35) !important;
+    }
     .next-btn:disabled { background-color: #93C5FD !important; }
     .btn-inner {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      line-height: 1;
+      display: inline-flex; align-items: center; gap: 4px; line-height: 1;
     }
     .btn-inner mat-icon {
-      font-size: 16px !important;
-      width: 16px !important;
-      height: 16px !important;
-      line-height: 16px !important;
+      font-size: 16px !important; width: 16px !important;
+      height: 16px !important; line-height: 16px !important;
     }
 
     @media (max-width: 600px) {
