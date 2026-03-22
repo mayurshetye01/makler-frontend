@@ -364,6 +364,8 @@ button[mat-icon-button][color="primary"] {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  mat-spinner { display: inline-flex !important; }
+  mat-spinner circle { stroke: #fff !important; }
   &:disabled            { background: #93C5FD !important; cursor: not-allowed; }
   &:not(:disabled):hover { background: var(--brand-accent-h) !important; box-shadow: 0 2px 12px rgba(37,99,235,0.35) !important; }
 }
@@ -429,7 +431,7 @@ button[mat-icon-button][color="primary"] {
 .status-chip-PENDING           { background: #FEF3C7 !important; color: #92400E !important; font-weight: 600 !important; border: 1px solid #FCD34D !important; }
 .status-chip-SIGNED            { background: #DCFCE7 !important; color: #15803D !important; font-weight: 600 !important; border: 1px solid #86EFAC !important; }
 .status-chip-DECLINED          { background: #FEE2E2 !important; color: #991B1B !important; font-weight: 600 !important; border: 1px solid #FCA5A5 !important; }
-.status-chip-DRAFT             { background: #F1F5F9 !important; color: #475569 !important; font-weight: 600 !important; border: 1px solid #CBD5E1 !important; }
+.status-chip-DRAFT             { background: #E2E8F0 !important; color: #334155 !important; font-weight: 600 !important; border: 1px solid #94A3B8 !important; }
 .status-chip-SYNCED_TO_ONOFFICE{ background: #DBEAFE !important; color: #1D4ED8 !important; font-weight: 600 !important; border: 1px solid #93C5FD !important; }
 .status-chip-LISTED            { background: #DCFCE7 !important; color: #15803D !important; font-weight: 600 !important; border: 1px solid #86EFAC !important; }
 .status-chip-SENT              { background: #d1e7dd !important; color: #0f5132 !important; font-weight: 600 !important; border: 1px solid #86EFAC !important; }
