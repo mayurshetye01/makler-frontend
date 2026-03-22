@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ViewChild, ViewChildren, QueryList } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -46,6 +46,7 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   maklerSignature: string | null = null;
   kaeuferSignature: string | null = null;
 
+  @ViewChildren(SignaturePadComponent) signaturePads!: QueryList<SignaturePadComponent>;
   @ViewChild(MatSort) set sort(s: MatSort) { this.dataSource.sort = s; }
   @ViewChild(MatPaginator) set paginator(p: MatPaginator) { this.dataSource.paginator = p; }
 
@@ -112,6 +113,7 @@ export class DokumenteComponent implements OnInit, OnDestroy {
         this.form.reset({ zahlungsart: 'Überweisung' });
         this.maklerSignature = null;
         this.kaeuferSignature = null;
+        this.signaturePads.forEach(pad => pad.reset());
         this.loadDocuments();
       },
       error: (err) => {

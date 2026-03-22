@@ -47,11 +47,15 @@ export class SignaturePadComponent implements AfterViewInit, OnDestroy {
     this.signatureChange.emit(null);
   }
 
+  /** Called by parent to programmatically reset the pad after form submit. */
+  reset(): void {
+    this.clear();
+  }
+
   @HostListener('window:resize')
   onResize(): void {
     if (this.canvasRef) {
       const canvas = this.canvasRef.nativeElement;
-      // Preserve existing signature through resize
       const data = this.signaturePad.toData();
       this.resizeCanvas(canvas);
       this.signaturePad.fromData(data);
@@ -65,4 +69,3 @@ export class SignaturePadComponent implements AfterViewInit, OnDestroy {
     canvas.getContext('2d')!.scale(ratio, ratio);
   }
 }
-
