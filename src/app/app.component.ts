@@ -139,8 +139,7 @@ import { MatIconModule } from '@angular/material/icon';
       .nav-link { padding: 4px 8px; min-width: 44px; }
       .nav-link mat-icon { font-size: 18px; width: 18px; height: 18px; }
       .nav-label { font-size: 9px; }
-      .brand-logo-wrap { padding: 3px 8px; }
-      .brand-logo { height: 24px; }
+      .brand-logo { height: 24px; filter: invert(1) brightness(2); }
     }
   `]
 })
