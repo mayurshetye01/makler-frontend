@@ -40,7 +40,7 @@ export class DokumenteComponent implements OnInit, OnDestroy {
 
   properties: Property[] = [];
   sending = false;
-  columns = ['id', 'buyerName', 'buyerEmail', 'propertyAddress', 'status', 'pdf', 'createdAt'];
+  columns = ['id', 'buyerName', 'buyerEmail', 'propertyAddress', 'status', 'createdAt', 'pdf'];
   dataSource = new MatTableDataSource<Document>([]);
 
   maklerSignature: string | null = null;

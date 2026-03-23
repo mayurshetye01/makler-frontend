@@ -386,6 +386,21 @@ button[mat-icon-button][color="primary"] {
   flex-wrap: wrap;
 }
 
+/* ── Sticky end column (actions / pdf) ────────────────────────── */
+.mat-mdc-cell.mat-table-sticky-border-elem-left,
+.mat-mdc-header-cell.mat-table-sticky-border-elem-left {
+  border-left: 1px solid var(--brand-border) !important;
+}
+
+.mat-mdc-cell.mat-table-sticky,
+.mat-mdc-header-cell.mat-table-sticky {
+  background: var(--brand-surface) !important;
+}
+
+.mat-mdc-header-row .mat-mdc-header-cell.mat-table-sticky {
+  background: #F1F5F9 !important;
+}
+
 /* ── Tables ───────────────────────────────────────────────────── */
 .mat-mdc-table {
   background: var(--brand-surface) !important;

@@ -36,7 +36,7 @@ export class VertraegeComponent implements OnInit, OnDestroy {
   private fb    = inject(FormBuilder);
 
   sending = false;
-  columns = ['id', 'verkaeuferNameFirma', 'verkaeuferEmail', 'objektAdresse', 'status', 'pdf', 'createdAt'];
+  columns = ['id', 'verkaeuferNameFirma', 'verkaeuferEmail', 'objektAdresse', 'status', 'createdAt', 'pdf'];
   dataSource = new MatTableDataSource<MaklerVertrag>([]);
 
   maklerSignature:    string | null = null;
