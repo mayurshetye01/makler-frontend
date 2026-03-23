@@ -594,12 +594,37 @@ mat-toolbar label {
 
   .table-scroll-wrapper { overflow-x: auto; }
 
-  mat-table, table[mat-table] { min-width: 480px; }
+  /* Remove fixed min-width so tables can fit the phone screen */
+  mat-table, table[mat-table] { min-width: unset; }
 
   .mat-mdc-cell,
   .mat-mdc-header-cell {
-    padding: 8px 6px !important;
-    font-size: 12px !important;
+    padding: 3px 4px !important;
+    font-size: 10px !important;
+  }
+
+  /* Narrow fixed-width columns */
+  .mat-column-id              { width: 24px !important; min-width: 24px !important; max-width: 24px !important; }
+  .mat-column-pdf             { width: 34px !important; min-width: 34px !important; max-width: 34px !important; padding: 0 !important; }
+  .mat-column-createdAt       { width: 52px !important; min-width: 52px !important; max-width: 52px !important; white-space: nowrap !important; }
+
+  /* Truncate long text in flexible columns */
+  .mat-column-buyerName,
+  .mat-column-buyerEmail,
+  .mat-column-propertyAddress,
+  .mat-column-verkaeuferNameFirma,
+  .mat-column-objektAdresse {
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Status chip — very compact on mobile */
+  .status-chip {
+    font-size: 9px !important;
+    padding: 1px 4px !important;
+    white-space: nowrap;
   }
 
   .mat-mdc-paginator { font-size: 12px !important; }
