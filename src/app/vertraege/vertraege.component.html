@@ -183,6 +183,11 @@
           <td mat-cell *matCellDef="let row">{{ row.verkaeuferNameFirma }}</td>
         </ng-container>
 
+        <ng-container matColumnDef="verkaeuferEmail">
+          <th mat-header-cell *matHeaderCellDef>E-Mail</th>
+          <td mat-cell *matCellDef="let row">{{ row.verkaeuferEmail }}</td>
+        </ng-container>
+
         <ng-container matColumnDef="objektAdresse">
           <th mat-header-cell *matHeaderCellDef>Objekt</th>
           <td mat-cell *matCellDef="let row">{{ row.objektAdresse }}</td>
