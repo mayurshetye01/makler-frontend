@@ -1,227 +1,221 @@
-<div class="page-wrap">
+<div class="dok-layout">
   <h1>Maklerverträge</h1>
 
-  <app-step-form-shell
-    [steps]="steps"
-    [currentStepIndex]="currentStepIndex"
-    [completedSteps]="completedSteps"
-    [busy]="sending"
-    finalLabel="Versenden"
-    finalIcon="send"
-    (stepChange)="goToStep($event)"
-    (back)="back()"
-    (next)="next()">
+  <!-- ── Form card ───────────────────────────────────────────────────── -->
+  <div class="dok-card">
+    <div class="dok-card-header">
+      <p class="dok-card-title">Maklervertrag versenden</p>
+      <p class="dok-card-subtitle">Das PDF wird befüllt und per E-Mail an den Verkäufer gesendet.</p>
+    </div>
+    <div class="dok-card-body">
+      <form [formGroup]="form">
 
-    <!-- STEP 0: Auftraggeber -->
-    <ng-container *ngIf="currentStepIndex === 0" [@stepAnim] [formGroup]="form.get('auftraggeber')! | asFormGroup">
-      <div class="g1">
-        <div class="field">
-          <label>Vor/Zuname bzw. Firma des/der Auftraggeber/s <span class="req">*</span></label>
-          <textarea formControlName="vor" rows="2" placeholder="Max Mustermann"></textarea>
-          <span class="field-error" *ngIf="form.get('auftraggeber.vor')?.hasError('required') && form.get('auftraggeber.vor')?.touched">Pflichtfeld</span>
-        </div>
-      </div>
-      <div class="g2">
-        <div class="field">
-          <label>Geburtsdatum / -ort</label>
-          <input type="text" formControlName="geburtsdatum" placeholder="01.01.1970, München">
-        </div>
-        <div class="field">
-          <label>Straße, Hausnummer</label>
-          <input type="text" formControlName="strasse" placeholder="Musterstraße 1">
-        </div>
-      </div>
-      <div class="g2">
-        <div class="field">
-          <label>Postleitzahl</label>
-          <input type="text" formControlName="postleitzahl" placeholder="80000">
-        </div>
-        <div class="field">
-          <label>Ort</label>
-          <input type="text" formControlName="ort" placeholder="München">
-        </div>
-      </div>
-      <app-collapsible-section label="Weitere Angaben">
+
+        <!-- Verkäufer -->
+        <p class="section-title">Verkäufer (Auftraggeber)</p>
         <div class="g2">
           <div class="field">
-            <label>Legitimationsdokument, Behörde, Ausweis Nr.</label>
-            <input type="text" formControlName="legitimationsdokument">
+            <label>Vor/Zuname bzw. Firma</label>
+            <input type="text" formControlName="verkaeuferNameFirma" placeholder="Max Mustermann">
           </div>
           <div class="field">
-            <label>Staatsangehörigkeit</label>
-            <input type="text" formControlName="staatsangehorigkeit">
+            <label>E-Mail des Verkäufers <span class="req">*</span></label>
+            <input type="email" formControlName="verkaeuferEmail" placeholder="verkäufer@beispiel.de">
+            <span class="field-error" *ngIf="form.get('verkaeuferEmail')!.hasError('required') && form.get('verkaeuferEmail')!.touched">Pflichtfeld</span>
+            <span class="field-error" *ngIf="form.get('verkaeuferEmail')!.hasError('email') && form.get('verkaeuferEmail')!.touched">Ungültige E-Mail</span>
           </div>
         </div>
-      </app-collapsible-section>
-    </ng-container>
-
-    <!-- STEP 1: Objekt -->
-    <ng-container *ngIf="currentStepIndex === 1" [@stepAnim] [formGroup]="form.get('objekt')! | asFormGroup">
-      <div class="g1">
-        <div class="field">
-          <label>Objekt auswählen <span class="req">*</span></label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="propertyId" placeholder="Objekt wählen…">
-              <mat-option *ngFor="let p of properties" [value]="p.id">
-                {{ p.adresseobjekt }}{{ p.objektart ? ' (' + p.objektart + ')' : '' }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="form.get('objekt.propertyId')?.hasError('required')">Pflichtfeld</mat-error>
-          </mat-form-field>
-        </div>
-      </div>
-      <div class="g2">
-        <div class="field">
-          <label>Objektart</label>
-          <input type="text" formControlName="objektart" placeholder="z.B. Eigentumswohnung">
-        </div>
-        <div class="field">
-          <label>Postleitzahl, Straße, Hausnummer</label>
-          <input type="text" formControlName="hausnummer">
-        </div>
-      </div>
-      <div class="g1">
-        <div class="field">
-          <label>Grundbuch, Band, Blatt/Flur Nr.</label>
-          <input type="text" formControlName="grandbuch">
-        </div>
-      </div>
-    </ng-container>
-
-    <!-- STEP 2: Vertrag -->
-    <ng-container *ngIf="currentStepIndex === 2" [@stepAnim] [formGroup]="form.get('vertrag')! | asFormGroup">
-      <div class="g2">
-        <div class="field">
-          <label>Angestrebter Verkaufspreis</label>
-          <div class="prefix-wrap">
-            <span class="prefix">€</span>
-            <input type="number" min="0" step="1000" formControlName="angestrebter" placeholder="0">
+        <div class="g2">
+          <div class="field">
+            <label>Telefon</label>
+            <input type="tel" formControlName="verkaeuferTelefon" placeholder="+49 89 123456">
+          </div>
+          <div class="field">
+            <label>Geburtsdatum / -ort</label>
+            <input type="text" formControlName="verkaeuferGeburtsdatum" placeholder="01.01.1970, München">
           </div>
         </div>
-        <div class="field">
-          <label>Vertragslaufzeit bis</label>
-          <input type="date" formControlName="vertragslaufzeit">
+        <div class="g3">
+          <div class="field">
+            <label>Straße</label>
+            <input type="text" formControlName="verkaeuferStrasse" placeholder="Musterstraße">
+          </div>
+          <div class="field">
+            <label>Hausnummer</label>
+            <input type="text" formControlName="verkaeuferHausnummer" placeholder="12a">
+          </div>
+          <div class="field">
+            <label>PLZ</label>
+            <input type="text" formControlName="verkaeuferPlz" placeholder="80000" maxlength="5">
+          </div>
         </div>
-      </div>
-      <div class="g1">
-        <div class="field">
-          <label>Ort, Datum</label>
-          <input type="text" formControlName="ortdatum" placeholder="München, 01.01.2026">
-        </div>
-      </div>
-      <app-collapsible-section label="Zusätzliche Vereinbarungen">
         <div class="g1">
           <div class="field">
-            <label>Zusätzliche Vereinbarungen</label>
-            <textarea formControlName="zusatzliche" rows="3"></textarea>
-          </div>
-          <div class="field">
-            <label>Anmerkungen (handschriftlich)</label>
-            <textarea formControlName="anmerkungen" rows="3"></textarea>
+            <label>Ort</label>
+            <input type="text" formControlName="verkaeuferOrt" placeholder="München">
           </div>
         </div>
-      </app-collapsible-section>
-    </ng-container>
 
-    <!-- STEP 3: Widerruf -->
-    <ng-container *ngIf="currentStepIndex === 3" [@stepAnim] [formGroup]="form.get('widerruf')! | asFormGroup">
-      <div class="g2">
-        <div class="field">
-          <label>E-Mail Adresse des Verkäufers <span class="req">*</span></label>
-          <input type="email" formControlName="email" placeholder="verkäufer@beispiel.de">
-          <span class="field-error" *ngIf="form.get('widerruf.email')?.hasError('required') && form.get('widerruf.email')?.touched">Pflichtfeld</span>
-          <span class="field-error" *ngIf="form.get('widerruf.email')?.hasError('email') && form.get('widerruf.email')?.touched">Ungültige E-Mail-Adresse</span>
+        <!-- Legitimation -->
+        <p class="section-title">Legitimation</p>
+        <div class="g2" style="align-items:center; margin-bottom:8px;">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="legitdokPersonalausweis">
+            Personalausweis
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="legitdokReisepass">
+            Reisepass
+          </label>
         </div>
-        <div class="field">
-          <label>Bestellt am</label>
-          <input type="date" formControlName="bestelltam">
-        </div>
-      </div>
-      <div class="g1">
-        <div class="field">
-          <label>Name des Verbrauchers</label>
-          <input type="text" formControlName="namedesverbrauchers">
-        </div>
-      </div>
-      <app-collapsible-section label="Verbraucheranschrift &amp; Pflichtangaben">
         <div class="g1">
           <div class="field">
-            <label>Anschrift des Verbrauchers</label>
-            <textarea formControlName="anschriftdesverbrauchers" rows="2"></textarea>
+            <label>Ausweisnummer</label>
+            <input type="text" formControlName="verkaeuferAusweisnummer" placeholder="L01X00T47">
+          </div>
+        </div>
+
+        <!-- Objekt Details -->
+        <p class="section-title">Objekt Details</p>
+        <div class="g2">
+          <div class="field">
+            <label>Objektart</label>
+            <input type="text" formControlName="objektArt" placeholder="z.B. Eigentumswohnung">
           </div>
           <div class="field">
-            <label>Eintragung im Handelsregister</label>
-            <input type="text" formControlName="eintragung">
+            <label>Objektadresse</label>
+            <input type="text" formControlName="objektAdresse" placeholder="Musterstraße 1, 80000 München">
+          </div>
+        </div>
+        <div class="g2">
+          <div class="field">
+            <label>Grundbuch, Band, Blatt/Flur-Stück</label>
+            <input type="text" formControlName="objektGrundbuchFlurstuck">
           </div>
           <div class="field">
-            <label>Berufshaftpflichtversicherung</label>
-            <input type="text" formControlName="berufshaftpflichtversicherung">
+            <label>Angestrebter Verkaufspreis (€)</label>
+            <input type="text" formControlName="objektVerkaufspreis" placeholder="z.B. 350.000 €">
           </div>
         </div>
-      </app-collapsible-section>
-    </ng-container>
 
-    <!-- STEP 4: Übersicht -->
-    <ng-container *ngIf="currentStepIndex === 4">
-      <app-review-block
-        *ngFor="let s of reviewSections"
-        [section]="s"
-        [form]="form"
-        (editStep)="goToStep($event)">
-      </app-review-block>
-      <div class="review-section">
-        <div class="review-section-header">
-          <span class="review-section-title">Objekt (gewählt)</span>
-          <button mat-icon-button class="review-edit-btn" (click)="goToStep(1)">
-            <mat-icon>edit</mat-icon>
-          </button>
+        <!-- Vertrag -->
+        <p class="section-title">Vertrag</p>
+        <div class="g1" style="margin-bottom:8px;">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="vertragsartAlleinauftrag">
+            Alleinauftrag
+          </label>
         </div>
-        <div class="review-field">
-          <span class="review-field-label">Objekt</span>
-          <span class="review-field-value">{{ selectedPropertyLabel() }}</span>
+        <div class="g2">
+          <div class="field">
+            <label>Vertragsbeginn</label>
+            <input type="date" formControlName="vertragBeginn">
+          </div>
+          <div class="field">
+            <label>Vertragsende</label>
+            <input type="date" formControlName="vertragEnde">
+          </div>
         </div>
-      </div>
-    </ng-container>
 
-  </app-step-form-shell>
+        <!-- Widerruf -->
+        <p class="section-title">Widerruf</p>
+        <div class="g2" style="align-items:center; margin-bottom:16px;">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="widerrufBestaetigung">
+            Widerruf bestätigt
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="widerrufSofortbeginn">
+            Sofortbeginn der Leistung
+          </label>
+        </div>
 
-  <!-- Versendete Verträge -->
+        <!-- Sonstiges -->
+        <p class="section-title">Sonstiges</p>
+        <div class="g1">
+          <div class="field">
+            <label>Sonstige Vereinbarungen</label>
+            <textarea formControlName="sonstigeVereinbarungen" rows="3" placeholder="Weitere Vereinbarungen…"></textarea>
+          </div>
+          <div class="field">
+            <label>Ort, Datum</label>
+            <input type="text" formControlName="ortDatum" placeholder="München, 23.03.2026">
+          </div>
+        </div>
+
+        <!-- Unterschriften -->
+        <p class="section-title">Unterschriften</p>
+        <div class="g2" style="margin-bottom:16px;">
+          <app-signature-pad
+            label="Unterschrift Makler"
+            [required]="true"
+            (signatureChange)="onMaklerSignature($event)">
+          </app-signature-pad>
+          <app-signature-pad
+            label="Unterschrift Verkäufer"
+            [required]="false"
+            (signatureChange)="onVerkaeuferSignature($event)">
+          </app-signature-pad>
+        </div>
+        <p class="sig-hint" *ngIf="!maklerSignature">
+          * Makler-Unterschrift ist erforderlich, um zu versenden.
+        </p>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Sent contracts table ─────────────────────────────────────────── -->
   <div class="dok-card">
     <div class="dok-card-header">
       <p class="dok-card-title">Versendete Verträge</p>
     </div>
-    <div class="table-scroll-wrapper">
+    <div class="table-scroll-wrapper" style="border:none;border-radius:0;">
       <table mat-table [dataSource]="dataSource" matSort class="full-width">
+
         <ng-container matColumnDef="id">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
           <td mat-cell *matCellDef="let row">{{ row.id }}</td>
         </ng-container>
-        <ng-container matColumnDef="vor">
+
+        <ng-container matColumnDef="verkaeuferNameFirma">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Verkäufer</th>
-          <td mat-cell *matCellDef="let row">{{ row.vor }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.verkaeuferNameFirma }}</td>
         </ng-container>
-        <ng-container matColumnDef="propertyAddress">
+
+        <ng-container matColumnDef="objektAdresse">
           <th mat-header-cell *matHeaderCellDef>Objekt</th>
-          <td mat-cell *matCellDef="let row">{{ row.propertyAddress }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.objektAdresse }}</td>
         </ng-container>
+
         <ng-container matColumnDef="status">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
           <td mat-cell *matCellDef="let row">
-            <span class="status-chip status-chip-{{ row.status }}">{{ statusLabel(row.status) }}</span>
+            <span class="status-chip status-chip-{{ row.status }}"
+                  [matTooltip]="row.status === 'SENT_MAKLER_SIGNED' ? 'Verkäufer hat noch nicht unterschrieben' : ''">
+              {{ statusLabel(row.status) }}
+            </span>
           </td>
         </ng-container>
+
         <ng-container matColumnDef="createdAt">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Erstellt am</th>
           <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
         </ng-container>
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>Aktionen</th>
+
+        <ng-container matColumnDef="pdf">
+          <th mat-header-cell *matHeaderCellDef>PDF</th>
           <td mat-cell *matCellDef="let row">
-            <button mat-icon-button disabled title="Details (demnächst)">
-              <mat-icon>visibility</mat-icon>
+            <button mat-icon-button
+                    *ngIf="row.id"
+                    (click)="openPdf(row.id)"
+                    matTooltip="PDF öffnen"
+                    style="color:#3B82F6;">
+              <mat-icon>picture_as_pdf</mat-icon>
             </button>
           </td>
         </ng-container>
+
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
         <tr mat-row *matRowDef="let row; columns: columns;"></tr>
         <tr class="mat-row" *matNoDataRow>
@@ -233,5 +227,16 @@
     </div>
     <mat-paginator [pageSize]="10" [pageSizeOptions]="[5,10,25]" showFirstLastButtons></mat-paginator>
   </div>
+
+</div>
+
+<!-- ── Sticky CTA ───────────────────────────────────────────────── -->
+<div class="sticky-cta">
+  <button class="cta-btn" mat-flat-button color="primary"
+          [disabled]="sending || !canSend"
+          (click)="send()">
+    <mat-spinner *ngIf="sending" diameter="18"></mat-spinner>
+    <span>{{ sending ? 'Wird versendet…' : sendLabel }}</span>
+  </button>
 </div>
 

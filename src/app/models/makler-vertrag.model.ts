@@ -6,41 +6,43 @@ export interface MaklerVertrag {
   createdAt?: string;
 
   // ── Required on request ───────────────────────────────────────────────
-  propertyId: number;
-  vor: string;
-  email: string;
+  propertyId?: number | null;
+  verkaeuferEmail: string;
 
-  // ── Auftraggeber ──────────────────────────────────────────────────────
-  strasse?: string | null;
-  postleitzahl?: string | null;
-  ort?: string | null;
-  legitimationsdokument?: string | null;
-  geburtsdatum?: string | null;
-  staatsangehorigkeit?: string | null;
+  // ── Verkäufer (Auftraggeber) ──────────────────────────────────────────
+  verkaeuferNameFirma?: string | null;
+  verkaeuferGeburtsdatum?: string | null;
+  verkaeuferStrasse?: string | null;
+  verkaeuferHausnummer?: string | null;
+  verkaeuferPlz?: string | null;
+  verkaeuferOrt?: string | null;
+  verkaeuferTelefon?: string | null;
 
-  // ── Object details in contract ────────────────────────────────────────
-  objektart?: string | null;
-  grandbuch?: string | null;
-  hausnummer?: string | null;
+  // ── Legitimation ──────────────────────────────────────────────────────
+  legitdokPersonalausweis?: boolean;
+  legitdokReisepass?: boolean;
+  verkaeuferAusweisnummer?: string | null;
 
-  // ── Commercial terms ──────────────────────────────────────────────────
-  angestrebter?: string | null;
-  vertragslaufzeit?: string | null;
+  // ── Objekt details in contract ────────────────────────────────────────
+  objektArt?: string | null;
+  objektAdresse?: string | null;
+  objektGrundbuchFlurstuck?: string | null;
+  objektVerkaufspreis?: string | null;
 
-  // ── Additional clauses ────────────────────────────────────────────────
-  zusatzliche?: string | null;
-  anmerkungen?: string | null;
+  // ── Vertrag ───────────────────────────────────────────────────────────
+  vertragsartAlleinauftrag?: boolean;
+  vertragBeginn?: string | null;
+  vertragEnde?: string | null;
 
-  // ── Signature metadata ────────────────────────────────────────────────
-  ortdatum?: string | null;
+  // ── Widerruf ──────────────────────────────────────────────────────────
+  widerrufBestaetigung?: boolean;
+  widerrufSofortbeginn?: boolean;
 
-  // ── Consumer information ──────────────────────────────────────────────
-  bestelltam?: string | null;
-  namedesverbrauchers?: string | null;
-  anschriftdesverbrauchers?: string | null;
+  // ── Sonstiges ─────────────────────────────────────────────────────────
+  sonstigeVereinbarungen?: string | null;
+  ortDatum?: string | null;
 
-  // ── Agent registration ────────────────────────────────────────────────
-  eintragung?: string | null;
-  berufshaftpflichtversicherung?: string | null;
+  // ── Signatures (base64 PNG, request only) ────────────────────────────
+  maklerSignatureBase64?: string | null;
+  verkaeuferSignatureBase64?: string | null;
 }
-

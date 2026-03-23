@@ -41,6 +41,10 @@ export class ApiService {
     return this.http.post<MaklerVertrag>(`${this.baseApiUrl}/vertraege/send`, dto);
   }
 
+  getVertragPdfUrl(id: number): string {
+    return `${this.baseApiUrl}/vertraege/${id}/pdf`;
+  }
+
   // ── Dokumente ──────────────────────────────────────────────────────────
   getDocuments(): Observable<Document[]> {
     return this.http.get<Document[]>(`${this.baseApiUrl}/documents`);

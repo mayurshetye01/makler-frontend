@@ -168,7 +168,8 @@
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
           <td mat-cell *matCellDef="let row">
             <span class="status-chip status-chip-{{ row.status }}"
-                  [matTooltip]="row.status === 'MAKLER_SIGNED' ? 'Käufer hat noch nicht unterschrieben' : ''">
+                  [matTooltip]="row.status === 'SENT_MAKLER_SIGNED' ? 'Käufer hat noch nicht unterschrieben' : ''"
+                  [matTooltipShowDelay]="200">
               {{ statusLabel(row.status) }}
             </span>
           </td>

@@ -127,10 +127,9 @@ export class DokumenteComponent implements OnInit, OnDestroy {
 
   statusLabel(status: string): string {
     const map: Record<string, string> = {
-      PENDING:       'Ausstehend',
-      MAKLER_SIGNED: 'Makler unterschrieben',
-      FULLY_SIGNED:  'Vollständig unterschrieben',
-      FAILED:        'Fehlgeschlagen'
+      SENT_MAKLER_SIGNED: 'Versendet (Makler unterschrieben)',
+      SENT_FULLY_SIGNED:  'Versendet (vollständig unterschrieben)',
+      EMAIL_FAILED:       'PDF gespeichert – E-Mail fehlgeschlagen',
     };
     return map[status] ?? status;
   }
