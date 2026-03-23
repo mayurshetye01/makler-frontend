@@ -24,8 +24,8 @@
       <table mat-table [dataSource]="dataSource" matSort class="full-width">
 
         <ng-container matColumnDef="id">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-id">ID</th>
-          <td mat-cell *matCellDef="let row" class="col-id">{{ row.id }}</td>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+          <td mat-cell *matCellDef="let row">{{ row.id }}</td>
         </ng-container>
 
         <ng-container matColumnDef="adresseobjekt">
@@ -34,18 +34,18 @@
         </ng-container>
 
         <ng-container matColumnDef="name1">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-hide-sm">Eigentümer</th>
-          <td mat-cell *matCellDef="let row" class="col-hide-sm">{{ row.name1 ?? '—' }}</td>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Eigentümer</th>
+          <td mat-cell *matCellDef="let row">{{ row.name1 ?? '—' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="objektart">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-hide-sm">Objektart</th>
-          <td mat-cell *matCellDef="let row" class="col-hide-sm">{{ row.objektart ?? '—' }}</td>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Objektart</th>
+          <td mat-cell *matCellDef="let row">{{ row.objektart ?? '—' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="wohnflache">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-hide-sm">Wohnfläche</th>
-          <td mat-cell *matCellDef="let row" class="col-hide-sm">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Wohnfläche</th>
+          <td mat-cell *matCellDef="let row">
             {{ row.wohnflache != null ? (row.wohnflache + ' m²') : '—' }}
           </td>
         </ng-container>
@@ -58,8 +58,8 @@
         </ng-container>
 
         <ng-container matColumnDef="createdAt">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-hide-sm">Erfasst am</th>
-          <td mat-cell *matCellDef="let row" class="col-hide-sm">{{ row.createdAt | date:'dd.MM.yyyy' }}</td>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Erfasst am</th>
+          <td mat-cell *matCellDef="let row">{{ row.createdAt | date:'dd.MM.yyyy' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="actions">
