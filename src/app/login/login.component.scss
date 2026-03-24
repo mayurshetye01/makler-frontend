@@ -1,0 +1,44 @@
+.login-container {
+  max-width: 340px;
+  margin: 80px auto;
+  padding: 32px 24px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+input {
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 15px;
+}
+button {
+  padding: 10px 0;
+  background: var(--brand-accent, #2563eb);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button[disabled] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.error {
+  color: #b91c1c;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
