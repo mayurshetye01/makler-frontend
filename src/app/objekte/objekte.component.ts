@@ -35,7 +35,14 @@ export class ObjekteComponent implements OnInit {
 
   ngOnInit(): void {
     this.api.getProperties().subscribe({
-      next: props => { this.dataSource.data = props; this.loading = false; },
+      next: props => {
+        this.dataSource.data = [...props].sort((a, b) => {
+          const aDate = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const bDate = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return bDate - aDate;
+        });
+        this.loading = false;
+      },
       error: () => { this.loading = false; }
     });
   }

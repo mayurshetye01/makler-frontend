@@ -84,7 +84,15 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {}
 
   loadDocuments(): void {
-    this.api.getDocuments().subscribe({ next: d => this.dataSource.data = d });
+    this.api.getDocuments().subscribe({
+      next: d => {
+        this.dataSource.data = [...d].sort((a, b) => {
+          const aDate = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const bDate = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return bDate - aDate;
+        });
+      }
+    });
   }
 
   onMaklerSignature(sig: string | null): void { this.maklerSignature = sig; }
