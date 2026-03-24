@@ -19,7 +19,7 @@ export class DashboardComponent implements OnInit {
 
   propertyCount: number | null = null;
   vertragCount: number | null = null;
-  pendingDocCount: number | null = null;
+  dokumenteCount: number | null = null;
 
   ngOnInit(): void {
     forkJoin({
@@ -30,12 +30,12 @@ export class DashboardComponent implements OnInit {
       next: ({ properties, vertraege, documents }) => {
         this.propertyCount = properties.length;
         this.vertragCount = vertraege.length;
-        this.pendingDocCount = documents.filter(d => d.status === 'PENDING').length;
+        this.dokumenteCount = documents.length;
       },
       error: () => {
         this.propertyCount = 0;
         this.vertragCount = 0;
-        this.pendingDocCount = 0;
+        this.dokumenteCount = 0;
       }
     });
   }
