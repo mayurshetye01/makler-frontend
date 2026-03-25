@@ -109,7 +109,11 @@ export class VertraegeComponent implements OnInit, OnDestroy {
   onVerkaeuferSignature(sig: string | null): void { this.verkaeuferSignature = sig; }
 
   openPdf(id: number): void {
-    window.open(this.api.getVertragPdfUrl(id), '_blank');
+    this.api.downloadVertragPdf(id).subscribe(blob => {
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      setTimeout(() => window.URL.revokeObjectURL(url), 10000);
+    });
   }
 
   send(): void {

@@ -41,10 +41,6 @@ export class ApiService {
     return this.http.post<MaklerVertrag>(`${this.baseApiUrl}/vertraege/send`, dto);
   }
 
-  getVertragPdfUrl(id: number): string {
-    return `${this.baseApiUrl}/vertraege/${id}/pdf`;
-  }
-
   // ── Dokumente ──────────────────────────────────────────────────────────
   getDocuments(): Observable<Document[]> {
     return this.http.get<Document[]>(`${this.baseApiUrl}/documents`);
@@ -54,7 +50,11 @@ export class ApiService {
     return this.http.post<Document>(`${this.baseApiUrl}/documents/send`, dto);
   }
 
-  getDocumentPdfUrl(id: number): string {
-    return `${this.baseApiUrl}/documents/${id}/pdf`;
+  downloadDocumentPdf(id: number): Observable<Blob> {
+    return this.http.get(`${this.baseApiUrl}/documents/${id}/pdf`, { responseType: 'blob' });
+  }
+
+  downloadVertragPdf(id: number): Observable<Blob> {
+    return this.http.get(`${this.baseApiUrl}/vertraege/${id}/pdf`, { responseType: 'blob' });
   }
 }

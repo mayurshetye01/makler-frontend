@@ -99,7 +99,11 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   onKaeuferSignature(sig: string | null): void { this.kaeuferSignature = sig; }
 
   openPdf(id: number): void {
-    window.open(this.api.getDocumentPdfUrl(id), '_blank');
+    this.api.downloadDocumentPdf(id).subscribe(blob => {
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      setTimeout(() => window.URL.revokeObjectURL(url), 10000);
+    });
   }
 
   send(): void {
