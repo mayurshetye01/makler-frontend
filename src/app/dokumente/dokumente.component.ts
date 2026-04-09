@@ -42,6 +42,7 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   sending = false;
   columns = ['id', 'buyerName', 'buyerEmail', 'propertyAddress', 'status', 'createdAt', 'pdf'];
   dataSource = new MatTableDataSource<Document>([]);
+  sentTableOpen = false;
 
   maklerSignature: string | null = null;
   kaeuferSignature: string | null = null;
@@ -79,6 +80,7 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.api.getProperties().subscribe({ next: p => this.properties = p });
     this.loadDocuments();
+    this.sentTableOpen = localStorage.getItem('dokumente_sentTableOpen') === 'true';
   }
 
   ngOnDestroy(): void {}
@@ -144,5 +146,10 @@ export class DokumenteComponent implements OnInit, OnDestroy {
       EMAIL_FAILED:       'PDF gespeichert – E-Mail fehlgeschlagen',
     };
     return map[status] ?? status;
+  }
+
+  toggleSentTable(): void {
+    this.sentTableOpen = !this.sentTableOpen;
+    localStorage.setItem('dokumente_sentTableOpen', String(this.sentTableOpen));
   }
 }

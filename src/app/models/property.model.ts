@@ -26,10 +26,11 @@ export interface Property {
   wurdedieimmobilie?: string | null;
   liegtbereits?: string | null;
 
-  // ── Pricing ───────────────────────────────────────────────────────────
-  preisvorstellung?: number | null;
-  stellplatz?: number | null;
-  einbaukuche?: number | null;
+   // ── Pricing ───────────────────────────────────────────────────────────
+   preisvorstellung?: number | null;
+   stellplatz?: number | null;
+   einbaukuche?: number | null;
+   hausgeld?: number | null;
 
   // ── Object type & basic facts ─────────────────────────────────────────
   objektart?: string | null;
@@ -59,7 +60,6 @@ export interface Property {
   etage?: number | null;
   etagenzahigesamt?: number | null;
   anzahiwohneinheiten?: number | null;
-  wohneinheiten?: string | null;
   personenuafzug?: string | null;
   garage?: string | null;
   gemeinschaftliche?: string | null;
@@ -67,7 +67,6 @@ export interface Property {
 
   // ── Heating & energy ─────────────────────────────────────────────────
   heizung?: string | null;
-  befeuereng?: string | null;
   warmwasserversorgung?: string | null;
 
   // ── Interior ──────────────────────────────────────────────────────────
@@ -82,10 +81,9 @@ export interface Property {
 
   // ── Accessibility ─────────────────────────────────────────────────────
   betreuteswohnen?: string | null;
-  seniorengerechtes?: string | null;
   rollstuhlgerecht?: string | null;
   kabelanschluss?: string | null;
-  teilung?: string | null;
+  glasfaser?: string | null;
 
   // ── Location ──────────────────────────────────────────────────────────
   lage?: string | null;

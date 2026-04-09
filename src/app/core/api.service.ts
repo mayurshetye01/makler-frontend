@@ -28,11 +28,15 @@ export class ApiService {
     return this.http.post<Property>(`${this.baseApiUrl}/properties`, dto);
   }
 
-  updateProperty(id: number, dto: Property): Observable<Property> {
-    return this.http.put<Property>(`${this.baseApiUrl}/properties/${id}`, dto);
-  }
+   updateProperty(id: number, dto: Property): Observable<Property> {
+     return this.http.put<Property>(`${this.baseApiUrl}/properties/${id}`, dto);
+   }
 
-  // ── Verträge ───────────────────────────────────────────────────────────
+   deleteProperty(id: number): Observable<void> {
+     return this.http.delete<void>(`${this.baseApiUrl}/properties/${id}`);
+   }
+
+   // ── Verträge ───────────────────────────────────────────────────────────
   getVertraege(): Observable<MaklerVertrag[]> {
     return this.http.get<MaklerVertrag[]>(`${this.baseApiUrl}/vertraege`);
   }

@@ -35,12 +35,13 @@ export class VertraegeComponent implements OnInit, OnDestroy {
   private snack = inject(MatSnackBar);
   private fb    = inject(FormBuilder);
 
-  sending = false;
-  columns = ['id', 'verkaeuferNameFirma', 'verkaeuferEmail', 'objektAdresse', 'status', 'createdAt', 'pdf'];
-  dataSource = new MatTableDataSource<MaklerVertrag>([]);
+   sending = false;
+   columns = ['id', 'verkaeuferNameFirma', 'verkaeuferEmail', 'objektAdresse', 'status', 'createdAt', 'pdf'];
+   dataSource = new MatTableDataSource<MaklerVertrag>([]);
+   sentTableOpen = false;
 
-  maklerSignature:    string | null = null;
-  verkaeuferSignature: string | null = null;
+   maklerSignature:    string | null = null;
+   verkaeuferSignature: string | null = null;
 
   @ViewChildren(SignaturePadComponent) signaturePads!: QueryList<SignaturePadComponent>;
   @ViewChild(MatSort)      set sort(s: MatSort)           { this.dataSource.sort = s; }
@@ -87,9 +88,10 @@ export class VertraegeComponent implements OnInit, OnDestroy {
     return this.form.valid && !!this.maklerSignature;
   }
 
-  ngOnInit(): void {
-    this.loadVertraege();
-  }
+   ngOnInit(): void {
+     this.loadVertraege();
+     this.sentTableOpen = localStorage.getItem('vertraege_sentTableOpen') === 'true';
+   }
 
   ngOnDestroy(): void {}
 
@@ -149,12 +151,17 @@ export class VertraegeComponent implements OnInit, OnDestroy {
     });
   }
 
-  statusLabel(status: string): string {
-    const map: Record<string, string> = {
-      SENT_MAKLER_SIGNED: 'Versendet (Makler unterschrieben)',
-      SENT_FULLY_SIGNED:  'Versendet (vollständig unterschrieben)',
-      EMAIL_FAILED:       'PDF gespeichert – E-Mail fehlgeschlagen',
-    };
-    return map[status] ?? status;
-  }
-}
+   statusLabel(status: string): string {
+     const map: Record<string, string> = {
+       SENT_MAKLER_SIGNED: 'Versendet (Makler unterschrieben)',
+       SENT_FULLY_SIGNED:  'Versendet (vollständig unterschrieben)',
+       EMAIL_FAILED:       'PDF gespeichert – E-Mail fehlgeschlagen',
+     };
+     return map[status] ?? status;
+   }
+
+   toggleSentTable(): void {
+     this.sentTableOpen = !this.sentTableOpen;
+     localStorage.setItem('vertraege_sentTableOpen', String(this.sentTableOpen));
+   }
+ }

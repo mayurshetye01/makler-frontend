@@ -163,15 +163,12 @@
       <div class="g1">
         <div class="field"><label>Anzahl Wohneinheiten</label><input type="number" formControlName="anzahiwohneinheiten" min="0"></div>
       </div>
-      <app-collapsible-section label="Weitere Maße">
-        <div class="g2">
-          <div class="field"><label>Balkon Anzahl</label><input type="number" formControlName="balkonanzahl" min="0"></div>
-          <div class="field"><label>Anzahl Badezimmer</label><input type="number" formControlName="anzahlbadezimmer" min="0"></div>
-        </div>
-        <div class="g1">
-          <div class="field"><label>Wohneinheiten mtl.</label><input type="text" formControlName="wohneinheiten"></div>
-        </div>
-      </app-collapsible-section>
+       <app-collapsible-section label="Weitere Maße">
+         <div class="g2">
+           <div class="field"><label>Balkon Anzahl</label><input type="number" formControlName="balkonanzahl" min="0"></div>
+           <div class="field"><label>Anzahl Badezimmer</label><input type="number" formControlName="anzahlbadezimmer" min="0"></div>
+         </div>
+       </app-collapsible-section>
     </ng-container>
 
     <!-- ── STEP 3: Preis ─────────────────────────────────────── -->
@@ -182,16 +179,22 @@
           <div class="prefix-wrap"><span class="prefix">€</span><input type="number" formControlName="preisvorstellung" min="0" step="1000" placeholder="0"></div>
         </div>
       </div>
-      <div class="g2">
-        <div class="field">
-          <label>Preis inkl. Stellplatz (€)</label>
-          <div class="prefix-wrap"><span class="prefix">€</span><input type="number" formControlName="stellplatz" min="0" step="1000" placeholder="0"></div>
-        </div>
-        <div class="field">
-          <label>Preis inkl. Einbauküche (€)</label>
-          <div class="prefix-wrap"><span class="prefix">€</span><input type="number" formControlName="einbaukuche" min="0" step="1000" placeholder="0"></div>
-        </div>
-      </div>
+       <div class="g2">
+         <div class="field">
+           <label>Preis inkl. Stellplatz (€)</label>
+           <div class="prefix-wrap"><span class="prefix">€</span><input type="number" formControlName="stellplatz" min="0" step="1000" placeholder="0"></div>
+         </div>
+         <div class="field">
+           <label>Preis inkl. Einbauküche (€)</label>
+           <div class="prefix-wrap"><span class="prefix">€</span><input type="number" formControlName="einbaukuche" min="0" step="1000" placeholder="0"></div>
+         </div>
+       </div>
+       <div class="g1">
+         <div class="field">
+           <label>Hausgeld (€)</label>
+           <div class="prefix-wrap"><span class="prefix">€</span><input type="number" formControlName="hausgeld" min="0" step="100" placeholder="0"></div>
+         </div>
+       </div>
     </ng-container>
 
     <!-- ── STEP 4: Gebäude ───────────────────────────────────── -->
@@ -203,15 +206,15 @@
         </div>
         <div class="field">
           <label>Bauweise</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="bauweise" placeholder="Bitte wählen…">
-              <mat-option value="massiv">Massiv</mat-option>
-              <mat-option value="fertighaus">Fertighaus</mat-option>
-              <mat-option value="fachwerkbau">Fachwerkbau</mat-option>
-              <mat-option value="holzbau">Holzbau</mat-option>
-              <mat-option value="sonstiges">Sonstiges</mat-option>
-            </mat-select>
-          </mat-form-field>
+           <mat-form-field appearance="outline" subscriptSizing="dynamic">
+             <mat-select formControlName="bauweise" placeholder="Bitte wählen…">
+               <mat-option value="massiv">Massiv</mat-option>
+               <mat-option value="fertighaus">Fertighaus</mat-option>
+               <mat-option value="ziegelbau">Ziegelbau</mat-option>
+               <mat-option value="holzbau">Holzbau</mat-option>
+               <mat-option value="sonstiges">Sonstiges</mat-option>
+             </mat-select>
+           </mat-form-field>
         </div>
       </div>
       <div class="g2">
@@ -248,9 +251,9 @@
               </mat-select>
             </mat-form-field>
           </div>
-          <div class="field"><label>Elektrik Baujahr</label><input type="number" formControlName="elektrikausbaujahr"></div>
-          <div class="field"><label>Fischalter</label><input type="text" formControlName="fischalter"></div>
-          <div class="field">
+           <div class="field"><label>Elektrik Baujahr</label><input type="number" formControlName="elektrikausbaujahr"></div>
+           <div class="field"><label>FI-Schalter</label><input type="text" formControlName="fischalter"></div>
+           <div class="field">
             <label>Personenaufzug</label>
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-select formControlName="personenuafzug" placeholder="Bitte wählen…">
@@ -278,26 +281,22 @@
 
     <!-- ── STEP 5: Ausstattung ───────────────────────────────── -->
     <ng-container *ngIf="currentStepIndex === 5" [@stepAnim] [formGroup]="form.get('ausstattung')! | asFormGroup">
-      <div class="g2">
-        <div class="field">
-          <label>Heizung</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="heizung" placeholder="Bitte wählen…">
-              <mat-option value="zentralheizung">Zentralheizung</mat-option>
-              <mat-option value="etagenheizung">Etagenheizung</mat-option>
-              <mat-option value="fernwaerme">Fernwärme</mat-option>
-              <mat-option value="fussbodenheizung">Fußbodenheizung</mat-option>
-              <mat-option value="ofenheizung">Ofenheizung</mat-option>
-              <mat-option value="sonstiges">Sonstiges</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div class="field"><label>Befeuerung</label><input type="text" formControlName="befeuereng"></div>
-      </div>
-      <div class="g2">
-        <div class="field"><label>Warmwasserversorgung</label><input type="text" formControlName="warmwasserversorgung"></div>
-        <div class="field"><label>Boden</label><input type="text" formControlName="boden"></div>
-      </div>
+         <div class="g2">
+           <div class="field">
+             <label>Heizung</label>
+             <mat-form-field appearance="outline" subscriptSizing="dynamic">
+               <mat-select formControlName="heizung" placeholder="Bitte wählen…">
+                 <mat-option value="zentralheizung">Zentralheizung</mat-option>
+                 <mat-option value="etagenheizung">Etagenheizung</mat-option>
+                 <mat-option value="fernwaerme">Fernwärme</mat-option>
+                 <mat-option value="waermepumpe">Wärmepumpe</mat-option>
+                 <mat-option value="ofenheizung">Ofenheizung</mat-option>
+                 <mat-option value="sonstiges">Sonstiges</mat-option>
+               </mat-select>
+             </mat-form-field>
+           </div>
+           <div class="field"><label>Warmwasserversorgung</label><input type="text" formControlName="warmwasserversorgung"></div>
+         </div>
       <div class="g1">
         <div class="field"><label>Fenster</label><input type="text" formControlName="fenster"></div>
       </div>
@@ -322,39 +321,38 @@
               </mat-select>
             </mat-form-field>
           </div>
-          <div class="field">
-            <label>Betreutes Wohnen</label>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-select formControlName="betreuteswohnen" placeholder="Bitte wählen…">
-                <mat-option value="ja">Ja</mat-option><mat-option value="nein">Nein</mat-option>
-              </mat-select>
-            </mat-form-field>
-          </div>
-          <div class="field">
-            <label>Seniorengerechtes Wohnen</label>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-select formControlName="seniorengerechtes" placeholder="Bitte wählen…">
-                <mat-option value="ja">Ja</mat-option><mat-option value="nein">Nein</mat-option>
-              </mat-select>
-            </mat-form-field>
-          </div>
-          <div class="field">
-            <label>Rollstuhlgerecht</label>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-select formControlName="rollstuhlgerecht" placeholder="Bitte wählen…">
-                <mat-option value="ja">Ja</mat-option><mat-option value="nein">Nein</mat-option>
-              </mat-select>
-            </mat-form-field>
-          </div>
-          <div class="field">
-            <label>Kabelanschluss</label>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-select formControlName="kabelanschluss" placeholder="Bitte wählen…">
-                <mat-option value="ja">Ja</mat-option><mat-option value="nein">Nein</mat-option>
-              </mat-select>
-            </mat-form-field>
-          </div>
-          <div class="field"><label>Teilung</label><input type="text" formControlName="teilung"></div>
+           <div class="field">
+             <label>Betreutes Wohnen</label>
+             <mat-form-field appearance="outline" subscriptSizing="dynamic">
+               <mat-select formControlName="betreuteswohnen" placeholder="Bitte wählen…">
+                 <mat-option value="ja">Ja</mat-option><mat-option value="nein">Nein</mat-option>
+               </mat-select>
+             </mat-form-field>
+           </div>
+           <div class="field">
+             <label>Glasfaser</label>
+             <mat-form-field appearance="outline" subscriptSizing="dynamic">
+               <mat-select formControlName="glasfaser" placeholder="Bitte wählen…">
+                 <mat-option value="ja">Ja</mat-option><mat-option value="nein">Nein</mat-option>
+               </mat-select>
+             </mat-form-field>
+           </div>
+           <div class="field">
+             <label>Rollstuhlgerecht</label>
+             <mat-form-field appearance="outline" subscriptSizing="dynamic">
+               <mat-select formControlName="rollstuhlgerecht" placeholder="Bitte wählen…">
+                 <mat-option value="ja">Ja</mat-option><mat-option value="nein">Nein</mat-option>
+               </mat-select>
+             </mat-form-field>
+           </div>
+           <div class="field">
+             <label>Kabelanschluss</label>
+             <mat-form-field appearance="outline" subscriptSizing="dynamic">
+               <mat-select formControlName="kabelanschluss" placeholder="Bitte wählen…">
+                 <mat-option value="ja">Ja</mat-option><mat-option value="nein">Nein</mat-option>
+               </mat-select>
+             </mat-form-field>
+           </div>
         </div>
       </app-collapsible-section>
     </ng-container>

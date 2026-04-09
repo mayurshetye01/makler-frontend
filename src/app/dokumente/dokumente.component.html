@@ -136,12 +136,15 @@
     </div>
   </div>
 
-  <!-- ── Sent documents table ────────────────────────────────── -->
-  <div class="dok-card">
-    <div class="dok-card-header">
-      <p class="dok-card-title">Versendete Dokumente</p>
-    </div>
-    <div class="table-scroll-wrapper" style="border:none;border-radius:0;">
+   <!-- ── Sent documents table ────────────────────────────────── -->
+   <div class="dok-card">
+     <div class="dok-card-header" (click)="toggleSentTable()" style="cursor: pointer; user-select: none;">
+       <div style="display: flex; align-items: center; gap: 12px; width: 100%;">
+         <mat-icon style="transition: transform 0.2s ease;">{{ sentTableOpen ? 'expand_less' : 'expand_more' }}</mat-icon>
+         <p class="dok-card-title" style="margin: 0;">Versendete Dokumente</p>
+       </div>
+     </div>
+     <div class="table-scroll-wrapper" *ngIf="sentTableOpen" style="border:none;border-radius:0;">
       <table mat-table [dataSource]="dataSource" matSort class="full-width">
 
         <ng-container matColumnDef="id">
