@@ -80,7 +80,6 @@ export class DokumenteComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.api.getProperties().subscribe({ next: p => this.properties = p });
     this.loadDocuments();
-    this.sentTableOpen = localStorage.getItem('dokumente_sentTableOpen') === 'true';
   }
 
   ngOnDestroy(): void {}
@@ -150,6 +149,5 @@ export class DokumenteComponent implements OnInit, OnDestroy {
 
   toggleSentTable(): void {
     this.sentTableOpen = !this.sentTableOpen;
-    localStorage.setItem('dokumente_sentTableOpen', String(this.sentTableOpen));
   }
 }

@@ -90,7 +90,6 @@ export class VertraegeComponent implements OnInit, OnDestroy {
 
    ngOnInit(): void {
      this.loadVertraege();
-     this.sentTableOpen = localStorage.getItem('vertraege_sentTableOpen') === 'true';
    }
 
   ngOnDestroy(): void {}
@@ -162,6 +161,5 @@ export class VertraegeComponent implements OnInit, OnDestroy {
 
    toggleSentTable(): void {
      this.sentTableOpen = !this.sentTableOpen;
-     localStorage.setItem('vertraege_sentTableOpen', String(this.sentTableOpen));
    }
  }
