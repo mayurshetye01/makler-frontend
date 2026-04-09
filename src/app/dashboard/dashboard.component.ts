@@ -21,6 +21,17 @@ export class DashboardComponent implements OnInit {
   vertragCount: number | null = null;
   dokumenteCount: number | null = null;
 
+  showVertragCount = false;
+  showDokumenteCount = false;
+
+  toggleVertragCount(): void {
+    this.showVertragCount = !this.showVertragCount;
+  }
+
+  toggleDokumenteCount(): void {
+    this.showDokumenteCount = !this.showDokumenteCount;
+  }
+
   ngOnInit(): void {
     forkJoin({
       properties: this.api.getProperties(),

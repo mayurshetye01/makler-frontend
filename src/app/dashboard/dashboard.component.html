@@ -24,7 +24,15 @@
         <mat-card-title>📄 Maklervertrag</mat-card-title>
       </mat-card-header>
       <mat-card-content>
-        <div class="count">{{ vertragCount !== null ? vertragCount : '...' }}</div>
+        <div class="count" (click)="toggleVertragCount(); $event.stopPropagation()" style="cursor: pointer;">
+          <ng-container *ngIf="showVertragCount && vertragCount !== null">
+            {{ vertragCount }}
+            <span style="font-size: 0.25em; text-decoration: underline; color: #1976d2; cursor: pointer; margin-top: 4px;">verbergen</span>
+          </ng-container>
+          <ng-container *ngIf="!showVertragCount">
+            <span style="font-size: 0.25em; text-decoration: underline; color: #1976d2; cursor: pointer;">anzeigen</span>
+          </ng-container>
+        </div>
         <div class="label">Versendete Maklerverträge</div>
       </mat-card-content>
       <mat-card-actions>
@@ -39,7 +47,15 @@
         <mat-card-title>✍️ Dokumente</mat-card-title>
       </mat-card-header>
       <mat-card-content>
-        <div class="count">{{ dokumenteCount !== null ? dokumenteCount : '...' }}</div>
+        <div class="count" (click)="toggleDokumenteCount(); $event.stopPropagation()" style="cursor: pointer;">
+          <ng-container *ngIf="showDokumenteCount && dokumenteCount !== null">
+            {{ dokumenteCount }}
+            <span style="font-size: 0.25em; text-decoration: underline; color: #1976d2; cursor: pointer; margin-top: 4px;">verbergen</span>
+          </ng-container>
+          <ng-container *ngIf="!showDokumenteCount">
+            <span style="font-size: 0.25em; text-decoration: underline; color: #1976d2; cursor: pointer;">anzeigen</span>
+          </ng-container>
+        </div>
         <div class="label">Versendete Dokumente</div>
       </mat-card-content>
       <mat-card-actions>
