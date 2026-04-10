@@ -124,14 +124,14 @@ export class ObjekterfassungComponent implements OnInit {
           { label: 'Zustand', key: 'zustand' },
         ]
       },
-      {
-        label: 'Ausstattung', stepIndex: 5, group: 'ausstattung',
-        fields: [
-          { label: 'Heizung', key: 'heizung' },
-          { label: 'Boden', key: 'boden' },
-          { label: 'Fenster', key: 'fenster' },
-        ]
-      },
+       {
+         label: 'Ausstattung', stepIndex: 5, group: 'ausstattung',
+         fields: [
+           { label: 'Heizung', key: 'heizung' },
+           { label: 'Warmwasserversorgung', key: 'warmwasserversorgung' },
+           { label: 'Fenster', key: 'fenster' },
+         ]
+       },
       {
         label: 'Lage', stepIndex: 6, group: 'lage',
         fields: [

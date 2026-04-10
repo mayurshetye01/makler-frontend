@@ -63,6 +63,10 @@ export class DokumenteComponent implements OnInit {
   @ViewChild('kaPaginator') set kaPaginator(p: MatPaginator) { this.kaDataSource.paginator = p; }
   @ViewChild('upPaginator') set upPaginator(p: MatPaginator) { this.upDataSource.paginator = p; }
 
+  @ViewChild(MaklervertragFormComponent) mvForm!: MaklervertragFormComponent;
+  @ViewChild(KaufabsichtserklaerungFormComponent) kaForm!: KaufabsichtserklaerungFormComponent;
+  @ViewChild(UbergabeprotokollFormComponent) upForm!: UbergabeprotokollFormComponent;
+
   @ViewChildren(SignaturePadComponent) signaturePads!: QueryList<SignaturePadComponent>;
 
   ngOnInit(): void {
@@ -148,12 +152,20 @@ export class DokumenteComponent implements OnInit {
     }
   }
 
-  private onSuccess(msg: string, status?: string): void {
-    this.sending = false;
-    this.snack.open(`${msg}. Status: ${this.statusLabel(status ?? '')}`, 'OK', { duration: 6000, panelClass: ['snack-success'] });
-    this.currentFormData = {};
-    this.loadAll();
-  }
+   private onSuccess(msg: string, status?: string): void {
+     this.sending = false;
+     this.snack.open(`${msg}. Status: ${this.statusLabel(status ?? '')}`, 'OK', { duration: 6000, panelClass: ['snack-success'] });
+     this.currentFormData = {};
+     // Reset the active form
+     if (this.activeTab === 0 && this.mvForm) {
+       this.mvForm.reset();
+     } else if (this.activeTab === 1 && this.kaForm) {
+       this.kaForm.reset();
+     } else if (this.activeTab === 2 && this.upForm) {
+       this.upForm.reset();
+     }
+     this.loadAll();
+   }
 
   private onError(err: any): void {
     this.sending = false;

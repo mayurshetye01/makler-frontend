@@ -29,12 +29,17 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     forkJoin({
       properties:              this.api.getProperties(),
+      maklervertraege:         this.api.getMaklervertraege(),
       kaufabsichtserklaerungen: this.api.getKaufabsichtserklaerungen(),
       ubergabeprotokolle:      this.api.getUbergabeprotokolle()
     }).subscribe({
-      next: ({ properties, kaufabsichtserklaerungen, ubergabeprotokolle }) => {
+      next: ({ properties, maklervertraege, kaufabsichtserklaerungen, ubergabeprotokolle }) => {
         this.propertyCount  = properties.length;
-        this.dokumenteCount = kaufabsichtserklaerungen.length + ubergabeprotokolle.length;
+        // Count documents that have been sent (status contains EMAIL)
+        const mvSentCount = maklervertraege.filter(d => d.status?.includes('SENT')).length;
+        const kaSentCount = kaufabsichtserklaerungen.filter(d => d.status?.includes('SENT')).length;
+        const upSentCount = ubergabeprotokolle.filter(d => d.status?.includes('SENT')).length;
+        this.dokumenteCount = mvSentCount + kaSentCount + upSentCount;
       },
       error: () => {
         this.propertyCount  = 0;
