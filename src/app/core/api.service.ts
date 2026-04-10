@@ -4,11 +4,13 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Property } from '../models/property.model';
 import { MaklerVertrag } from '../models/makler-vertrag.model';
-import { Document } from '../models/document.model';
+import { Kaufabsichtserklaerung } from '../models/kaufabsichtserklaerung.model';
+import { Ubergabeprotokoll } from '../models/ubergabeprotokoll.model';
 
 export { Property } from '../models/property.model';
 export { MaklerVertrag } from '../models/makler-vertrag.model';
-export { Document } from '../models/document.model';
+export { Kaufabsichtserklaerung } from '../models/kaufabsichtserklaerung.model';
+export { Ubergabeprotokoll } from '../models/ubergabeprotokoll.model';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -28,37 +30,50 @@ export class ApiService {
     return this.http.post<Property>(`${this.baseApiUrl}/properties`, dto);
   }
 
-   updateProperty(id: number, dto: Property): Observable<Property> {
-     return this.http.put<Property>(`${this.baseApiUrl}/properties/${id}`, dto);
-   }
-
-   deleteProperty(id: number): Observable<void> {
-     return this.http.delete<void>(`${this.baseApiUrl}/properties/${id}`);
-   }
-
-   // ── Verträge ───────────────────────────────────────────────────────────
-  getVertraege(): Observable<MaklerVertrag[]> {
-    return this.http.get<MaklerVertrag[]>(`${this.baseApiUrl}/vertraege`);
+  updateProperty(id: number, dto: Property): Observable<Property> {
+    return this.http.put<Property>(`${this.baseApiUrl}/properties/${id}`, dto);
   }
 
-  sendVertrag(dto: MaklerVertrag): Observable<MaklerVertrag> {
-    return this.http.post<MaklerVertrag>(`${this.baseApiUrl}/vertraege/send`, dto);
+  deleteProperty(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseApiUrl}/properties/${id}`);
   }
 
-  // ── Dokumente ──────────────────────────────────────────────────────────
-  getDocuments(): Observable<Document[]> {
-    return this.http.get<Document[]>(`${this.baseApiUrl}/documents`);
+  // ── Maklerverträge ─────────────────────────────────────────────────────
+  getMaklervertraege(): Observable<MaklerVertrag[]> {
+    return this.http.get<MaklerVertrag[]>(`${this.baseApiUrl}/maklervertraege`);
   }
 
-  sendDocument(dto: Document): Observable<Document> {
-    return this.http.post<Document>(`${this.baseApiUrl}/documents/send`, dto);
+  sendMaklervertrag(dto: MaklerVertrag): Observable<MaklerVertrag> {
+    return this.http.post<MaklerVertrag>(`${this.baseApiUrl}/maklervertraege/send`, dto);
   }
 
-  downloadDocumentPdf(id: number): Observable<Blob> {
-    return this.http.get(`${this.baseApiUrl}/documents/${id}/pdf`, { responseType: 'blob' });
+  downloadMaklervertragPdf(id: number): Observable<Blob> {
+    return this.http.get(`${this.baseApiUrl}/maklervertraege/${id}/pdf`, { responseType: 'blob' });
   }
 
-  downloadVertragPdf(id: number): Observable<Blob> {
-    return this.http.get(`${this.baseApiUrl}/vertraege/${id}/pdf`, { responseType: 'blob' });
+  // ── Kaufabsichtserklärungen ────────────────────────────────────────────
+  getKaufabsichtserklaerungen(): Observable<Kaufabsichtserklaerung[]> {
+    return this.http.get<Kaufabsichtserklaerung[]>(`${this.baseApiUrl}/kaufabsichtserklaerungen`);
+  }
+
+  sendKaufabsichtserklaerung(dto: Kaufabsichtserklaerung): Observable<Kaufabsichtserklaerung> {
+    return this.http.post<Kaufabsichtserklaerung>(`${this.baseApiUrl}/kaufabsichtserklaerungen/send`, dto);
+  }
+
+  downloadKaufabsichtserklaerungPdf(id: number): Observable<Blob> {
+    return this.http.get(`${this.baseApiUrl}/kaufabsichtserklaerungen/${id}/pdf`, { responseType: 'blob' });
+  }
+
+  // ── Übergabeprotokolle ─────────────────────────────────────────────────
+  getUbergabeprotokolle(): Observable<Ubergabeprotokoll[]> {
+    return this.http.get<Ubergabeprotokoll[]>(`${this.baseApiUrl}/ubergabeprotokolle`);
+  }
+
+  sendUbergabeprotokoll(dto: Ubergabeprotokoll): Observable<Ubergabeprotokoll> {
+    return this.http.post<Ubergabeprotokoll>(`${this.baseApiUrl}/ubergabeprotokolle/send`, dto);
+  }
+
+  downloadUbergabeprotokollPdf(id: number): Observable<Blob> {
+    return this.http.get(`${this.baseApiUrl}/ubergabeprotokolle/${id}/pdf`, { responseType: 'blob' });
   }
 }

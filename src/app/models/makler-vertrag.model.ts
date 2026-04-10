@@ -1,5 +1,5 @@
 export interface MaklerVertrag {
-  // ── Server-assigned (null/absent on request) ─────────────────────────
+  // ── Server-assigned ─────────────────────────────────────────────────────
   id?: number;
   propertyAddress?: string;
   status?: string;

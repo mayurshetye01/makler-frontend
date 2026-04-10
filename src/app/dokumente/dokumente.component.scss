@@ -37,9 +37,28 @@
   padding: 14px 16px 4px;
 }
 
-@media (max-width: 600px) {
-  .dok-layout { padding: 0 8px 80px; }
+/* ── Sticky CTA ───────────────────────────────────────────────── */
+.sticky-cta {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  padding: 12px 16px;
+  background: #fff;
+  border-top: 1px solid #E2E8F0;
+  display: flex;
+  justify-content: flex-end;
+  z-index: 100;
 }
+.cta-btn { min-width: 200px; display: flex; align-items: center; gap: 8px; justify-content: center; }
+
+/* ── Sent section (inside tabs) ──────────────────────────────── */
+.sent-section { border-top: 1px solid #E2E8F0; margin-top: 24px; }
+.sent-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer; user-select: none;
+  background: #F8FAFC;
+}
+.sent-header:hover { background: #F1F5F9; }
 
 /* ── Signature hint ──────────────────────────────────────────── */
 .sig-hint {

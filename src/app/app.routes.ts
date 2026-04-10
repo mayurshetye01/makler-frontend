@@ -23,11 +23,6 @@ export const routes: Routes = [
     loadComponent: () => import('./objekterfassung/objekterfassung.component').then(m => m.ObjekterfassungComponent)
   },
   {
-    path: 'vertraege',
-    canActivate: [authGuard],
-    loadComponent: () => import('./vertraege/vertraege.component').then(m => m.VertraegeComponent)
-  },
-  {
     path: 'dokumente',
     canActivate: [authGuard],
     loadComponent: () => import('./dokumente/dokumente.component').then(m => m.DokumenteComponent)

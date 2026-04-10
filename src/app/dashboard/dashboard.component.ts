@@ -34,18 +34,19 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     forkJoin({
-      properties: this.api.getProperties(),
-      vertraege: this.api.getVertraege(),
-      documents: this.api.getDocuments()
+      properties:              this.api.getProperties(),
+      maklervertraege:         this.api.getMaklervertraege(),
+      kaufabsichtserklaerungen: this.api.getKaufabsichtserklaerungen(),
+      ubergabeprotokolle:      this.api.getUbergabeprotokolle()
     }).subscribe({
-      next: ({ properties, vertraege, documents }) => {
-        this.propertyCount = properties.length;
-        this.vertragCount = vertraege.length;
-        this.dokumenteCount = documents.length;
+      next: ({ properties, maklervertraege, kaufabsichtserklaerungen, ubergabeprotokolle }) => {
+        this.propertyCount  = properties.length;
+        this.vertragCount   = maklervertraege.length;
+        this.dokumenteCount = kaufabsichtserklaerungen.length + ubergabeprotokolle.length;
       },
       error: () => {
-        this.propertyCount = 0;
-        this.vertragCount = 0;
+        this.propertyCount  = 0;
+        this.vertragCount   = 0;
         this.dokumenteCount = 0;
       }
     });
