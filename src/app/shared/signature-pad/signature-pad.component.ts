@@ -38,23 +38,31 @@ export class SignaturePadComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private initializeSignaturePad(canvas: HTMLCanvasElement): void {
-    // Set initial dimensions before creating SignaturePad
-    this.resizeCanvas(canvas);
+   private initializeSignaturePad(canvas: HTMLCanvasElement): void {
+     // Set initial dimensions before creating SignaturePad
+     this.resizeCanvas(canvas);
 
-    this.signaturePad = new SignaturePad(canvas, {
-      penColor: '#000000',
-      backgroundColor: 'rgba(0,0,0,0)',
-      velocityFilterWeight: 0.7,
-      minWidth: 0.5,
-      maxWidth: 2.5,
-      throttle: 16,
-    });
+     this.signaturePad = new SignaturePad(canvas, {
+       penColor: '#000000',
+       backgroundColor: 'rgba(0,0,0,0)',
+       velocityFilterWeight: 0.7,
+       minWidth: 0.5,
+       maxWidth: 2.5,
+       throttle: 16,
+     });
 
-    // Listen for signature changes
-    this.signaturePad.addEventListener('endStroke', () => {
-      this.onSignatureChange();
-    });
+     // Clear placeholder immediately when user starts drawing
+     this.signaturePad.addEventListener('beginStroke', () => {
+       if (!this.isSigned) {
+         this.isSigned = true;
+         this.cdr.markForCheck();
+       }
+     });
+
+     // Listen for signature changes
+     this.signaturePad.addEventListener('endStroke', () => {
+       this.onSignatureChange();
+     });
 
     // Force a final resize to ensure proper initialization
     setTimeout(() => {
