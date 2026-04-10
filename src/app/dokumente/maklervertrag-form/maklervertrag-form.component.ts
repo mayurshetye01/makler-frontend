@@ -108,7 +108,7 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
           <input type="checkbox" formControlName="vertragsartAlleinauftrag"> Alleinauftrag
         </label>
       </div>
-      <div class="g2">
+      <div class="g3">
         <div class="field">
           <label>Vertragsbeginn</label>
           <input type="date" formControlName="vertragBeginn">
@@ -116,6 +116,10 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
         <div class="field">
           <label>Vertragsende</label>
           <input type="date" formControlName="vertragEnde">
+        </div>
+        <div class="field">
+          <label>Provision (%)</label>
+          <input type="text" formControlName="provisionProzent" placeholder="z.B. 3,57">
         </div>
       </div>
 
@@ -189,6 +193,7 @@ export class MaklervertragFormComponent {
       vertragsartAlleinauftrag: [false],
       vertragBeginn:            [''],
       vertragEnde:              [''],
+      provisionProzent:         [''],
       widerrufBestaetigung:     [false],
       widerrufSofortbeginn:     [false],
       sonstigeVereinbarungen:   [''],

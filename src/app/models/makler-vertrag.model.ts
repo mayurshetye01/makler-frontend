@@ -33,6 +33,7 @@ export interface MaklerVertrag {
   vertragsartAlleinauftrag?: boolean;
   vertragBeginn?: string | null;
   vertragEnde?: string | null;
+  provisionProzent?: string | null;
 
   // ── Widerruf ──────────────────────────────────────────────────────────
   widerrufBestaetigung?: boolean;
