@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ViewChild } from '@angular/core';
+import { Component, OnInit, inject, ViewChild, ViewChildren, QueryList } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -18,6 +18,7 @@ import { Ubergabeprotokoll } from '../models/ubergabeprotokoll.model';
 import { MaklervertragFormComponent } from './maklervertrag-form/maklervertrag-form.component';
 import { KaufabsichtserklaerungFormComponent } from './kaufabsichtserklaerung-form/kaufabsichtserklaerung-form.component';
 import { UbergabeprotokollFormComponent } from './ubergabeprotokoll-form/ubergabeprotokoll-form.component';
+import { SignaturePadComponent } from '../shared/signature-pad/signature-pad.component';
 
 @Component({
   selector: 'app-dokumente',
@@ -62,6 +63,8 @@ export class DokumenteComponent implements OnInit {
   @ViewChild('kaPaginator') set kaPaginator(p: MatPaginator) { this.kaDataSource.paginator = p; }
   @ViewChild('upPaginator') set upPaginator(p: MatPaginator) { this.upDataSource.paginator = p; }
 
+  @ViewChildren(SignaturePadComponent) signaturePads!: QueryList<SignaturePadComponent>;
+
   ngOnInit(): void {
     this.api.getProperties().subscribe({ next: p => this.properties = p });
     this.loadAll();
@@ -79,7 +82,14 @@ export class DokumenteComponent implements OnInit {
       (a.createdAt ? new Date(a.createdAt).getTime() : 0));
   }
 
-  onTabChange(index: number): void { this.activeTab = index; this.currentFormData = {}; }
+   onTabChange(index: number): void { 
+     this.activeTab = index; 
+     this.currentFormData = {}; 
+     // Notify all signature pads that a tab became visible
+     setTimeout(() => {
+       this.signaturePads.forEach(pad => pad.onTabVisible());
+     }, 50);
+   }
   onFormDataChange(data: any): void { this.currentFormData = data; }
 
   get canSend(): boolean {
@@ -90,9 +100,30 @@ export class DokumenteComponent implements OnInit {
   }
 
   get sendLabel(): string {
-    if (this.activeTab === 0) return 'Maklervertrag versenden';
-    if (this.activeTab === 1) return 'Kaufabsichtserklärung versenden';
-    if (this.activeTab === 2) return 'Übergabeprotokoll versenden';
+    const hasBothSignatures = (maklerSig: boolean, otherSig: boolean) => maklerSig && otherSig;
+    const hasMaklerOnly = (maklerSig: boolean, otherSig: boolean) => maklerSig && !otherSig;
+
+    if (this.activeTab === 0) { // Maklervertrag
+      const maklerSig = !!this.currentFormData?.maklerSignatureBase64;
+      const verkaeuferSig = !!this.currentFormData?.verkaeuferSignatureBase64;
+      if (hasBothSignatures(maklerSig, verkaeuferSig)) return 'Maklervertrag versenden (vollständig)';
+      if (hasMaklerOnly(maklerSig, verkaeuferSig)) return 'Maklervertrag versenden (Makler)';
+      return 'Maklervertrag versenden';
+    }
+    if (this.activeTab === 1) { // Kaufabsichtserklaerung
+      const maklerSig = !!this.currentFormData?.maklerSignatureBase64;
+      const kaeuferSig = !!this.currentFormData?.kaeuferSignatureBase64;
+      if (hasBothSignatures(maklerSig, kaeuferSig)) return 'Kaufabsichtserklärung versenden (vollständig)';
+      if (hasMaklerOnly(maklerSig, kaeuferSig)) return 'Kaufabsichtserklärung versenden (Makler)';
+      return 'Kaufabsichtserklärung versenden';
+    }
+    if (this.activeTab === 2) { // Ubergabeprotokoll
+      const uebergeberSig = !!this.currentFormData?.uebergeberSignatureBase64;
+      const uebernehmERSig = !!this.currentFormData?.uebernehmERSignatureBase64;
+      if (hasBothSignatures(uebergeberSig, uebernehmERSig)) return 'Übergabeprotokoll versenden (vollständig)';
+      if (uebergeberSig || uebernehmERSig) return 'Übergabeprotokoll versenden (teilweise)';
+      return 'Übergabeprotokoll versenden';
+    }
     return 'Dokument versenden';
   }
 
