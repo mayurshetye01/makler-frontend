@@ -17,28 +17,6 @@
       </mat-card-actions>
     </mat-card>
 
-    <!-- Maklervertrag -->
-    <mat-card class="tile clickable-tile" routerLink="/vertraege">
-      <div class="tile-accent"></div>
-      <mat-card-header>
-        <mat-card-title>📄 Maklervertrag</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="count" (click)="toggleVertragCount(); $event.stopPropagation()" style="cursor: pointer;">
-          <ng-container *ngIf="showVertragCount && vertragCount !== null">
-            {{ vertragCount }}
-            <span style="font-size: 0.25em; text-decoration: underline; color: #1976d2; cursor: pointer; margin-top: 4px;">verbergen</span>
-          </ng-container>
-          <ng-container *ngIf="!showVertragCount">
-            <span style="font-size: 0.25em; text-decoration: underline; color: #1976d2; cursor: pointer;">anzeigen</span>
-          </ng-container>
-        </div>
-        <div class="label">Versendete Maklerverträge</div>
-      </mat-card-content>
-      <mat-card-actions>
-        <a mat-flat-button color="primary" routerLink="/vertraege">Neuen Vertrag →</a>
-      </mat-card-actions>
-    </mat-card>
 
     <!-- Dokumente -->
     <mat-card class="tile clickable-tile" routerLink="/dokumente">

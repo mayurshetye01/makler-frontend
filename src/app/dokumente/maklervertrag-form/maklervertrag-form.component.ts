@@ -158,10 +158,7 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
       </p>
     </form>
   `,
-  styles: [`
-    .checkbox-label { display:flex; align-items:center; gap:8px; font-size:13px; color:#374151; cursor:pointer; padding:6px 0; }
-    .checkbox-label input[type="checkbox"] { width:16px; height:16px; accent-color:#3B82F6; cursor:pointer; }
-  `]
+  styleUrls: ['../../shared/form-styles.scss']
 })
 export class MaklervertragFormComponent {
   @Output() formDataChange = new EventEmitter<any>();

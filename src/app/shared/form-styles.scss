@@ -1,0 +1,202 @@
+/* ────────────────────────────────────────────────────────────────────────────
+   SHARED FORM STYLES - Single source of truth for all form styling across app
+   ──────────────────────────────────────────────────────────────────────────── */
+
+/* ── Section titles ────────────────────────────────────────────────────────── */
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin: 24px 0 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+/* ── Grid helpers ──────────────────────────────────────────────────────────── */
+.g1, .g2, .g3 {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.g1 {
+  grid-template-columns: 1fr;
+}
+
+.g2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.g3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+@media (max-width: 768px) {
+  .g3, .g2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Field: label-above input wrapper ──────────────────────────────────────── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+
+    .req {
+      color: #ef4444;
+    }
+  }
+
+  input, textarea {
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.2s;
+
+    &:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+  }
+
+  input {
+    height: 40px;
+    line-height: 40px;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  /* Material form field height standardization */
+  ::ng-deep mat-form-field {
+    width: 100%;
+
+    .mat-form-field-wrapper {
+      padding-bottom: 0 !important;
+    }
+
+    .mdc-text-field--filled {
+      height: 40px !important;
+    }
+
+    .mat-mdc-form-field-subscript-wrapper {
+      display: none !important;
+    }
+
+    .mat-mdc-form-field-infix {
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+
+    .mat-mdc-select-trigger {
+      line-height: 40px !important;
+      height: 40px !important;
+    }
+  }
+}
+
+/* ── Field error messages ──────────────────────────────────────────────────── */
+.field-error {
+  font-size: 12px;
+  color: #ef4444;
+}
+
+/* ── Prefix wrapper (for € symbols, etc.) ──────────────────────────────────── */
+.prefix-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .prefix {
+    position: absolute;
+    left: 12px;
+    font-weight: 600;
+    color: #6b7280;
+  }
+
+  input {
+    padding-left: 32px !important;
+    width: 100%;
+  }
+}
+
+/* ── Checkbox labels ───────────────────────────────────────────────────────── */
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+  padding: 6px 0;
+
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #3b82f6;
+    cursor: pointer;
+  }
+}
+
+/* ── Checkbox groups (mat-checkbox) ────────────────────────────────────────── */
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0 16px;
+
+  ::ng-deep mat-checkbox {
+    .mat-checkbox-label {
+      font-size: 14px;
+      color: #374151;
+    }
+  }
+}
+
+/* ── Payment method buttons (zahlungsart) ──────────────────────────────────── */
+.zahlungsart-group {
+  display: flex;
+  gap: 12px;
+}
+
+.zahlungsart-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    border-color: #9ca3af;
+  }
+
+  &.active {
+    background: #3b82f6;
+    border-color: #3b82f6;
+    color: #ffffff;
+  }
+}
+
+/* ── Signature hint messages ───────────────────────────────────────────────── */
+.sig-hint {
+  font-size: 12px;
+  color: #ef4444;
+  margin: -8px 0 12px;
+}
+

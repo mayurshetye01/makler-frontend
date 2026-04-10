@@ -21,6 +21,8 @@
   cursor: crosshair;
   overflow: hidden;
   transition: border-color 0.15s;
+  touch-action: none;
+  user-select: none;
 
   &:hover { border-color: #94A3B8; }
   &.signed { border-color: #3B82F6; }
@@ -30,6 +32,7 @@
     height: 100%;
     display: block;
     touch-action: none;
+    pointer-events: auto;
   }
 }
 

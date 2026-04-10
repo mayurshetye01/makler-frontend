@@ -203,11 +203,11 @@ button[mat-icon-button][color="primary"] {
   mat-form-field { flex: 1 1 220px; }
 }
 
-/* ── Grid helpers ─────────────────────────────────────────────── */
-.g1 { display: grid; grid-template-columns: 1fr;            gap: 8px; margin-bottom: 4px; }
-.g2 { display: grid; grid-template-columns: 1fr 1fr;        gap: 8px; margin-bottom: 4px; }
-.g3 { display: grid; grid-template-columns: 2fr 1fr 1fr;    gap: 8px; margin-bottom: 4px; }
-.g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+/* ── Grid helpers ─────────────────────────────────────────────────────── */
+.g1 { display: grid; grid-template-columns: 1fr;            gap: 16px; margin-bottom: 16px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr;        gap: 16px; margin-bottom: 16px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr;    gap: 16px; margin-bottom: 16px; }
+.g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
 
 /* ── Field: label-above wrapper ───────────────────────────────── */
 .field {
@@ -240,8 +240,15 @@ button[mat-icon-button][color="primary"] {
     line-height: 1.4;
   }
 
-  input, select   { height: 34px; line-height: 34px; }
+  input, select   { height: 40px; line-height: 40px; }
   textarea        { height: auto; padding: 7px 10px; resize: vertical; min-height: 64px; line-height: 1.5; }
+
+  /* Material form field height standardization */
+  mat-form-field { width: 100%; }
+  ::ng-deep mat-form-field .mdc-text-field--filled { height: 40px !important; }
+  ::ng-deep mat-form-field .mat-mdc-form-field-subscript-wrapper { display: none !important; }
+  ::ng-deep mat-form-field .mat-mdc-form-field-infix { padding-top: 0 !important; padding-bottom: 0 !important; }
+  ::ng-deep mat-form-field .mat-mdc-select-trigger { line-height: 40px !important; height: 40px !important; }
 
   /* Placeholder: smaller, muted, properly aligned */
   input::placeholder,

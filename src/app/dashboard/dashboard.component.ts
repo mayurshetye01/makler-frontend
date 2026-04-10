@@ -18,15 +18,9 @@ export class DashboardComponent implements OnInit {
   private api = inject(ApiService);
 
   propertyCount: number | null = null;
-  vertragCount: number | null = null;
   dokumenteCount: number | null = null;
 
-  showVertragCount = false;
   showDokumenteCount = false;
-
-  toggleVertragCount(): void {
-    this.showVertragCount = !this.showVertragCount;
-  }
 
   toggleDokumenteCount(): void {
     this.showDokumenteCount = !this.showDokumenteCount;
@@ -35,18 +29,15 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     forkJoin({
       properties:              this.api.getProperties(),
-      maklervertraege:         this.api.getMaklervertraege(),
       kaufabsichtserklaerungen: this.api.getKaufabsichtserklaerungen(),
       ubergabeprotokolle:      this.api.getUbergabeprotokolle()
     }).subscribe({
-      next: ({ properties, maklervertraege, kaufabsichtserklaerungen, ubergabeprotokolle }) => {
+      next: ({ properties, kaufabsichtserklaerungen, ubergabeprotokolle }) => {
         this.propertyCount  = properties.length;
-        this.vertragCount   = maklervertraege.length;
         this.dokumenteCount = kaufabsichtserklaerungen.length + ubergabeprotokolle.length;
       },
       error: () => {
         this.propertyCount  = 0;
-        this.vertragCount   = 0;
         this.dokumenteCount = 0;
       }
     });
