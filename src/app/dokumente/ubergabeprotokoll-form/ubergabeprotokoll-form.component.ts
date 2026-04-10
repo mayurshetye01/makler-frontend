@@ -102,20 +102,20 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
           <input type="text" formControlName="schlusselVerbleibtBei" placeholder="Name/Ort">
         </div>
       </div>
-      <div class="checkbox-group">
-        <mat-checkbox formControlName="schlusselKeineWeiteren" color="primary">Keine weiteren Schlüssel</mat-checkbox>
-        <mat-checkbox formControlName="schlusselKaufpreisBezahlt" color="primary">Schlüssel bei Kaufpreis bezahlt</mat-checkbox>
-        <mat-checkbox formControlName="schlusselKaufpreisNichtBezahlt" color="primary">Schlüssel bei Kaufpreis nicht bezahlt</mat-checkbox>
-        <mat-checkbox formControlName="schlusselVerbliebVereinbart" color="primary">Verbleib vereinbart</mat-checkbox>
-      </div>
+       <div class="checkbox-group">
+         <mat-checkbox formControlName="schlusselKeineWeiteren" color="primary">Keine weiteren Schlüssel</mat-checkbox>
+         <mat-checkbox formControlName="schlusselKaufpreisBezahlt" color="primary">Schlüssel bei Kaufpreis bezahlt</mat-checkbox>
+         <mat-checkbox formControlName="schlusselKaufpreisNichtBezahlt" color="primary">Schlüssel bei Kaufpreis nicht bezahlt</mat-checkbox>
+         <mat-checkbox formControlName="schlusselVerbleibVereinbart" color="primary">Verbleib vereinbart</mat-checkbox>
+       </div>
 
-      <!-- Ausführung -->
-      <p class="section-title">Ausführung</p>
-      <div class="checkbox-group">
-        <mat-checkbox formControlName="imNamensDesEigentuemers" color="primary">Im Namen des Eigentümers</mat-checkbox>
-        <mat-checkbox formControlName="anDenKaeufer" color="primary">An den Käufer</mat-checkbox>
-        <mat-checkbox formControlName="inVertretung" color="primary">In Vertretung</mat-checkbox>
-      </div>
+       <!-- Ausführung -->
+       <p class="section-title">Ausführung</p>
+       <div class="checkbox-group">
+         <mat-checkbox formControlName="imNamenDesEigentuemers" color="primary">Im Namen des Eigentümers</mat-checkbox>
+         <mat-checkbox formControlName="anDenKaeufer" color="primary">An den Käufer</mat-checkbox>
+         <mat-checkbox formControlName="inVertretung" color="primary">In Vertretung</mat-checkbox>
+       </div>
 
       <!-- Finanzielles -->
       <p class="section-title">Finanzielle Details</p>
@@ -192,15 +192,15 @@ export class UbergabeprotokollFormComponent {
       zeugen:                        [''],
       beanstandungText:              [''],
       schlusselVerbleibtBei:         [''],
-      schlusselKeineWeiteren:        [false],
-      schlusselKaufpreisBezahlt:     [false],
-      schlusselKaufpreisNichtBezahlt:[false],
-      schlusselVerbliebVereinbart:   [false],
-      zustandVertraglichOk:          [false],
-      zustandBeanstandung:           [false],
-      imNamensDesEigentuemers:       [false],
-      anDenKaeufer:                  [false],
-      inVertretung:                  [false],
+       schlusselKeineWeiteren:        [false],
+       schlusselKaufpreisBezahlt:     [false],
+       schlusselKaufpreisNichtBezahlt:[false],
+       schlusselVerbleibVereinbart:   [false],
+       zustandVertraglichOk:          [false],
+       zustandBeanstandung:           [false],
+       imNamenDesEigentuemers:        [false],
+       anDenKaeufer:                  [false],
+       inVertretung:                  [false],
       vorausverguteteKostenBetrag:   [null as number | null],
       ibanVerkaeufer:                [''],
       gasZahlernummer:               [''],

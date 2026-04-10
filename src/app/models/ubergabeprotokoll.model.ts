@@ -28,14 +28,14 @@ export interface Ubergabeprotokoll {
   schlusselKeineWeiteren?: boolean | null;
   schlusselKaufpreisBezahlt?: boolean | null;
   schlusselKaufpreisNichtBezahlt?: boolean | null;
-  schlusselVerbliebVereinbart?: boolean | null;
+  schlusselVerbleibVereinbart?: boolean | null;
 
   // ── Condition Checkboxes ───────────────────────────────────────────────
   zustandVertraglichOk?: boolean | null;
   zustandBeanstandung?: boolean | null;
 
   // ── Ownership ──────────────────────────────────────────────────────────
-  imNamensDesEigentuemers?: boolean | null;
+  imNamenDesEigentuemers?: boolean | null;
   anDenKaeufer?: boolean | null;
   inVertretung?: boolean | null;
 
