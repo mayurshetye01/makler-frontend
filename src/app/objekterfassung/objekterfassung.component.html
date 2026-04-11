@@ -44,7 +44,11 @@
           <label>Objektart</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-select formControlName="objektart" placeholder="Bitte wählen…">
-              <mat-option *ngFor="let o of objektartOptions" [value]="o">{{ o }}</mat-option>
+              <mat-option
+                *ngFor="let o of objektartOptions"
+                [value]="o.value">
+                {{ o.label }}
+              </mat-option>
             </mat-select>
           </mat-form-field>
         </div>

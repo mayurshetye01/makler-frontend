@@ -72,8 +72,18 @@ export class ObjekterfassungComponent implements OnInit {
   propertyId: number | null = null;
 
   objektartOptions = [
-    'Einfamilienhaus','Mehrfamilienhaus','Eigentumswohnung','Doppelhaushälfte',
-    'Reihenhaus','Bungalow','Villa','Gewerbeobjekt','Grundstück','Sonstiges'
+    { value: 'ind_Schl_3089', label: 'Hotel Bestand'},
+    { value: 'zimmer', label: 'Zimmer' },
+    { value: 'haus', label: 'Haus' },
+    { value: 'wohnung', label: 'Wohnung' },
+    { value: 'grundstueck', label: 'Grundstück' },
+    { value: 'buero_praxen', label: 'Büro/Praxen' },
+    { value: 'einzelhandel', label: 'Laden/Einzelhandel' },
+    { value: 'gastgewerbe', label: 'Gastgewerbe' },
+    { value: 'hallen_lager_prod', label: 'Hallen/Lager/Produktion' },
+    { value: 'land_und_forstwirtschaft', label: 'Land/Forstwirtschaft' },
+    { value: 'freizeitimmbilien_gewerblich', label: 'Freizeitimmobilie (gewerblich)' },
+    { value: 'sonstige', label: 'Sonstige' }
   ];
 
   form!: FormGroup;
@@ -164,7 +174,7 @@ export class ObjekterfassungComponent implements OnInit {
         hausnummer:       [null],
         plz:              [null],
         ort:              [null],
-        objektart:        [null],
+        objektart:        [''],
         nutzungsart:      [null],
         termin:           [null],
         immobilienberater:[null],
