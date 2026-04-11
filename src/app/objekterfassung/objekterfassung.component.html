@@ -41,6 +41,17 @@
       </div>
       <div class="g2">
         <div class="field">
+          <label>Land</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select formControlName="land" placeholder="Bitte wählen…">
+              <mat-option value="AUT">Österreich</mat-option>
+              <mat-option value="BEL">Belgien</mat-option>
+              <mat-option value="DEU">Deutschland</mat-option>
+              <mat-option value="FRA">Frankreich</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="field">
           <label>Objektart</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-select formControlName="objektart" placeholder="Bitte wählen…">
@@ -52,13 +63,35 @@
             </mat-select>
           </mat-form-field>
         </div>
+      </div>
+      <div class="g2">
+        <div class="field">
+          <label>Objekttyp</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select formControlName="objekttyp" placeholder="Bitte wählen…">
+              <mat-option value="ausstellungsflaeche">Ausstellungsfläche</mat-option>
+              <mat-option value="factory_outlet">Factory Outlet</mat-option>
+              <mat-option value="kaufhaus">Kaufhaus</mat-option>
+              <mat-option value="kiosk">Kiosk</mat-option>
+              <mat-option value="sb_markt">SB-Markt</mat-option>
+              <mat-option value="verkaufssflaeche">Verkaufsfläche</mat-option>
+              <mat-option value="verkaufshalle">Verkaufshalle</mat-option>
+              <mat-option value="ladenlokal">Ladenlokal</mat-option>
+              <mat-option value="einzelhandelsladen">Einzelhandelsladen</mat-option>
+              <mat-option value="verbrauchermarkt">Verbrauchermarkt</mat-option>
+              <mat-option value="einkaufszentrum">Einkaufszentrum</mat-option>
+              <mat-option value="sonstige">Sonstige</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
         <div class="field">
           <label>Nutzungsart</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-select formControlName="nutzungsart" placeholder="Bitte wählen…">
               <mat-option value="wohnen">Wohnen</mat-option>
               <mat-option value="gewerbe">Gewerbe</mat-option>
-              <mat-option value="gemischt">Gemischt</mat-option>
+              <mat-option value="anlage">Anlage</mat-option>
+              <mat-option value="waz">WAZ (Wohnen auf Zeit)</mat-option>
             </mat-select>
           </mat-form-field>
         </div>
@@ -95,11 +128,11 @@
             </mat-form-field>
           </div>
           <div class="field">
-            <label>Energieausweis vorhanden?</label>
+            <label>Gewerbliche Nutzung</label>
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-select formControlName="liegtbereits" placeholder="Bitte wählen…">
-                <mat-option value="ja">Ja</mat-option>
-                <mat-option value="nein">Nein</mat-option>
+              <mat-select formControlName="gewerblicheNutzung" placeholder="Bitte wählen…">
+                <mat-option [value]="1">Ja</mat-option>
+                <mat-option [value]="0">Nein</mat-option>
               </mat-select>
             </mat-form-field>
           </div>
@@ -153,15 +186,15 @@
     <!-- ── STEP 2: Größen ────────────────────────────────────── -->
     <ng-container *ngIf="currentStepIndex === 2" [@stepAnim] [formGroup]="form.get('groessen')! | asFormGroup">
       <div class="g2">
-        <div class="field"><label>Wohnfläche (m²)</label><input type="number" formControlName="wohnflache" min="0"></div>
+        <div class="field"><label>Gesamtfläche (m²)</label><input type="number" formControlName="gesamtflache" min="0"></div>
         <div class="field"><label>Anzahl Zimmer</label><input type="number" formControlName="anzahizimmer" min="0" step="0.5"></div>
       </div>
       <div class="g2">
         <div class="field"><label>Nutzfläche (m²)</label><input type="number" formControlName="nutzflache" min="0"></div>
-        <div class="field"><label>Grundstücksgröße (m²)</label><input type="number" formControlName="grundstuckgrosse" min="0"></div>
+        <div class="field"><label>Teilbar ab (m²)</label><input type="number" formControlName="teilbarAb" min="0"></div>
       </div>
       <div class="g2">
-        <div class="field"><label>Etage</label><input type="number" formControlName="etage" min="0"></div>
+        <div class="field"><label>Etage</label><input type="number" formControlName="etage" min="0" step="1"></div>
         <div class="field"><label>Etagenzahl gesamt</label><input type="number" formControlName="etagenzahigesamt" min="0"></div>
       </div>
       <div class="g1">
@@ -243,15 +276,97 @@
         <div class="field"><label>Wärmedämmung</label><input type="text" formControlName="warmedammung"></div>
         <div class="field"><label>Baustil</label><input type="text" formControlName="baustil"></div>
       </div>
+
+      <!-- Energieausweis section -->
+      <div class="g2">
+        <div class="field">
+          <label>Energieausweis</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select formControlName="energieausweis" placeholder="Bitte wählen…">
+              <mat-option value="Endenergiebedarf">Bedarfsausweis</mat-option>
+              <mat-option value="Energieverbrauchskennwert">Verbrauchsausweis</mat-option>
+              <mat-option value="Bedarfsausweis Gewerbe">Bedarfsausweis Gewerbe</mat-option>
+              <mat-option value="Verbrauchsausweis Gewerbe">Verbrauchsausweis Gewerbe</mat-option>
+              <mat-option value="es besteht keine Pflicht!">es besteht keine Pflicht!</mat-option>
+              <mat-option value="ohne Energieausweis">ohne Energieausweis</mat-option>
+              <mat-option value="liegtZurBesichtigungVor">liegt zur Besichtigung vor</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="field">
+          <label>Energieausweis gültig bis</label>
+          <input type="date" formControlName="energieausweisgueltigbis">
+        </div>
+      </div>
+      <div class="g2">
+        <div class="field">
+          <label>Baujahr lt. Energieausweis</label>
+          <input type="number" formControlName="baujahrEnergieausweis" min="1800" max="2100" placeholder="z.B. 1990">
+        </div>
+        <div class="field">
+          <label>Energieeffizienzklasse</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select formControlName="energieeffizienzklasse" placeholder="Bitte wählen…">
+              <mat-option value="A+">A+</mat-option>
+              <mat-option value="A">A</mat-option>
+              <mat-option value="B">B</mat-option>
+              <mat-option value="C">C</mat-option>
+              <mat-option value="D">D</mat-option>
+              <mat-option value="E">E</mat-option>
+              <mat-option value="F">F</mat-option>
+              <mat-option value="G">G</mat-option>
+              <mat-option value="H">H</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="g1">
+        <div class="field">
+          <label>Wesentlicher Energieträger</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select formControlName="wesentlicherEnergietraeger" placeholder="Bitte wählen…">
+              <mat-option value="wasser-elektro">Ergänzendes dezentrales Warmwasser</mat-option>
+              <mat-option value="solar">Solar</mat-option>
+              <mat-option value="pelletheizung">Pelletheizung</mat-option>
+              <mat-option value="pellet">Pellet</mat-option>
+              <mat-option value="oel">Öl</mat-option>
+              <mat-option value="luftwp">Luft/Wasser Wärmepumpe</mat-option>
+              <mat-option value="kohle">Kohle</mat-option>
+              <mat-option value="gas">Gas</mat-option>
+              <mat-option value="fernwaerme">Fernwärme</mat-option>
+              <mat-option value="erdwaerme">Erdwärme</mat-option>
+              <mat-option value="elektro">Elektro</mat-option>
+              <mat-option value="block">Blockheizkraftwerk</mat-option>
+              <mat-option value="alternativ">Alternativ</mat-option>
+              <mat-option value="acidGas">Erdgas leicht</mat-option>
+              <mat-option value="sourGas">Erdgas schwer</mat-option>
+              <mat-option value="fluessiggas">Flüssiggas</mat-option>
+              <mat-option value="steamDistrictHeating">Fernwärme Dampf</mat-option>
+              <mat-option value="holz">Holz</mat-option>
+              <mat-option value="localHeating">Nahwärme</mat-option>
+              <mat-option value="heatSupply">Wärmelieferung</mat-option>
+              <mat-option value="bioEnergy">Bioenergie</mat-option>
+              <mat-option value="windEnergy">Windenergie</mat-option>
+              <mat-option value="waterEnergy">Wasserenergie</mat-option>
+              <mat-option value="environmentalThermalEnergy">Umweltwärme</mat-option>
+              <mat-option value="combinedHeatAndPowerFossilFuels">KWK fossil</mat-option>
+              <mat-option value="combinedHeatAndPowerRenewableEnergy">KWK erneuerbar</mat-option>
+              <mat-option value="combinedHeatAndPowerRegenerativeEnergy">KWK regenerativ</mat-option>
+              <mat-option value="combinedHeatAndPowerBioEnergy">KWK Bio</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
       <app-collapsible-section label="Weitere Gebäudedaten">
         <div class="g2">
           <div class="field">
-            <label>Keller</label>
+            <label>Unterkellert</label>
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-select formControlName="keller" placeholder="Bitte wählen…">
-                <mat-option value="ja">Ja</mat-option>
-                <mat-option value="nein">Nein</mat-option>
-                <mat-option value="teilweise">Teilweise</mat-option>
+              <mat-select formControlName="unterkellert" placeholder="Bitte wählen…">
+                <mat-option value="JA">Ja</mat-option>
+                <mat-option value="NEIN">Nein</mat-option>
+                <mat-option value="TEIL">Teilweise</mat-option>
               </mat-select>
             </mat-form-field>
           </div>
@@ -300,6 +415,26 @@
              </mat-form-field>
            </div>
            <div class="field"><label>Warmwasserversorgung</label><input type="text" formControlName="warmwasserversorgung"></div>
+         </div>
+         <div class="g2">
+           <div class="field">
+             <label>Warmwasser enthalten</label>
+             <mat-form-field appearance="outline" subscriptSizing="dynamic">
+               <mat-select formControlName="warmwasserEnthalten" placeholder="Bitte wählen…">
+                 <mat-option [value]="1">Ja</mat-option>
+                 <mat-option [value]="0">Nein</mat-option>
+               </mat-select>
+             </mat-form-field>
+           </div>
+           <div class="field">
+             <label>Wintergarten</label>
+             <mat-form-field appearance="outline" subscriptSizing="dynamic">
+               <mat-select formControlName="wintergarten" placeholder="Bitte wählen…">
+                 <mat-option [value]="1">Ja</mat-option>
+                 <mat-option [value]="0">Nein</mat-option>
+               </mat-select>
+             </mat-form-field>
+           </div>
          </div>
       <div class="g1">
         <div class="field"><label>Fenster</label><input type="text" formControlName="fenster"></div>
@@ -392,4 +527,3 @@
   <div style="height: 24px;"></div>
 
 </div>
-
