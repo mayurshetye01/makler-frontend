@@ -74,6 +74,14 @@
                      matTooltip="Löschen" title="Löschen">
                <mat-icon>delete</mat-icon>
              </button>
+             <!-- Sync button for DRAFT status -->
+             <button *ngIf="row.status === 'DRAFT'" mat-icon-button color="accent"
+                     (click)="syncProperty(row.id); $event.stopPropagation()"
+                     [disabled]="syncing[row.id]"
+                     matTooltip="Synchronisieren" title="Synchronisieren">
+               <mat-icon *ngIf="!syncing[row.id]">sync</mat-icon>
+               <mat-spinner *ngIf="syncing[row.id]" diameter="24" style="display:inline-block;vertical-align:middle;"></mat-spinner>
+             </button>
            </td>
          </ng-container>
 

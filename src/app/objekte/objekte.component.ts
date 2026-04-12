@@ -36,11 +36,14 @@ export class ObjekteComponent implements OnInit {
   loading = true;
   columns = ['id', 'adresseobjekt', 'name1', 'objektart', 'wohnflache', 'status', 'createdAt', 'actions'];
   dataSource = new MatTableDataSource<Property>([]);
-
-  @ViewChild(MatSort) set sort(s: MatSort) { this.dataSource.sort = s; }
-  @ViewChild(MatPaginator) set paginator(p: MatPaginator) { this.dataSource.paginator = p; }
+  syncing: { [id: number]: boolean } = {};
 
   ngOnInit(): void {
+    this.loadProperties();
+  }
+
+  loadProperties(): void {
+    this.loading = true;
     this.api.getProperties().subscribe({
       next: props => {
         this.dataSource.data = [...props].sort((a, b) => {
@@ -85,6 +88,23 @@ export class ObjekteComponent implements OnInit {
             this.snack.open('Fehler beim Löschen des Objekts.', 'OK', { duration: 4000, panelClass: 'snack-error' });
           }
         });
+      }
+    });
+  }
+
+  syncProperty(id: number): void {
+    this.syncing[id] = true;
+    this.api.syncProperty(id).subscribe({
+      next: () => {
+        this.snack.open('Objekt erfolgreich synchronisiert.', 'OK', { duration: 3000, panelClass: 'snack-success' });
+        this.loadProperties();
+      },
+      error: () => {
+        this.snack.open('Fehler bei der Synchronisierung.', 'OK', { duration: 4000, panelClass: 'snack-error' });
+        this.syncing[id] = false;
+      },
+      complete: () => {
+        this.syncing[id] = false;
       }
     });
   }

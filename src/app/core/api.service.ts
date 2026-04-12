@@ -17,7 +17,7 @@ export class ApiService {
   private http = inject(HttpClient);
   private baseApiUrl = environment.baseApiUrl;
 
-  // ── Properties ─────────────────────────────────────────────────────────
+  // ── Properties ──────────────────────────────────────────────────────────────
   getProperties(): Observable<Property[]> {
     return this.http.get<Property[]>(`${this.baseApiUrl}/properties`);
   }
@@ -36,6 +36,10 @@ export class ApiService {
 
   deleteProperty(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseApiUrl}/properties/${id}`);
+  }
+
+  syncProperty(id: number): Observable<Property> {
+    return this.http.post<Property>(`${this.baseApiUrl}/properties/${id}/sync`, {});
   }
 
   // ── Maklerverträge ─────────────────────────────────────────────────────
