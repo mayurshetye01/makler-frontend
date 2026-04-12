@@ -221,7 +221,7 @@ export class ObjekterfassungComponent implements OnInit {
           { label: 'Hausnummer',key: 'hausnummer' },
           { label: 'PLZ',       key: 'plz' },
           { label: 'Ort',       key: 'ort' },
-          { label: 'Objektart', key: 'objektart' },
+          { label: 'Objektart', key: 'objektart', options: this.objektartOptions },
           { label: 'Termin',    key: 'termin' },
           { label: 'Berater',   key: 'immobilienberater' },
         ]
@@ -254,14 +254,36 @@ export class ObjekterfassungComponent implements OnInit {
         label: 'Gebäude', stepIndex: 4, group: 'gebaude',
         fields: [
           { label: 'Baujahr', key: 'baujahr' },
-          { label: 'Bauweise', key: 'bauweise' },
-          { label: 'Zustand', key: 'zustand' },
+          { label: 'Bauweise', key: 'bauweise', options: [
+            { value: 'massiv', label: 'Massiv' },
+            { value: 'fertighaus', label: 'Fertighaus' },
+            { value: 'ziegelbau', label: 'Ziegelbau' },
+            { value: 'holzbau', label: 'Holzbau' },
+            { value: 'sonstiges', label: 'Sonstiges' },
+          ]},
+          { label: 'Zustand', key: 'zustand', options: [
+            { value: 'erstbezug', label: 'Erstbezug' },
+            { value: 'neuwertig', label: 'Neuwertig' },
+            { value: 'gepflegt', label: 'Gepflegt' },
+            { value: 'sanierungsbeduerftig', label: 'Sanierungsbedürftig' },
+            { value: 'renovierungsbeduerftig', label: 'Renovierungsbedürftig' },
+            { value: 'kernsaniert', label: 'Kernsaniert' },
+            { value: 'teil_saniert', label: 'Teilsaniert' },
+            { value: 'vollstaendig_renoviert', label: 'Vollständig renoviert' },
+          ]},
         ]
       },
        {
          label: 'Ausstattung', stepIndex: 5, group: 'ausstattung',
          fields: [
-           { label: 'Heizung', key: 'heizung' },
+           { label: 'Heizung', key: 'heizung', options: [
+             { value: 'zentralheizung', label: 'Zentralheizung' },
+             { value: 'etagenheizung', label: 'Etagenheizung' },
+             { value: 'fernwaerme', label: 'Fernwärme' },
+             { value: 'waermepumpe', label: 'Wärmepumpe' },
+             { value: 'ofenheizung', label: 'Ofenheizung' },
+             { value: 'sonstiges', label: 'Sonstiges' },
+           ]},
            { label: 'Warmwasserversorgung', key: 'warmwasserversorgung' },
            { label: 'Fenster', key: 'fenster' },
          ]

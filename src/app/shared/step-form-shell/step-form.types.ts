@@ -7,6 +7,8 @@ export interface StepDef {
 export interface ReviewField {
   label: string;
   key: string;
+  /** Optional value→label map for dropdown fields */
+  options?: { value: string; label: string }[];
 }
 
 export interface ReviewSection {

@@ -101,6 +101,12 @@ export class ReviewBlockComponent {
 
   getValue(key: string): string {
     const val = this.form.get(this.section.group)?.get(key)?.value;
-    return (val === null || val === undefined || val === '') ? '' : String(val);
+    if (val === null || val === undefined || val === '') return '';
+    const field = this.section.fields.find(f => f.key === key);
+    if (field?.options) {
+      const match = field.options.find(o => o.value === val || o.value === String(val));
+      if (match) return match.label;
+    }
+    return String(val);
   }
 }
