@@ -4,11 +4,16 @@ export interface StepDef {
   icon: string;
 }
 
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
 export interface ReviewField {
   label: string;
   key: string;
   /** Optional value→label map for dropdown fields */
-  options?: { value: string; label: string }[];
+  options?: SelectOption[];
 }
 
 export interface ReviewSection {
@@ -17,4 +22,3 @@ export interface ReviewSection {
   group: string;
   fields: ReviewField[];
 }
-

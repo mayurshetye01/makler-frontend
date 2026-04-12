@@ -75,8 +75,7 @@
                <mat-icon>delete</mat-icon>
              </button>
              <!-- Sync button for DRAFT status -->
-               <!-- TODO Add *ngIf="row.status === 'DRAFT'" -->
-             <button mat-icon-button color="accent"
+             <button *ngIf="row.status === 'DRAFT'" mat-icon-button color="accent"
                      (click)="syncProperty(row.id); $event.stopPropagation()"
                      [disabled]="syncing[row.id]"
                      matTooltip="Synchronisieren" title="Synchronisieren">

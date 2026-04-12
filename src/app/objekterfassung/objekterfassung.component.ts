@@ -16,6 +16,21 @@ import { Property } from '../models/property.model';
 import { StepDef, ReviewSection } from '../shared/step-form-shell/step-form.types';
 import { StepFormShellComponent, ReviewBlockComponent, AsFormGroupPipe } from '../shared/step-form-shell/step-form-shell.component';
 import { CollapsibleSectionComponent } from '../shared/collapsible-section/collapsible-section.component';
+import {
+  OBJEKTART_OPTIONS,
+  OBJEKTTYP_OPTIONS,
+  NUTZUNGSART_OPTIONS,
+  LAND_OPTIONS,
+  IMMOBILIENHERKUNFT_OPTIONS,
+  BAUWEISE_OPTIONS,
+  ZUSTAND_OPTIONS,
+  UNTERKELLERT_OPTIONS,
+  FAHRSTUHL_OPTIONS,
+  HEIZUNGSART_OPTIONS,
+  ENERGIEAUSWEISTYP_OPTIONS,
+  ENERGIETRAEGER_OPTIONS,
+  ENERGY_CLASS_OPTIONS,
+} from '../shared/property-options';
 
 export const STEPS: StepDef[] = [
   { key: 'basicInfo',   label: 'Basis',       icon: 'home' },
@@ -27,7 +42,6 @@ export const STEPS: StepDef[] = [
   { key: 'lage',        label: 'Lage',         icon: 'place' },
   { key: 'review',      label: 'Übersicht',    icon: 'checklist' },
 ];
-
 
 // ── Main component ──────────────────────────────────────────────────────────
 @Component({
@@ -71,240 +85,100 @@ export class ObjekterfassungComponent implements OnInit {
   isEdit           = false;
   propertyId: number | null = null;
 
-  objektartOptions = [
-    { value: 'ind_Schl_3089', label: 'Hotel Bestand'},
-    { value: 'zimmer', label: 'Zimmer' },
-    { value: 'haus', label: 'Haus' },
-    { value: 'wohnung', label: 'Wohnung' },
-    { value: 'grundstueck', label: 'Grundstück' },
-    { value: 'buero_praxen', label: 'Büro/Praxen' },
-    { value: 'einzelhandel', label: 'Laden/Einzelhandel' },
-    { value: 'gastgewerbe', label: 'Gastgewerbe' },
-    { value: 'hallen_lager_prod', label: 'Hallen/Lager/Produktion' },
-    { value: 'land_und_forstwirtschaft', label: 'Land/Forstwirtschaft' },
-    { value: 'freizeitimmbilien_gewerblich', label: 'Freizeitimmobilie (gewerblich)' },
-    { value: 'sonstige', label: 'Sonstige' }
-  ];
-
-  objekttypOptions = {
-    zimmer: [
-      { value: 'zimmer', label: 'Zimmer' },
-    ],
-
-    haus: [
-      { value: 'einfamilienhaus', label: 'Einfamilienhaus' },
-      { value: 'mehrfamilienhaus', label: 'Mehrfamilienhaus' },
-      { value: 'bungalow', label: 'Bungalow' },
-      { value: 'villa', label: 'Villa' },
-      { value: 'reihenhaus', label: 'Reihenhaus' },
-      { value: 'reihenmittelhaus', label: 'Reihenmittelhaus' },
-      { value: 'reihenendhaus', label: 'Reihenendhaus' },
-      { value: 'doppelhaushaelfte', label: 'Doppelhaushälfte' },
-      { value: 'stadthaus', label: 'Stadthaus' },
-      { value: 'zweifamilienhaus', label: 'Zweifamilienhaus' },
-      { value: 'ferienhaus', label: 'Ferienhaus' },
-      { value: 'berghuette', label: 'Berghütte' },
-      { value: 'schloss', label: 'Schloss' },
-      { value: 'herrenhaus', label: 'Herrenhaus' },
-      { value: 'besondereImmobilie', label: 'Besondere Immobilie' },
-      { value: 'sonstige', label: 'Sonstige' },
-    ],
-
-    wohnung: [
-      { value: 'erdgeschosswohnung', label: 'Erdgeschosswohnung' },
-      { value: 'etagenwohnung', label: 'Etagenwohnung' },
-      { value: 'dachgeschosswohnung', label: 'Dachgeschosswohnung' },
-      { value: 'maisonette', label: 'Maisonette' },
-      { value: 'loft', label: 'Loft/Studio/Atelier' },
-      { value: 'penthouse', label: 'Penthouse' },
-      { value: 'terrasse', label: 'Terrassenwohnung' },
-      { value: 'souterrain', label: 'Souterrainwohnung' },
-      { value: 'apartment', label: 'Apartment' },
-      { value: 'ferienwohnung', label: 'Ferienwohnung' },
-      { value: 'wohnanlage', label: 'Wohnanlage' },
-      { value: 'sonstige', label: 'Sonstige' },
-    ],
-
-    grundstueck: [
-      { value: 'wohngrundst', label: 'Wohngrundstück' },
-      { value: 'gewerbegrundst', label: 'Gewerbegrundstück' },
-      { value: 'industriegrundst', label: 'Industriegrundstück' },
-      { value: 'landwgrundst', label: 'Land-/Forstwirtschaftliches Grundstück' },
-      { value: 'freizeit', label: 'Freizeitgrundstück' },
-      { value: 'sonstiges', label: 'Sonstiges' },
-    ],
-
-    buero_praxen: [
-      { value: 'bueroflaeche', label: 'Bürofläche' },
-      { value: 'buerohaus', label: 'Bürohaus' },
-      { value: 'buerozentrum', label: 'Bürozentrum' },
-      { value: 'praxis', label: 'Praxis' },
-      { value: 'praxishaus', label: 'Praxishaus' },
-      { value: 'loft', label: 'Loft/Atelier' },
-      { value: 'shared_office', label: 'Shared Office/Co-Working' },
-      { value: 'sonstige', label: 'Sonstige' },
-    ],
-
-    einzelhandel: [
-      { value: 'ladenlokal', label: 'Ladenlokal' },
-      { value: 'einzelhandelszentrum', label: 'Einzelhandelszentrum' },
-      { value: 'verbrauchermarkt', label: 'Verbrauchermarkt' },
-      { value: 'kiosk', label: 'Kiosk' },
-      { value: 'ausstellungsflaeche', label: 'Ausstellungsfläche' },
-      { value: 'sonstige', label: 'Sonstige' },
-    ],
-
-    gastgewerbe: [
-      { value: 'gaststaette', label: 'Gaststätte' },
-      { value: 'pensionen', label: 'Pension' },
-      { value: 'hotel', label: 'Hotel' },
-      { value: 'weitere', label: 'Weitere' },
-    ],
-
-    hallen_lager_prod: [
-      { value: 'halle', label: 'Halle' },
-      { value: 'industriehalle', label: 'Industriehalle' },
-      { value: 'lager', label: 'Lager' },
-      { value: 'lagerflaeche', label: 'Lagerfläche' },
-      { value: 'produktion', label: 'Produktion' },
-      { value: 'werkstatt', label: 'Werkstatt' },
-      { value: 'service', label: 'Service' },
-      { value: 'sonstige', label: 'Sonstige' },
-    ],
-
-    land_und_forstwirtschaft: [
-      { value: 'landwirtschaft', label: 'Landwirtschaftlicher Betrieb' },
-      { value: 'forstwirtschaft', label: 'Forstwirtschaft' },
-      { value: 'jagdforst', label: 'Jagd/Forst' },
-      { value: 'weinbau', label: 'Weinbau' },
-      { value: 'sonstige', label: 'Sonstige' },
-    ],
-
-    freizeitimmbilien_gewerblich: [
-      { value: 'sportanlage', label: 'Sportanlage' },
-      { value: 'freizeitanlage', label: 'Freizeitanlage' },
-      { value: 'vergnuegungspark', label: 'Vergnügungspark' },
-      { value: 'sonstige', label: 'Sonstige' },
-    ],
-
-    sonstige: [
-      { value: 'parkhaus', label: 'Parkhaus' },
-      { value: 'pflegeheim', label: 'Pflegeheim' },
-      { value: 'tankstelle', label: 'Tankstelle' },
-      { value: 'sonstige', label: 'Sonstige' },
-    ],
-
-    parken: [
-      { value: 'stellplatz', label: 'Stellplatz' },
-      { value: 'carport', label: 'Carport' },
-      { value: 'doppelgarage', label: 'Doppelgarage' },
-      { value: 'duplex', label: 'Duplex' },
-      { value: 'einzelgarage', label: 'Einzelgarage' },
-      { value: 'parkhaus', label: 'Parkhaus' },
-      { value: 'tiefgarage', label: 'Tiefgarage' },
-      { value: 'sonstige', label: 'Sonstige' },
-    ],
-
-    ind_Schl_3089: [
-      // No objekttyp value should be selectable
-    ],
-  };
+  // ── Expose imported option arrays to the template ──────────────────────────
+  readonly objektartOptions         = OBJEKTART_OPTIONS;
+  readonly nutzungsartOptions       = NUTZUNGSART_OPTIONS;
+  readonly landOptions              = LAND_OPTIONS;
+  readonly immobilienherkunftOptions= IMMOBILIENHERKUNFT_OPTIONS;
+  readonly bauweiseOptions          = BAUWEISE_OPTIONS;
+  readonly zustandOptions           = ZUSTAND_OPTIONS;
+  readonly unterkellertOptions      = UNTERKELLERT_OPTIONS;
+  readonly fahrstuhlOptions         = FAHRSTUHL_OPTIONS;
+  readonly heizungsartOptions       = HEIZUNGSART_OPTIONS;
+  readonly energieausweistypOptions = ENERGIEAUSWEISTYP_OPTIONS;
+  readonly energietraegerOptions    = ENERGIETRAEGER_OPTIONS;
+  readonly energyClassOptions       = ENERGY_CLASS_OPTIONS;
 
   form!: FormGroup;
 
   // ── Review section definitions ─────────────────────────────────────────────
   readonly reviewSections: ReviewSection[] = [
-      {
-        label: 'Basis', stepIndex: 0, group: 'basicInfo',
-        fields: [
-          { label: 'Straße',    key: 'strasse' },
-          { label: 'Hausnummer',key: 'hausnummer' },
-          { label: 'PLZ',       key: 'plz' },
-          { label: 'Ort',       key: 'ort' },
-          { label: 'Objektart', key: 'objektart', options: this.objektartOptions },
-          { label: 'Termin',    key: 'termin' },
-          { label: 'Berater',   key: 'immobilienberater' },
-        ]
-      },
-      {
-        label: 'Kontakt', stepIndex: 1, group: 'kontakt',
-        fields: [
-          { label: 'Name', key: 'name1' },
-          { label: 'Telefon', key: 'telefon1' },
-          { label: 'E-Mail', key: 'email' },
-        ]
-      },
-      {
-        label: 'Größen', stepIndex: 2, group: 'groessen',
-        fields: [
-          { label: 'Gesamtfläche', key: 'gesamtflache' },
-          { label: 'Zimmer', key: 'anzahizimmer' },
-          { label: 'Teilbar ab', key: 'teilbarAb' },
-        ]
-      },
-      {
-        label: 'Preis', stepIndex: 3, group: 'preis',
-        fields: [
-          { label: 'Preisvorstellung', key: 'preisvorstellung' },
-          { label: 'Preis inkl. Stellplatz', key: 'stellplatz' },
-          { label: 'Preis inkl. Einbauküche', key: 'einbaukuche' },
-        ]
-      },
-      {
-        label: 'Gebäude', stepIndex: 4, group: 'gebaude',
-        fields: [
-          { label: 'Baujahr', key: 'baujahr' },
-          { label: 'Bauweise', key: 'bauweise', options: [
-            { value: 'massiv', label: 'Massiv' },
-            { value: 'fertighaus', label: 'Fertighaus' },
-            { value: 'ziegelbau', label: 'Ziegelbau' },
-            { value: 'holzbau', label: 'Holzbau' },
-            { value: 'sonstiges', label: 'Sonstiges' },
-          ]},
-          { label: 'Zustand', key: 'zustand', options: [
-            { value: 'erstbezug', label: 'Erstbezug' },
-            { value: 'neuwertig', label: 'Neuwertig' },
-            { value: 'gepflegt', label: 'Gepflegt' },
-            { value: 'sanierungsbeduerftig', label: 'Sanierungsbedürftig' },
-            { value: 'renovierungsbeduerftig', label: 'Renovierungsbedürftig' },
-            { value: 'kernsaniert', label: 'Kernsaniert' },
-            { value: 'teil_saniert', label: 'Teilsaniert' },
-            { value: 'vollstaendig_renoviert', label: 'Vollständig renoviert' },
-          ]},
-        ]
-      },
-       {
-         label: 'Ausstattung', stepIndex: 5, group: 'ausstattung',
-         fields: [
-           { label: 'Heizung', key: 'heizung', options: [
-             { value: 'zentralheizung', label: 'Zentralheizung' },
-             { value: 'etagenheizung', label: 'Etagenheizung' },
-             { value: 'fernwaerme', label: 'Fernwärme' },
-             { value: 'waermepumpe', label: 'Wärmepumpe' },
-             { value: 'ofenheizung', label: 'Ofenheizung' },
-             { value: 'sonstiges', label: 'Sonstiges' },
-           ]},
-           { label: 'Warmwasserversorgung', key: 'warmwasserversorgung' },
-           { label: 'Fenster', key: 'fenster' },
-         ]
-       },
-      {
-        label: 'Lage', stepIndex: 6, group: 'lage',
-        fields: [
-          { label: 'Lage', key: 'lage' },
-          { label: 'Infrastruktur', key: 'infrastruktur' },
-          { label: 'Verkehr', key: 'verkehr' },
-        ]
-      }
-    ];
+    {
+      label: 'Basis', stepIndex: 0, group: 'basicInfo',
+      fields: [
+        { label: 'Straße',       key: 'strasse' },
+        { label: 'Hausnummer',   key: 'hausnummer' },
+        { label: 'PLZ',          key: 'plz' },
+        { label: 'Ort',          key: 'ort' },
+        { label: 'Land',         key: 'land',              options: LAND_OPTIONS },
+        { label: 'Objektart',    key: 'objektart',         options: OBJEKTART_OPTIONS },
+        { label: 'Nutzungsart',  key: 'nutzungsart',       options: NUTZUNGSART_OPTIONS },
+        { label: 'Herkunft',     key: 'immobilienherkunft',options: IMMOBILIENHERKUNFT_OPTIONS },
+        { label: 'Termin',       key: 'termin' },
+        { label: 'Berater',      key: 'immobilienberater' },
+      ]
+    },
+    {
+      label: 'Kontakt', stepIndex: 1, group: 'kontakt',
+      fields: [
+        { label: 'Eigentümer', key: 'eigentuemer' },
+        { label: 'Telefon',    key: 'telefon' },
+        { label: 'E-Mail',     key: 'email' },
+      ]
+    },
+    {
+      label: 'Größen', stepIndex: 2, group: 'groessen',
+      fields: [
+        { label: 'Gesamtfläche', key: 'gesamtflaeche' },
+        { label: 'Zimmer',       key: 'anzahlZimmer' },
+        { label: 'Teilbar ab',   key: 'teilbarAb' },
+      ]
+    },
+    {
+      label: 'Preis', stepIndex: 3, group: 'preis',
+      fields: [
+        { label: 'Kaufpreis',               key: 'kaufpreis' },
+        { label: 'Preis inkl. Stellplatz',  key: 'preisInklStellplatz' },
+        { label: 'Preis inkl. Einbauküche', key: 'preisInklEinbaukueche' },
+      ]
+    },
+    {
+      label: 'Gebäude', stepIndex: 4, group: 'gebaude',
+      fields: [
+        { label: 'Baujahr',       key: 'baujahr' },
+        { label: 'Bauweise',      key: 'bauweise',         options: BAUWEISE_OPTIONS },
+        { label: 'Zustand',       key: 'zustand',          options: ZUSTAND_OPTIONS },
+        { label: 'Fahrstuhl',     key: 'fahrstuhl',        options: FAHRSTUHL_OPTIONS },
+        { label: 'Energieausweis',key: 'energieausweistyp',options: ENERGIEAUSWEISTYP_OPTIONS },
+        { label: 'Energieträger', key: 'energietraeger',   options: ENERGIETRAEGER_OPTIONS },
+        { label: 'Energieklasse', key: 'energyClass',      options: ENERGY_CLASS_OPTIONS },
+      ]
+    },
+    {
+      label: 'Ausstattung', stepIndex: 5, group: 'ausstattung',
+      fields: [
+        { label: 'Heizungsart',        key: 'heizungsart',       options: HEIZUNGSART_OPTIONS },
+        { label: 'Warmwasserversorgung',key: 'warmwasserversorgung' },
+        { label: 'Fenster',            key: 'fenster' },
+      ]
+    },
+    {
+      label: 'Lage', stepIndex: 6, group: 'lage',
+      fields: [
+        { label: 'Lage',         key: 'lage' },
+        { label: 'Infrastruktur',key: 'infrastruktur' },
+        { label: 'Verkehr',      key: 'verkehr' },
+      ]
+    }
+  ];
 
   ngOnInit(): void {
     this.buildForm();
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
-      this.isEdit    = true;
+      this.isEdit     = true;
       this.propertyId = +idParam;
-      this.loading   = true;
+      this.loading    = true;
       this.api.getProperty(this.propertyId).subscribe({
         next: p => { this.patchForm(p); this.loading = false; },
         error: ()  => { this.loading = false; }
@@ -312,103 +186,112 @@ export class ObjekterfassungComponent implements OnInit {
     }
   }
 
-  // ── Helper methods ──────────────────────────────────────────────────────────
-  getObjekttypOptions(): any[] {
-    const selectedObjektart = this.form.get('basicInfo.objektart')?.value;
-    if (selectedObjektart && selectedObjektart in this.objekttypOptions) {
-      return this.objekttypOptions[selectedObjektart as keyof typeof this.objekttypOptions];
-    }
-    return [];
+  // ── Helper ─────────────────────────────────────────────────────────────────
+  getObjekttypOptions(): { value: string; label: string }[] {
+    const art = this.form.get('basicInfo.objektart')?.value as string | null;
+    return (art && art in OBJEKTTYP_OPTIONS)
+      ? OBJEKTTYP_OPTIONS[art as keyof typeof OBJEKTTYP_OPTIONS]
+      : [];
   }
 
   // ── Form builder ────────────────────────────────────────────────────────────
   private buildForm(): void {
     this.form = this.fb.group({
       basicInfo: this.fb.group({
-        strasse:           ['', Validators.required],
-        hausnummer:        [null],
-        plz:               [null],
-        ort:               [null],
-        land:              [null],
-        objektart:         [''],
-        objekttyp:         [null],
-        nutzungsart:       [null],
-        termin:            [null],
-        immobilienberater: [null],
-        herkunft:          [null],
-        verwaltung:        [null],
-        wurdedieimmobilie: [null],
-        gewerblicheNutzung:[null],
-        denkmalschutz:     [null],
-        bezugmoglichab:    [null],
-        absprachemitihnen: [null],
+        strasse:             ['', Validators.required],
+        hausnummer:          [null],
+        plz:                 [null],
+        ort:                 [null],
+        land:                [null],
+        objektart:           [''],
+        objekttyp:           [null],
+        nutzungsart:         [null],
+        immobilienherkunft:  [null],
+        termin:              [null],
+        immobilienberater:   [null],
+        verwaltung:          [null],
+        bereitsVermarktet:   [false],
+        gewerblicheNutzung:  [false],
+        denkmalgeschuetzt:   [false],
+        verfuegbarAb:        [null],
+        fototerminAbsprache: [null],
       }),
       kontakt: this.fb.group({
-        name1:      [null],
-        telefon1:   [null],
-        email:      [null],
-        eigentumers:[null],
+        eigentuemer:      [null],
+        telefon:          [null],
+        email:            [null],
+        anzahlEigentuemer:[null],
       }),
-       groessen: this.fb.group({
-         gesamtflache:       [null],
-         anzahizimmer:       [null],
-         nutzflache:         [null],
-         teilbarAb:          [null],
-         etage:              [null],
-         etagenzahigesamt:   [null],
-         anzahiwohneinheiten:[null],
-         balkonanzahl:       [null],
-         anzahlbadezimmer:   [null],
-       }),
-       preis: this.fb.group({
-         preisvorstellung: [null],
-         stellplatz:       [null],
-         einbaukuche:      [null],
-         hausgeld:         [null],
-       }),
+      groessen: this.fb.group({
+        gesamtflaeche:      [null],
+        wohnflaeche:        [null],
+        anzahlZimmer:       [null],
+        anzahlSchlafzimmer: [null],
+        anzahlSepWc:        [null],
+        anzahlTerrassen:    [null],
+        nutzflaeche:        [null],
+        teilbarAb:          [null],
+        etage:              [null],
+        etagenZahl:         [null],
+        anzahlWohneinheiten:[null],
+        anzahlBalkone:      [null],
+        anzahlBadezimmer:   [null],
+      }),
+      preis: this.fb.group({
+        kaufpreis:            [null],
+        preisInklStellplatz:  [null],
+        preisInklEinbaukueche:[null],
+        hausgeld:             [null],
+      }),
       gebaude: this.fb.group({
-        baujahr:                    [null],
-        bauweise:                   [null],
-        zustand:                    [null],
-        aussenfassade:              [null],
-        warmedammung:               [null],
-        baustil:                    [null],
-        unterkellert:               [null],
-        elektrikausbaujahr:         [null],
-        fischalter:                 [null],
-        personenuafzug:             [null],
-        garage:                     [null],
-        gemeinschaftliche:          [null],
-        erbbaurecht:                [null],
-        energieausweis:             [null],
-        energieausweisgueltigbis:   [null],
-        baujahrEnergieausweis:      [null],
-        wesentlicherEnergietraeger: [null],
-        energieeffizienzklasse:     [null],
+        baujahr:                 [null],
+        bauweise:                [null],
+        zustand:                 [null],
+        aussenfassade:           [null],
+        waermedaemmung:          [null],
+        baustil:                 [null],
+        fahrstuhl:               [null],
+        unterkellert:            [null],
+        elektrikausbaujahr:      [null],
+        fiSchalter:              [null],
+        garage:                  [null],
+        gemeinschaftlicheNutzung:[null],
+        erbbaurecht:             [false],
+        energieausweistyp:       [null],
+        energieausweisGueltigBis:[null],
+        energieausweisBaujahr:   [null],
+        energietraeger:          [null],
+        energyClass:             [null],
+        endenergiebedarf:        [null],
       }),
-       ausstattung: this.fb.group({
-         heizung:             [null],
-         warmwasserversorgung:[null],
-         boden:               [null],
-         fenster:             [null],
-         badmitfenster:       [null],
-         wc:                  [null],
-         aussenstellplatz:    [null],
-         innenturen:          [null],
-         kuchemitfenster:     [null],
-         wintergarten:        [null],
-         warmwasserEnthalten: [null],
-         betreuteswohnen:     [null],
-         rollstuhlgerecht:    [null],
-         kabelanschluss:      [null],
-         glasfaser:           [null],
-       }),
+      ausstattung: this.fb.group({
+        heizungsart:         [null],
+        warmwasserversorgung:[null],
+        wintergarten:        [false],
+        warmwasserEnthalten: [false],
+        fenster:             [null],
+        boden:               [null],
+        badmitfenster:       [false],
+        kuchemitfenster:     [false],
+        wc:                  [null],
+        aussenstellplatz:    [null],
+        innenturen:          [null],
+        rollstuhlgerecht:    [false],
+        betreuteswohnen:     [false],
+        kabelanschluss:      [false],
+        glasfaser:           [false],
+        kabelSatTv:          [false],
+        balkon:              [false],
+        terrasse:            [false],
+        sauna:               [false],
+        kamin:               [false],
+      }),
       lage: this.fb.group({
-        lage:              [null],
-        infrastruktur:     [null],
-        verkehr:           [null],
-        autobahnauffahrt:  [null],
-        haltestelle:       [null],
+        lage:            [null],
+        infrastruktur:   [null],
+        verkehr:         [null],
+        autobahnauffahrt:[null],
+        haltestelle:     [null],
       }),
     });
   }
@@ -417,90 +300,100 @@ export class ObjekterfassungComponent implements OnInit {
   private patchForm(p: any): void {
     this.form.patchValue({
       basicInfo: {
-        strasse:           p.strasse,
-        hausnummer:        p.hausnummer,
-        plz:               p.plz,
-        ort:               p.ort,
-        land:              p.land,
-        objektart:         p.objektart,
-        objekttyp:         p.objekttyp,
-        nutzungsart:       p.nutzungsart,
-        termin:            p.termin,
-        immobilienberater: p.immobilienberater,
-        herkunft:          p.herkunft,
-        verwaltung:        p.verwaltung,
-        wurdedieimmobilie: p.wurdedieimmobilie,
-        gewerblicheNutzung:p.gewerblicheNutzung,
-        denkmalschutz:     p.denkmalschutz,
-        bezugmoglichab:    p.bezugmoglichab,
-        absprachemitihnen: p.absprachemitihnen,
+        strasse:             p.strasse,
+        hausnummer:          p.hausnummer,
+        plz:                 p.plz,
+        ort:                 p.ort,
+        land:                p.land,
+        objektart:           p.objektart,
+        objekttyp:           p.objekttyp,
+        nutzungsart:         p.nutzungsart,
+        immobilienherkunft:  p.immobilienherkunft,
+        termin:              p.termin,
+        immobilienberater:   p.immobilienberater,
+        verwaltung:          p.verwaltung,
+        bereitsVermarktet:   p.bereitsVermarktet  ?? false,
+        gewerblicheNutzung:  p.gewerblicheNutzung ?? false,
+        denkmalgeschuetzt:   p.denkmalgeschuetzt  ?? false,
+        verfuegbarAb:        p.verfuegbarAb,
+        fototerminAbsprache: p.fototerminAbsprache,
       },
       kontakt: {
-        name1:     p.name1,
-        telefon1:  p.telefon1,
-        email:     p.email,
-        eigentumers:p.anzahlEigentuemer,
+        eigentuemer:      p.eigentuemer,
+        telefon:          p.telefon,
+        email:            p.email,
+        anzahlEigentuemer:p.anzahlEigentuemer,
       },
-       groessen: {
-         gesamtflache:       p.gesamtflache,
-         anzahizimmer:       p.anzahizimmer,
-         nutzflache:         p.nutzflache,
-         teilbarAb:          p.teilbarAb,
-         etage:              p.etage,
-         etagenzahigesamt:   p.etagenzahigesamt,
-         anzahiwohneinheiten:p.anzahiwohneinheiten,
-         balkonanzahl:       p.balkonanzahl,
-         anzahlbadezimmer:   p.anzahlbadezimmer,
-       },
-       preis: {
-         preisvorstellung: p.preisvorstellung,
-         stellplatz:       p.stellplatz,
-         einbaukuche:      p.einbaukuche,
-         hausgeld:         p.hausgeld,
-       },
+      groessen: {
+        gesamtflaeche:      p.gesamtflaeche,
+        wohnflaeche:        p.wohnflaeche,
+        anzahlZimmer:       p.anzahlZimmer,
+        anzahlSchlafzimmer: p.anzahlSchlafzimmer,
+        anzahlSepWc:        p.anzahlSepWc,
+        anzahlTerrassen:    p.anzahlTerrassen,
+        nutzflaeche:        p.nutzflaeche,
+        teilbarAb:          p.teilbarAb,
+        etage:              p.etage,
+        etagenZahl:         p.etagenZahl,
+        anzahlWohneinheiten:p.anzahlWohneinheiten,
+        anzahlBalkone:      p.anzahlBalkone,
+        anzahlBadezimmer:   p.anzahlBadezimmer,
+      },
+      preis: {
+        kaufpreis:            p.kaufpreis,
+        preisInklStellplatz:  p.preisInklStellplatz,
+        preisInklEinbaukueche:p.preisInklEinbaukueche,
+        hausgeld:             p.hausgeld,
+      },
       gebaude: {
-        baujahr:                    p.baujahr,
-        bauweise:                   p.bauweise,
-        zustand:                    p.zustand,
-        aussenfassade:              p.aussenfassade,
-        warmedammung:               p.warmedammung,
-        baustil:                    p.baustil,
-        unterkellert:               p.unterkellert,
-        elektrikausbaujahr:         p.elektrikausbaujahr,
-        fischalter:                 p.fischalter,
-        personenuafzug:             p.personenuafzug,
-        garage:                     p.garage,
-        gemeinschaftliche:          p.gemeinschaftliche,
-        erbbaurecht:                p.erbbaurecht,
-        energieausweis:             p.energieausweis,
-        energieausweisgueltigbis:   p.energieausweisgueltigbis,
-        baujahrEnergieausweis:      p.baujahrEnergieausweis,
-        wesentlicherEnergietraeger: p.wesentlicherEnergietraeger,
-        energieeffizienzklasse:     p.energieeffizienzklasse,
+        baujahr:                 p.baujahr,
+        bauweise:                p.bauweise,
+        zustand:                 p.zustand,
+        aussenfassade:           p.aussenfassade,
+        waermedaemmung:          p.waermedaemmung,
+        baustil:                 p.baustil,
+        fahrstuhl:               p.fahrstuhl,
+        unterkellert:            p.unterkellert,
+        elektrikausbaujahr:      p.elektrikausbaujahr,
+        fiSchalter:              p.fiSchalter,
+        garage:                  p.garage,
+        gemeinschaftlicheNutzung:p.gemeinschaftlicheNutzung,
+        erbbaurecht:             p.erbbaurecht ?? false,
+        energieausweistyp:       p.energieausweistyp,
+        energieausweisGueltigBis:p.energieausweisGueltigBis,
+        energieausweisBaujahr:   p.energieausweisBaujahr,
+        energietraeger:          p.energietraeger,
+        energyClass:             p.energyClass,
+        endenergiebedarf:        p.endenergiebedarf,
       },
-       ausstattung: {
-         heizung:             p.heizung,
-         warmwasserversorgung:p.warmwasserversorgung,
-         boden:               p.boden,
-         fenster:             p.fenster,
-         badmitfenster:       p.badmitfenster,
-         wc:                  p.wc,
-         aussenstellplatz:    p.aussenstellplatz,
-         innenturen:          p.innenturen,
-         kuchemitfenster:     p.kuchemitfenster,
-         wintergarten:        p.wintergarten,
-         warmwasserEnthalten: p.warmwasserEnthalten,
-         betreuteswohnen:     p.betreuteswohnen,
-         rollstuhlgerecht:    p.rollstuhlgerecht,
-         kabelanschluss:      p.kabelanschluss,
-         glasfaser:           p.glasfaser,
-       },
+      ausstattung: {
+        heizungsart:         p.heizungsart,
+        warmwasserversorgung:p.warmwasserversorgung,
+        wintergarten:        p.wintergarten        ?? false,
+        warmwasserEnthalten: p.warmwasserEnthalten  ?? false,
+        fenster:             p.fenster,
+        boden:               p.boden,
+        badmitfenster:       p.badmitfenster        ?? false,
+        kuchemitfenster:     p.kuchemitfenster      ?? false,
+        wc:                  p.wc,
+        aussenstellplatz:    p.aussenstellplatz,
+        innenturen:          p.innenturen,
+        rollstuhlgerecht:    p.rollstuhlgerecht     ?? false,
+        betreuteswohnen:     p.betreuteswohnen      ?? false,
+        kabelanschluss:      p.kabelanschluss       ?? false,
+        glasfaser:           p.glasfaser            ?? false,
+        kabelSatTv:          p.kabelSatTv           ?? false,
+        balkon:              p.balkon               ?? false,
+        terrasse:            p.terrasse             ?? false,
+        sauna:               p.sauna                ?? false,
+        kamin:               p.kamin                ?? false,
+      },
       lage: {
-        lage:             p.lage,
-        infrastruktur:    p.infrastruktur,
-        verkehr:          p.verkehr,
-        autobahnauffahrt: p.autobahnauffahrt,
-        haltestelle:      p.haltestelle,
+        lage:            p.lage,
+        infrastruktur:   p.infrastruktur,
+        verkehr:         p.verkehr,
+        autobahnauffahrt:p.autobahnauffahrt,
+        haltestelle:     p.haltestelle,
       },
     });
   }
@@ -527,7 +420,6 @@ export class ObjekterfassungComponent implements OnInit {
     this.currentStepIndex = index;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-
 
   // ── Submit ──────────────────────────────────────────────────────────────────
   submit(): void {
@@ -562,7 +454,7 @@ export class ObjekterfassungComponent implements OnInit {
   }
 
   private buildRequest(): Property {
-    const v = this.form.value;
+    const v  = this.form.value;
     const bi = v.basicInfo;
     const kt = v.kontakt;
     const gr = v.groessen;
@@ -571,82 +463,96 @@ export class ObjekterfassungComponent implements OnInit {
     const au = v.ausstattung;
     const la = v.lage;
 
-    const n = (val: any): number | null => (val !== null && val !== '' && val !== undefined) ? +val : null;
-    const s = (val: any): string | null => (val !== null && val !== '' && val !== undefined) ? String(val) : null;
+    const n = (val: any): number | null =>
+      (val !== null && val !== '' && val !== undefined) ? +val : null;
+    const s = (val: any): string | null =>
+      (val !== null && val !== '' && val !== undefined) ? String(val) : null;
+    const b = (val: any): boolean | null =>
+      (val === null || val === undefined) ? null : Boolean(val);
 
     return {
-      strasse:                    bi.strasse,
-      hausnummer:                 s(bi.hausnummer),
-      plz:                        s(bi.plz),
-      ort:                        s(bi.ort),
-      land:                       s(bi.land),
-      objektart:                  s(bi.objektart),
-      objekttyp:                  s(bi.objekttyp),
-      nutzungsart:                s(bi.nutzungsart),
-      termin:                     s(bi.termin),
-      immobilienberater:          s(bi.immobilienberater),
-      herkunft:                   s(bi.herkunft),
-      verwaltung:                 s(bi.verwaltung),
-      wurdedieimmobilie:          s(bi.wurdedieimmobilie),
-      gewerblicheNutzung:         n(bi.gewerblicheNutzung),
-      denkmalschutz:              s(bi.denkmalschutz),
-      bezugmoglichab:             s(bi.bezugmoglichab),
-      absprachemitihnen:          s(bi.absprachemitihnen),
-      name1:                      s(kt.name1),
-      telefon1:                   s(kt.telefon1),
-      email:                      s(kt.email),
-      anzahlEigentuemer:          n(kt.eigentumers),
-      gesamtflache:               n(gr.gesamtflache),
-      anzahizimmer:               n(gr.anzahizimmer),
-      nutzflache:                 n(gr.nutzflache),
-      teilbarAb:                  n(gr.teilbarAb),
-      etage:                      n(gr.etage),
-      etagenzahigesamt:           n(gr.etagenzahigesamt),
-      anzahiwohneinheiten:        n(gr.anzahiwohneinheiten),
-      balkonanzahl:               n(gr.balkonanzahl),
-      anzahlbadezimmer:           n(gr.anzahlbadezimmer),
-      preisvorstellung:           n(pr.preisvorstellung),
-      stellplatz:                 n(pr.stellplatz),
-      einbaukuche:                n(pr.einbaukuche),
-      hausgeld:                   n(pr.hausgeld),
-      baujahr:                    n(gb.baujahr),
-      bauweise:                   s(gb.bauweise),
-      zustand:                    s(gb.zustand),
-      aussenfassade:              s(gb.aussenfassade),
-      warmedammung:               s(gb.warmedammung),
-      baustil:                    s(gb.baustil),
-      unterkellert:               s(gb.unterkellert),
-      elektrikausbaujahr:         n(gb.elektrikausbaujahr),
-      fischalter:                 s(gb.fischalter),
-      personenuafzug:             s(gb.personenuafzug),
-      garage:                     s(gb.garage),
-      gemeinschaftliche:          s(gb.gemeinschaftliche),
-      erbbaurecht:                s(gb.erbbaurecht),
-      energieausweis:             s(gb.energieausweis),
-      energieausweisgueltigbis:   s(gb.energieausweisgueltigbis),
-      baujahrEnergieausweis:      n(gb.baujahrEnergieausweis),
-      wesentlicherEnergietraeger: s(gb.wesentlicherEnergietraeger),
-      energieeffizienzklasse:     s(gb.energieeffizienzklasse),
-      heizung:                    s(au.heizung),
-      warmwasserversorgung:       s(au.warmwasserversorgung),
-      boden:                      s(au.boden),
-      fenster:                    s(au.fenster),
-      badmitfenster:              s(au.badmitfenster),
-      wc:                         s(au.wc),
-      aussenstellplatz:           s(au.aussenstellplatz),
-      innenturen:                 s(au.innenturen),
-      kuchemitfenster:            s(au.kuchemitfenster),
-      wintergarten:               n(au.wintergarten),
-      warmwasserEnthalten:        n(au.warmwasserEnthalten),
-      betreuteswohnen:            s(au.betreuteswohnen),
-      rollstuhlgerecht:           s(au.rollstuhlgerecht),
-      kabelanschluss:             s(au.kabelanschluss),
-      glasfaser:                  s(au.glasfaser),
-      lage:                       s(la.lage),
-      infrastruktur:              s(la.infrastruktur),
-      verkehr:                    s(la.verkehr),
-      autobahnauffahrt:           n(la.autobahnauffahrt),
-      haltestelle:                n(la.haltestelle),
+      strasse:                 bi.strasse,
+      hausnummer:              s(bi.hausnummer),
+      plz:                     s(bi.plz),
+      ort:                     s(bi.ort),
+      land:                    s(bi.land),
+      objektart:               s(bi.objektart),
+      objekttyp:               s(bi.objekttyp),
+      nutzungsart:             s(bi.nutzungsart),
+      immobilienherkunft:      s(bi.immobilienherkunft),
+      termin:                  s(bi.termin),
+      immobilienberater:       s(bi.immobilienberater),
+      verwaltung:              s(bi.verwaltung),
+      bereitsVermarktet:       b(bi.bereitsVermarktet),
+      gewerblicheNutzung:      b(bi.gewerblicheNutzung),
+      denkmalgeschuetzt:       b(bi.denkmalgeschuetzt),
+      verfuegbarAb:            s(bi.verfuegbarAb),
+      fototerminAbsprache:     s(bi.fototerminAbsprache),
+      eigentuemer:             s(kt.eigentuemer),
+      telefon:                 s(kt.telefon),
+      email:                   s(kt.email),
+      anzahlEigentuemer:       n(kt.anzahlEigentuemer),
+      gesamtflaeche:           n(gr.gesamtflaeche),
+      wohnflaeche:             n(gr.wohnflaeche),
+      anzahlZimmer:            n(gr.anzahlZimmer),
+      anzahlSchlafzimmer:      n(gr.anzahlSchlafzimmer),
+      anzahlSepWc:             n(gr.anzahlSepWc),
+      anzahlTerrassen:         n(gr.anzahlTerrassen),
+      nutzflaeche:             n(gr.nutzflaeche),
+      teilbarAb:               n(gr.teilbarAb),
+      etage:                   n(gr.etage),
+      etagenZahl:              n(gr.etagenZahl),
+      anzahlWohneinheiten:     n(gr.anzahlWohneinheiten),
+      anzahlBalkone:           n(gr.anzahlBalkone),
+      anzahlBadezimmer:        n(gr.anzahlBadezimmer),
+      kaufpreis:               n(pr.kaufpreis),
+      preisInklStellplatz:     n(pr.preisInklStellplatz),
+      preisInklEinbaukueche:   n(pr.preisInklEinbaukueche),
+      hausgeld:                n(pr.hausgeld),
+      baujahr:                 n(gb.baujahr),
+      bauweise:                s(gb.bauweise),
+      zustand:                 s(gb.zustand),
+      aussenfassade:           s(gb.aussenfassade),
+      waermedaemmung:          s(gb.waermedaemmung),
+      baustil:                 s(gb.baustil),
+      fahrstuhl:               s(gb.fahrstuhl),
+      unterkellert:            s(gb.unterkellert),
+      elektrikausbaujahr:      n(gb.elektrikausbaujahr),
+      fiSchalter:              s(gb.fiSchalter),
+      garage:                  s(gb.garage),
+      gemeinschaftlicheNutzung:s(gb.gemeinschaftlicheNutzung),
+      erbbaurecht:             b(gb.erbbaurecht),
+      energieausweistyp:       s(gb.energieausweistyp),
+      energieausweisGueltigBis:s(gb.energieausweisGueltigBis),
+      energieausweisBaujahr:   n(gb.energieausweisBaujahr),
+      energietraeger:          s(gb.energietraeger),
+      energyClass:             s(gb.energyClass),
+      endenergiebedarf:        n(gb.endenergiebedarf),
+      heizungsart:             s(au.heizungsart),
+      warmwasserversorgung:    s(au.warmwasserversorgung),
+      wintergarten:            b(au.wintergarten),
+      warmwasserEnthalten:     b(au.warmwasserEnthalten),
+      fenster:                 s(au.fenster),
+      boden:                   s(au.boden),
+      badmitfenster:           b(au.badmitfenster),
+      kuchemitfenster:         b(au.kuchemitfenster),
+      wc:                      s(au.wc),
+      aussenstellplatz:        s(au.aussenstellplatz),
+      innenturen:              s(au.innenturen),
+      rollstuhlgerecht:        b(au.rollstuhlgerecht),
+      betreuteswohnen:         b(au.betreuteswohnen),
+      kabelanschluss:          b(au.kabelanschluss),
+      glasfaser:               b(au.glasfaser),
+      kabelSatTv:              b(au.kabelSatTv),
+      balkon:                  b(au.balkon),
+      terrasse:                b(au.terrasse),
+      sauna:                   b(au.sauna),
+      kamin:                   b(au.kamin),
+      lage:                    s(la.lage),
+      infrastruktur:           s(la.infrastruktur),
+      verkehr:                 s(la.verkehr),
+      autobahnauffahrt:        n(la.autobahnauffahrt),
+      haltestelle:             n(la.haltestelle),
     };
   }
 }
