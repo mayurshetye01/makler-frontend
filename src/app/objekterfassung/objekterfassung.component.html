@@ -64,26 +64,19 @@
           </mat-form-field>
         </div>
       </div>
-      <div class="g2">
-        <div class="field">
-          <label>Objekttyp</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="objekttyp" placeholder="Bitte wählen…">
-              <mat-option value="ausstellungsflaeche">Ausstellungsfläche</mat-option>
-              <mat-option value="factory_outlet">Factory Outlet</mat-option>
-              <mat-option value="kaufhaus">Kaufhaus</mat-option>
-              <mat-option value="kiosk">Kiosk</mat-option>
-              <mat-option value="sb_markt">SB-Markt</mat-option>
-              <mat-option value="verkaufssflaeche">Verkaufsfläche</mat-option>
-              <mat-option value="verkaufshalle">Verkaufshalle</mat-option>
-              <mat-option value="ladenlokal">Ladenlokal</mat-option>
-              <mat-option value="einzelhandelsladen">Einzelhandelsladen</mat-option>
-              <mat-option value="verbrauchermarkt">Verbrauchermarkt</mat-option>
-              <mat-option value="einkaufszentrum">Einkaufszentrum</mat-option>
-              <mat-option value="sonstige">Sonstige</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
+       <div class="g2">
+         <div class="field">
+           <label>Objekttyp</label>
+           <mat-form-field appearance="outline" subscriptSizing="dynamic">
+             <mat-select formControlName="objekttyp" placeholder="Bitte wählen…">
+               <mat-option
+                 *ngFor="let opt of getObjekttypOptions()"
+                 [value]="opt.value">
+                 {{ opt.label }}
+               </mat-option>
+             </mat-select>
+           </mat-form-field>
+         </div>
         <div class="field">
           <label>Nutzungsart</label>
           <mat-form-field appearance="outline" subscriptSizing="dynamic">

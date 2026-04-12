@@ -86,6 +86,130 @@ export class ObjekterfassungComponent implements OnInit {
     { value: 'sonstige', label: 'Sonstige' }
   ];
 
+  objekttypOptions = {
+    zimmer: [
+      { value: 'zimmer', label: 'Zimmer' },
+    ],
+
+    haus: [
+      { value: 'einfamilienhaus', label: 'Einfamilienhaus' },
+      { value: 'mehrfamilienhaus', label: 'Mehrfamilienhaus' },
+      { value: 'bungalow', label: 'Bungalow' },
+      { value: 'villa', label: 'Villa' },
+      { value: 'reihenhaus', label: 'Reihenhaus' },
+      { value: 'reihenmittelhaus', label: 'Reihenmittelhaus' },
+      { value: 'reihenendhaus', label: 'Reihenendhaus' },
+      { value: 'doppelhaushaelfte', label: 'Doppelhaushälfte' },
+      { value: 'stadthaus', label: 'Stadthaus' },
+      { value: 'zweifamilienhaus', label: 'Zweifamilienhaus' },
+      { value: 'ferienhaus', label: 'Ferienhaus' },
+      { value: 'berghuette', label: 'Berghütte' },
+      { value: 'schloss', label: 'Schloss' },
+      { value: 'herrenhaus', label: 'Herrenhaus' },
+      { value: 'besondereImmobilie', label: 'Besondere Immobilie' },
+      { value: 'sonstige', label: 'Sonstige' },
+    ],
+
+    wohnung: [
+      { value: 'erdgeschosswohnung', label: 'Erdgeschosswohnung' },
+      { value: 'etagenwohnung', label: 'Etagenwohnung' },
+      { value: 'dachgeschosswohnung', label: 'Dachgeschosswohnung' },
+      { value: 'maisonette', label: 'Maisonette' },
+      { value: 'loft', label: 'Loft/Studio/Atelier' },
+      { value: 'penthouse', label: 'Penthouse' },
+      { value: 'terrasse', label: 'Terrassenwohnung' },
+      { value: 'souterrain', label: 'Souterrainwohnung' },
+      { value: 'apartment', label: 'Apartment' },
+      { value: 'ferienwohnung', label: 'Ferienwohnung' },
+      { value: 'wohnanlage', label: 'Wohnanlage' },
+      { value: 'sonstige', label: 'Sonstige' },
+    ],
+
+    grundstueck: [
+      { value: 'wohngrundst', label: 'Wohngrundstück' },
+      { value: 'gewerbegrundst', label: 'Gewerbegrundstück' },
+      { value: 'industriegrundst', label: 'Industriegrundstück' },
+      { value: 'landwgrundst', label: 'Land-/Forstwirtschaftliches Grundstück' },
+      { value: 'freizeit', label: 'Freizeitgrundstück' },
+      { value: 'sonstiges', label: 'Sonstiges' },
+    ],
+
+    buero_praxen: [
+      { value: 'bueroflaeche', label: 'Bürofläche' },
+      { value: 'buerohaus', label: 'Bürohaus' },
+      { value: 'buerozentrum', label: 'Bürozentrum' },
+      { value: 'praxis', label: 'Praxis' },
+      { value: 'praxishaus', label: 'Praxishaus' },
+      { value: 'loft', label: 'Loft/Atelier' },
+      { value: 'shared_office', label: 'Shared Office/Co-Working' },
+      { value: 'sonstige', label: 'Sonstige' },
+    ],
+
+    einzelhandel: [
+      { value: 'ladenlokal', label: 'Ladenlokal' },
+      { value: 'einzelhandelszentrum', label: 'Einzelhandelszentrum' },
+      { value: 'verbrauchermarkt', label: 'Verbrauchermarkt' },
+      { value: 'kiosk', label: 'Kiosk' },
+      { value: 'ausstellungsflaeche', label: 'Ausstellungsfläche' },
+      { value: 'sonstige', label: 'Sonstige' },
+    ],
+
+    gastgewerbe: [
+      { value: 'gaststaette', label: 'Gaststätte' },
+      { value: 'pensionen', label: 'Pension' },
+      { value: 'hotel', label: 'Hotel' },
+      { value: 'weitere', label: 'Weitere' },
+    ],
+
+    hallen_lager_prod: [
+      { value: 'halle', label: 'Halle' },
+      { value: 'industriehalle', label: 'Industriehalle' },
+      { value: 'lager', label: 'Lager' },
+      { value: 'lagerflaeche', label: 'Lagerfläche' },
+      { value: 'produktion', label: 'Produktion' },
+      { value: 'werkstatt', label: 'Werkstatt' },
+      { value: 'service', label: 'Service' },
+      { value: 'sonstige', label: 'Sonstige' },
+    ],
+
+    land_und_forstwirtschaft: [
+      { value: 'landwirtschaft', label: 'Landwirtschaftlicher Betrieb' },
+      { value: 'forstwirtschaft', label: 'Forstwirtschaft' },
+      { value: 'jagdforst', label: 'Jagd/Forst' },
+      { value: 'weinbau', label: 'Weinbau' },
+      { value: 'sonstige', label: 'Sonstige' },
+    ],
+
+    freizeitimmbilien_gewerblich: [
+      { value: 'sportanlage', label: 'Sportanlage' },
+      { value: 'freizeitanlage', label: 'Freizeitanlage' },
+      { value: 'vergnuegungspark', label: 'Vergnügungspark' },
+      { value: 'sonstige', label: 'Sonstige' },
+    ],
+
+    sonstige: [
+      { value: 'parkhaus', label: 'Parkhaus' },
+      { value: 'pflegeheim', label: 'Pflegeheim' },
+      { value: 'tankstelle', label: 'Tankstelle' },
+      { value: 'sonstige', label: 'Sonstige' },
+    ],
+
+    parken: [
+      { value: 'stellplatz', label: 'Stellplatz' },
+      { value: 'carport', label: 'Carport' },
+      { value: 'doppelgarage', label: 'Doppelgarage' },
+      { value: 'duplex', label: 'Duplex' },
+      { value: 'einzelgarage', label: 'Einzelgarage' },
+      { value: 'parkhaus', label: 'Parkhaus' },
+      { value: 'tiefgarage', label: 'Tiefgarage' },
+      { value: 'sonstige', label: 'Sonstige' },
+    ],
+
+    ind_Schl_3089: [
+      // No objekttyp value should be selectable
+    ],
+  };
+
   form!: FormGroup;
 
   // ── Review section definitions ─────────────────────────────────────────────
@@ -164,6 +288,15 @@ export class ObjekterfassungComponent implements OnInit {
         error: ()  => { this.loading = false; }
       });
     }
+  }
+
+  // ── Helper methods ──────────────────────────────────────────────────────────
+  getObjekttypOptions(): any[] {
+    const selectedObjektart = this.form.get('basicInfo.objektart')?.value;
+    if (selectedObjektart && selectedObjektart in this.objekttypOptions) {
+      return this.objekttypOptions[selectedObjektart as keyof typeof this.objekttypOptions];
+    }
+    return [];
   }
 
   // ── Form builder ────────────────────────────────────────────────────────────
