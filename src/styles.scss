@@ -268,7 +268,7 @@ button[mat-icon-button][color="primary"] {
   select.ng-invalid.ng-touched,
   textarea.ng-invalid.ng-touched { border-color: #EF4444; }
 
-  input[type="number"] { -moz-appearance: textfield; }
+  input[type="number"] { -moz-appearance: auto; }
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button { opacity: 1; height: 28px; }
 
