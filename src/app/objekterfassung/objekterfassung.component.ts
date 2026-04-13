@@ -85,6 +85,14 @@ export class ObjekterfassungComponent implements OnInit {
   isEdit           = false;
   propertyId: number | null = null;
 
+  /** Display strings for currency-formatted price inputs (raw numbers live in the form controls). */
+  priceDisplay: Record<string, string> = {
+    kaufpreis:            '',
+    hausgeld:             '',
+    preisInklStellplatz:  '',
+    preisInklEinbaukueche:'',
+  };
+
   // ── Expose imported option arrays to the template ──────────────────────────
   readonly objektartOptions         = OBJEKTART_OPTIONS;
   readonly nutzungsartOptions       = NUTZUNGSART_OPTIONS;
@@ -106,38 +114,49 @@ export class ObjekterfassungComponent implements OnInit {
     {
       label: 'Basis', stepIndex: 0, group: 'basicInfo',
       fields: [
-        { label: 'Straße',       key: 'strasse' },
-        { label: 'Hausnummer',   key: 'hausnummer' },
-        { label: 'PLZ',          key: 'plz' },
-        { label: 'Ort',          key: 'ort' },
-        { label: 'Land',         key: 'land',              options: LAND_OPTIONS },
-        { label: 'Objektart',    key: 'objektart',         options: OBJEKTART_OPTIONS },
-        { label: 'Nutzungsart',  key: 'nutzungsart',       options: NUTZUNGSART_OPTIONS },
-        { label: 'Herkunft',     key: 'immobilienherkunft',options: IMMOBILIENHERKUNFT_OPTIONS },
-        { label: 'Termin',       key: 'termin' },
-        { label: 'Berater',      key: 'immobilienberater' },
+        { label: 'Straße',           key: 'strasse' },
+        { label: 'Hausnummer',       key: 'hausnummer' },
+        { label: 'PLZ',              key: 'plz' },
+        { label: 'Ort',              key: 'ort' },
+        { label: 'Land',             key: 'land',               options: LAND_OPTIONS },
+        { label: 'Objektart',        key: 'objektart',          options: OBJEKTART_OPTIONS },
+        { label: 'Nutzungsart',      key: 'nutzungsart',        options: NUTZUNGSART_OPTIONS },
+        { label: 'Bezug möglich ab', key: 'verfuegbarAb' },
+        { label: 'Herkunft',         key: 'immobilienherkunft', options: IMMOBILIENHERKUNFT_OPTIONS },
+        { label: 'Termin',           key: 'termin' },
+        { label: 'Berater',          key: 'immobilienberater' },
       ]
     },
     {
       label: 'Kontakt', stepIndex: 1, group: 'kontakt',
       fields: [
-        { label: 'Eigentümer', key: 'eigentuemer' },
-        { label: 'Telefon',    key: 'telefon' },
-        { label: 'E-Mail',     key: 'email' },
+        { label: 'Eigentümer',        key: 'eigentuemer' },
+        { label: 'Anzahl Eigentümer', key: 'anzahlEigentuemer' },
+        { label: 'Telefon',           key: 'telefon' },
+        { label: 'E-Mail',            key: 'email' },
       ]
     },
     {
       label: 'Größen', stepIndex: 2, group: 'groessen',
       fields: [
-        { label: 'Gesamtfläche', key: 'gesamtflaeche' },
-        { label: 'Zimmer',       key: 'anzahlZimmer' },
-        { label: 'Teilbar ab',   key: 'teilbarAb' },
+        { label: 'Wohnfläche',    key: 'wohnflaeche' },
+        { label: 'Gesamtfläche',  key: 'gesamtflaeche' },
+        { label: 'Zimmer',        key: 'anzahlZimmer' },
+        { label: 'Schlafzimmer',  key: 'anzahlSchlafzimmer' },
+        { label: 'Badezimmer',    key: 'anzahlBadezimmer' },
+        { label: 'sep. WC',       key: 'anzahlSepWc' },
+        { label: 'Balkone',       key: 'anzahlBalkone' },
+        { label: 'Terrassen',     key: 'anzahlTerrassen' },
+        { label: 'Etage',         key: 'etage' },
+        { label: 'Etagenzahl',    key: 'etagenZahl' },
+        { label: 'Wohneinheiten', key: 'anzahlWohneinheiten' },
       ]
     },
     {
       label: 'Preis', stepIndex: 3, group: 'preis',
       fields: [
         { label: 'Kaufpreis',               key: 'kaufpreis' },
+        { label: 'Hausgeld',                key: 'hausgeld' },
         { label: 'Preis inkl. Stellplatz',  key: 'preisInklStellplatz' },
         { label: 'Preis inkl. Einbauküche', key: 'preisInklEinbaukueche' },
       ]
@@ -146,9 +165,9 @@ export class ObjekterfassungComponent implements OnInit {
       label: 'Gebäude', stepIndex: 4, group: 'gebaude',
       fields: [
         { label: 'Baujahr',       key: 'baujahr' },
-        { label: 'Bauweise',      key: 'bauweise',         options: BAUWEISE_OPTIONS },
         { label: 'Zustand',       key: 'zustand',          options: ZUSTAND_OPTIONS },
         { label: 'Fahrstuhl',     key: 'fahrstuhl',        options: FAHRSTUHL_OPTIONS },
+        { label: 'Unterkellert',  key: 'unterkellert',     options: UNTERKELLERT_OPTIONS },
         { label: 'Energieausweis',key: 'energieausweistyp',options: ENERGIEAUSWEISTYP_OPTIONS },
         { label: 'Energieträger', key: 'energietraeger',   options: ENERGIETRAEGER_OPTIONS },
         { label: 'Energieklasse', key: 'energyClass',      options: ENERGY_CLASS_OPTIONS },
@@ -157,23 +176,28 @@ export class ObjekterfassungComponent implements OnInit {
     {
       label: 'Ausstattung', stepIndex: 5, group: 'ausstattung',
       fields: [
-        { label: 'Heizungsart',        key: 'heizungsart',       options: HEIZUNGSART_OPTIONS },
-        { label: 'Warmwasserversorgung',key: 'warmwasserversorgung' },
-        { label: 'Fenster',            key: 'fenster' },
+        { label: 'Heizungsart',          key: 'heizungsart', options: HEIZUNGSART_OPTIONS },
+        { label: 'Warmwasser enthalten', key: 'warmwasserEnthalten' },
+        { label: 'Wintergarten',         key: 'wintergarten' },
+        { label: 'Boden',                key: 'boden' },
+        { label: 'Sauna',                key: 'sauna' },
+        { label: 'Kamin',                key: 'kamin' },
+        { label: 'Kabel/Sat-TV',         key: 'kabelSatTv' },
       ]
     },
     {
       label: 'Lage', stepIndex: 6, group: 'lage',
       fields: [
-        { label: 'Lage',         key: 'lage' },
-        { label: 'Infrastruktur',key: 'infrastruktur' },
-        { label: 'Verkehr',      key: 'verkehr' },
+        { label: 'Lage',          key: 'lage' },
+        { label: 'Infrastruktur', key: 'infrastruktur' },
+        { label: 'Verkehr',       key: 'verkehr' },
       ]
     }
   ];
 
   ngOnInit(): void {
     this.buildForm();
+    this.syncPriceDisplay();
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
       this.isEdit     = true;
@@ -281,8 +305,6 @@ export class ObjekterfassungComponent implements OnInit {
         kabelanschluss:      [false],
         glasfaser:           [false],
         kabelSatTv:          [false],
-        balkon:              [false],
-        terrasse:            [false],
         sauna:               [false],
         kamin:               [false],
       }),
@@ -383,8 +405,6 @@ export class ObjekterfassungComponent implements OnInit {
         kabelanschluss:      p.kabelanschluss       ?? false,
         glasfaser:           p.glasfaser            ?? false,
         kabelSatTv:          p.kabelSatTv           ?? false,
-        balkon:              p.balkon               ?? false,
-        terrasse:            p.terrasse             ?? false,
         sauna:               p.sauna                ?? false,
         kamin:               p.kamin                ?? false,
       },
@@ -396,6 +416,7 @@ export class ObjekterfassungComponent implements OnInit {
         haltestelle:     p.haltestelle,
       },
     });
+    this.syncPriceDisplay();
   }
 
   // ── Navigation ──────────────────────────────────────────────────────────────
@@ -544,8 +565,6 @@ export class ObjekterfassungComponent implements OnInit {
       kabelanschluss:          b(au.kabelanschluss),
       glasfaser:               b(au.glasfaser),
       kabelSatTv:              b(au.kabelSatTv),
-      balkon:                  b(au.balkon),
-      terrasse:                b(au.terrasse),
       sauna:                   b(au.sauna),
       kamin:                   b(au.kamin),
       lage:                    s(la.lage),
@@ -555,5 +574,50 @@ export class ObjekterfassungComponent implements OnInit {
       haltestelle:             n(la.haltestelle),
     };
   }
-}
 
+  // ── Currency formatting ─────────────────────────────────────────────────────
+
+  formatEuro(value: number | null | undefined): string {
+    if (value == null) return '';
+    return new Intl.NumberFormat('de-DE', {
+      style: 'currency',
+      currency: 'EUR',
+      maximumFractionDigits: 0,
+    }).format(value);
+  }
+
+  private parseEuro(text: string): number | null {
+    if (!text?.trim()) return null;
+    // de-DE format: thousands separator = ".", decimal separator = ","
+    const cleaned = text
+      .replace(/[€\s\u00a0]/g, '') // remove € sign, spaces, non-breaking spaces
+      .replace(/\./g, '')           // remove thousands dots
+      .replace(',', '.');           // convert decimal comma to JS dot
+    const parsed = parseFloat(cleaned);
+    return isNaN(parsed) ? null : Math.round(parsed);
+  }
+
+  private syncPriceDisplay(): void {
+    const pr = this.form.get('preis')!;
+    this.priceDisplay['kaufpreis']             = this.formatEuro(pr.get('kaufpreis')?.value);
+    this.priceDisplay['hausgeld']              = this.formatEuro(pr.get('hausgeld')?.value);
+    this.priceDisplay['preisInklStellplatz']   = this.formatEuro(pr.get('preisInklStellplatz')?.value);
+    this.priceDisplay['preisInklEinbaukueche'] = this.formatEuro(pr.get('preisInklEinbaukueche')?.value);
+  }
+
+  onPriceFocus(formPath: string, displayKey: string, event: FocusEvent): void {
+    const raw = this.form.get(formPath)?.value;
+    const str = raw != null ? String(raw) : '';
+    this.priceDisplay[displayKey] = str;
+    (event.target as HTMLInputElement).value = str;
+  }
+
+  onPriceBlur(formPath: string, displayKey: string, event: FocusEvent): void {
+    const text = (event.target as HTMLInputElement).value;
+    const parsed = this.parseEuro(text);
+    this.form.get(formPath)?.setValue(parsed, { emitEvent: false });
+    const formatted = this.formatEuro(parsed);
+    this.priceDisplay[displayKey] = formatted;
+    (event.target as HTMLInputElement).value = formatted;
+  }
+}
