@@ -40,7 +40,7 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
           <input type="text" formControlName="verkaeuferGeburtsdatum" placeholder="01.01.1970, München">
         </div>
       </div>
-      <div class="g3">
+      <div class="g2">
         <div class="field">
           <label>Straße</label>
           <input type="text" formControlName="verkaeuferStrasse" placeholder="Musterstraße">
@@ -49,12 +49,12 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
           <label>Hausnummer</label>
           <input type="text" formControlName="verkaeuferHausnummer" placeholder="12a">
         </div>
+      </div>
+      <div class="g2">
         <div class="field">
           <label>PLZ</label>
           <input type="text" formControlName="verkaeuferPlz" placeholder="80000" maxlength="5">
         </div>
-      </div>
-      <div class="g1">
         <div class="field">
           <label>Ort</label>
           <input type="text" formControlName="verkaeuferOrt" placeholder="München">
@@ -63,18 +63,18 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
 
       <!-- Legitimation -->
       <p class="section-title">Legitimation</p>
-      <div class="g2" style="align-items:center; margin-bottom:8px;">
-        <label class="checkbox-label">
-          <input type="checkbox" formControlName="legitdokPersonalausweis"> Personalausweis
-        </label>
-        <label class="checkbox-label">
-          <input type="checkbox" formControlName="legitdokReisepass"> Reisepass
-        </label>
-      </div>
-      <div class="g1">
+      <div class="g2">
         <div class="field">
           <label>Ausweisnummer</label>
           <input type="text" formControlName="verkaeuferAusweisnummer" placeholder="L01X00T47">
+        </div>
+        <div class="g2" style="align-items:center; margin-bottom:8px;">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="legitdokPersonalausweis"> Personalausweis
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="legitdokReisepass"> Reisepass
+          </label>
         </div>
       </div>
 
@@ -103,12 +103,16 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
 
       <!-- Vertrag -->
       <p class="section-title">Vertrag</p>
-      <div class="g1" style="margin-bottom:8px;">
+      <div class="g2" style="margin-bottom:8px;">
+        <div class="field">
+          <label>Provision (%)</label>
+          <input type="text" formControlName="provisionProzent" placeholder="z.B. 3,57">
+        </div>
         <label class="checkbox-label">
           <input type="checkbox" formControlName="vertragsartAlleinauftrag"> Alleinauftrag
         </label>
       </div>
-      <div class="g3">
+      <div class="g2">
         <div class="field">
           <label>Vertragsbeginn</label>
           <input type="date" formControlName="vertragBeginn">
@@ -116,10 +120,6 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
         <div class="field">
           <label>Vertragsende</label>
           <input type="date" formControlName="vertragEnde">
-        </div>
-        <div class="field">
-          <label>Provision (%)</label>
-          <input type="text" formControlName="provisionProzent" placeholder="z.B. 3,57">
         </div>
       </div>
 

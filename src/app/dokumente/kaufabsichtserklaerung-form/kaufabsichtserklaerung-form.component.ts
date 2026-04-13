@@ -58,7 +58,7 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
           <span class="field-error" *ngIf="form.get('buyerEmail')!.hasError('email') && form.get('buyerEmail')!.touched">Ungültige E-Mail</span>
         </div>
       </div>
-      <div class="g3">
+      <div class="g2">
         <div class="field">
           <label>Straße</label>
           <input type="text" formControlName="buyerStrasse" placeholder="Musterstraße">
@@ -67,12 +67,12 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
           <label>Hausnummer</label>
           <input type="text" formControlName="buyerHausnummer" placeholder="12a">
         </div>
+      </div>
+      <div class="g2">
         <div class="field">
           <label>PLZ</label>
           <input type="text" formControlName="buyerPlz" placeholder="80000" maxlength="5">
         </div>
-      </div>
-      <div class="g1">
         <div class="field">
           <label>Ort</label>
           <input type="text" formControlName="buyerOrt" placeholder="München">
