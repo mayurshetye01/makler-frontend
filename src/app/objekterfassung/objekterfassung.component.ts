@@ -118,7 +118,7 @@ export class ObjekterfassungComponent implements OnInit {
         { label: 'Hausnummer',       key: 'hausnummer' },
         { label: 'PLZ',              key: 'plz' },
         { label: 'Ort',              key: 'ort' },
-        { label: 'Land',             key: 'land',               options: LAND_OPTIONS },
+        // { label: 'Land',             key: 'land',               options: LAND_OPTIONS },
         { label: 'Objektart',        key: 'objektart',          options: OBJEKTART_OPTIONS },
         { label: 'Nutzungsart',      key: 'nutzungsart',        options: NUTZUNGSART_OPTIONS },
         { label: 'Bezug möglich ab', key: 'verfuegbarAb' },
