@@ -1,467 +1,502 @@
 <div class="erfassung-wrap">
 
-  <div *ngIf="loading" class="loading-overlay">
-    <mat-spinner diameter="36"></mat-spinner>
-  </div>
+    <div *ngIf="loading" class="loading-overlay">
+        <mat-spinner diameter="36"></mat-spinner>
+    </div>
 
-  <app-step-form-shell
-    *ngIf="!loading"
-    [steps]="steps"
-    [currentStepIndex]="currentStepIndex"
-    [completedSteps]="completedSteps"
-    [busy]="saving"
-    [finalLabel]="isEdit ? 'Speichern' : 'Anlegen'"
-    finalIcon="check"
-    (stepChange)="goToStep($event)"
-    (back)="back()"
-    (next)="next()">
+    <app-step-form-shell
+            *ngIf="!loading"
+            [steps]="steps"
+            [currentStepIndex]="currentStepIndex"
+            [completedSteps]="completedSteps"
+            [busy]="saving"
+            [finalLabel]="isEdit ? 'Speichern' : 'Anlegen'"
+            finalIcon="check"
+            (stepChange)="goToStep($event)"
+            (back)="back()"
+            (next)="next()">
 
-    <!-- ── STEP 0: Basis ─────────────────────────────────────── -->
-    <ng-container *ngIf="currentStepIndex === 0" [@stepAnim] [formGroup]="form.get('basicInfo')! | asFormGroup">
+        <!-- ── STEP 0: Basis ─────────────────────────────────────── -->
+        <ng-container *ngIf="currentStepIndex === 0" [@stepAnim] [formGroup]="form.get('basicInfo')! | asFormGroup">
 
-      <!-- Address -->
-      <div class="g2">
-        <div class="field">
-          <label>Straße <span class="req">*</span></label>
-          <input type="text" formControlName="strasse" placeholder="Musterstraße">
-          <span class="field-error" *ngIf="form.get('basicInfo.strasse')?.invalid && form.get('basicInfo.strasse')?.touched">Pflichtfeld</span>
-        </div>
-        <div class="field">
-          <label>Hausnummer</label>
-          <input type="text" formControlName="hausnummer" placeholder="1">
-        </div>
-      </div>
-      <div class="g2">
-        <div class="field">
-          <label>PLZ</label>
-          <input type="text" formControlName="plz" placeholder="80000">
-        </div>
-        <div class="field">
-          <label>Ort</label>
-          <input type="text" formControlName="ort" placeholder="München">
-        </div>
-      </div>
-      <!-- Country (optional for now, as we focus on German market) -->
-      <!--<div class="g1">
-        <div class="field">
-          <label>Land</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="land" placeholder="Bitte wählen…">
-              <mat-option *ngFor="let o of landOptions" [value]="o.value">{{ o.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-      </div>-->
-
-      <!-- Object classification -->
-      <p class="section-title">Objektdetails</p>
-      <div class="g2">
-        <div class="field">
-          <label>Objektart</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="objektart" placeholder="Bitte wählen…">
-              <mat-option *ngFor="let o of objektartOptions" [value]="o.value">{{ o.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div class="field">
-          <label>Nutzungsart</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="nutzungsart" placeholder="Bitte wählen…">
-              <mat-option *ngFor="let o of nutzungsartOptions" [value]="o.value">{{ o.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-      </div>
-      <div class="g2">
-        <div class="field">
-          <label>Objekttyp</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="objekttyp" placeholder="Bitte wählen…">
-              <mat-option *ngFor="let o of getObjekttypOptions()" [value]="o.value">{{ o.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div class="field">
-          <label>Bezug möglich ab</label>
-          <input type="date" formControlName="verfuegbarAb">
-        </div>
-      </div>
-      <div class="g2">
-        <div class="field">
-          <label>Gewerbliche Nutzung</label>
-          <mat-checkbox formControlName="gewerblicheNutzung"></mat-checkbox>
-        </div>
-        <div class="field">
-          <label>Denkmalschutz</label>
-          <mat-checkbox formControlName="denkmalgeschuetzt"></mat-checkbox>
-        </div>
-      </div>
-
-      <!-- Internal fields -->
-      <app-collapsible-section label="Interne Angaben" [collapsed]="true">
-        <div class="g2">
-          <div class="field">
-            <label>Herkunft</label>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-select formControlName="immobilienherkunft" placeholder="Bitte wählen…">
-                <mat-option *ngFor="let o of immobilienherkunftOptions" [value]="o.value">{{ o.label }}</mat-option>
-              </mat-select>
-            </mat-form-field>
-          </div>
-          <div class="field">
-            <label>Termin</label>
-            <input type="date" formControlName="termin">
-          </div>
-        </div>
-        <div class="g2">
-          <div class="field">
-            <label>Immobilienberater</label>
-            <input type="text" formControlName="immobilienberater">
-          </div>
-          <div class="field">
-            <label>Verwaltung</label>
-            <input type="text" formControlName="verwaltung">
-          </div>
-        </div>
-        <div class="g2">
-          <div class="field">
-            <label>Bereits auf dem Markt angeboten?</label>
-            <mat-checkbox formControlName="bereitsVermarktet"></mat-checkbox>
-          </div>
-          <div class="field"></div>
-        </div>
-        <div class="g1">
-          <div class="field">
-            <label>Fototermin Absprache</label>
-            <textarea formControlName="fototerminAbsprache" rows="2" placeholder="In Absprache mit Ihnen bzw. dem Mieter werden wir Fotos aufnehmen"></textarea>
-          </div>
-        </div>
-      </app-collapsible-section>
-    </ng-container>
-
-    <!-- ── STEP 1: Kontakt ───────────────────────────────────── -->
-    <ng-container *ngIf="currentStepIndex === 1" [@stepAnim] [formGroup]="form.get('kontakt')! | asFormGroup">
-      <div class="g2">
-        <div class="field">
-          <label>Name Eigentümer</label>
-          <input type="text" formControlName="eigentuemer">
-        </div>
-        <div class="field">
-          <label>Anzahl Eigentümer</label>
-          <input type="number" formControlName="anzahlEigentuemer" min="1" step="1" placeholder="1">
-        </div>
-      </div>
-      <div class="g2">
-        <div class="field">
-          <label>Telefon</label>
-          <input type="tel" formControlName="telefon" placeholder="+49 89 123456">
-        </div>
-        <div class="field">
-          <label>E-Mail</label>
-          <input type="email" formControlName="email" placeholder="eigentümer@beispiel.de">
-        </div>
-      </div>
-    </ng-container>
-
-    <!-- ── STEP 2: Größen ────────────────────────────────────── -->
-    <ng-container *ngIf="currentStepIndex === 2" [@stepAnim] [formGroup]="form.get('groessen')! | asFormGroup">
-      <div class="g2">
-        <div class="field"><label>Wohnfläche (m²)</label><input type="number" formControlName="wohnflaeche" min="0"></div>
-        <div class="field"><label>Gesamtfläche (m²)</label><input type="number" formControlName="gesamtflaeche" min="0"></div>
-      </div>
-      <div class="g2">
-        <div class="field"><label>Nutzfläche (m²)</label><input type="number" formControlName="nutzflaeche" min="0"></div>
-        <div class="field"><label>Teilbar ab (m²)</label><input type="number" formControlName="teilbarAb" min="0"></div>
-      </div>
-      <div class="g2">
-        <div class="field"><label>Etage</label><input type="number" formControlName="etage" min="0" step="1"></div>
-        <div class="field"><label>Etagenzahl gesamt</label><input type="number" formControlName="etagenZahl" min="0" step="1"></div>
-      </div>
-      <div class="g2">
-        <div class="field"><label>Anzahl Zimmer</label><input type="number" formControlName="anzahlZimmer" min="0" step="0.5"></div>
-        <div class="field"><label>Anzahl Schlafzimmer</label><input type="number" formControlName="anzahlSchlafzimmer" min="0" step="1"></div>
-      </div>
-      <app-collapsible-section label="Gewerbe / Sonstiges" [collapsed]="true">
-          <div class="g2">
-              <div class="field"><label>Anzahl Badezimmer</label><input type="number" formControlName="anzahlBadezimmer" min="0" step="1"></div>
-              <div class="field"><label>Anzahl sep. WC</label><input type="number" formControlName="anzahlSepWc" min="0" step="1"></div>
-          </div>
-          <div class="g2">
-              <div class="field"><label>Anzahl Balkone</label><input type="number" formControlName="anzahlBalkone" min="0" step="1"></div>
-              <div class="field"><label>Anzahl Terrassen</label><input type="number" formControlName="anzahlTerrassen" min="0" step="1"></div>
-          </div>
-          <div class="g2">
-              <div class="field"><label>Anzahl Wohneinheiten</label><input type="number" formControlName="anzahlWohneinheiten" min="0" step="1"></div>
-          </div>
-      </app-collapsible-section>
-    </ng-container>
-
-    <!-- ── STEP 3: Preis ─────────────────────────────────────── -->
-    <ng-container *ngIf="currentStepIndex === 3">
-      <div class="g2">
-        <div class="field">
-          <label>Kaufpreis</label>
-          <input type="text"
-                 [value]="priceDisplay['kaufpreis']"
-                 (focus)="onPriceFocus('preis.kaufpreis', 'kaufpreis', $event)"
-                 (blur)="onPriceBlur('preis.kaufpreis', 'kaufpreis', $event)"
-                 placeholder="0 €">
-        </div>
-        <div class="field">
-          <label>Hausgeld</label>
-          <input type="text"
-                 [value]="priceDisplay['hausgeld']"
-                 (focus)="onPriceFocus('preis.hausgeld', 'hausgeld', $event)"
-                 (blur)="onPriceBlur('preis.hausgeld', 'hausgeld', $event)"
-                 placeholder="0 €">
-        </div>
-      </div>
-        <div class="g2">
-            <div class="field">
-                <label>Preis inkl. Stellplatz</label>
-                <input type="text"
-                       [value]="priceDisplay['preisInklStellplatz']"
-                       (focus)="onPriceFocus('preis.preisInklStellplatz', 'preisInklStellplatz', $event)"
-                       (blur)="onPriceBlur('preis.preisInklStellplatz', 'preisInklStellplatz', $event)"
-                       placeholder="0 €">
+            <!-- Address -->
+            <div class="g2">
+                <div class="field">
+                    <label>Straße <span class="req">*</span></label>
+                    <input type="text" formControlName="strasse" placeholder="Musterstraße">
+                    <span class="field-error"
+                          *ngIf="form.get('basicInfo.strasse')?.invalid && form.get('basicInfo.strasse')?.touched">Pflichtfeld</span>
+                </div>
+                <div class="field">
+                    <label>Hausnummer</label>
+                    <input type="text" formControlName="hausnummer" placeholder="1">
+                </div>
             </div>
-            <div class="field">
-                <label>Preis inkl. Einbauküche</label>
-                <input type="text"
-                       [value]="priceDisplay['preisInklEinbaukueche']"
-                       (focus)="onPriceFocus('preis.preisInklEinbaukueche', 'preisInklEinbaukueche', $event)"
-                       (blur)="onPriceBlur('preis.preisInklEinbaukueche', 'preisInklEinbaukueche', $event)"
-                       placeholder="0 €">
+            <div class="g2">
+                <div class="field">
+                    <label>PLZ</label>
+                    <input type="text" formControlName="plz" placeholder="80000">
+                </div>
+                <div class="field">
+                    <label>Ort</label>
+                    <input type="text" formControlName="ort" placeholder="München">
+                </div>
             </div>
-        </div>
-    </ng-container>
-
-    <!-- ── STEP 4: Gebäude ───────────────────────────────────── -->
-    <ng-container *ngIf="currentStepIndex === 4" [@stepAnim] [formGroup]="form.get('gebaude')! | asFormGroup">
-      <div class="g2">
-        <div class="field">
-          <label>Baujahr</label>
-          <input type="number" formControlName="baujahr" placeholder="z.B. 1990" min="1800" max="2100">
-        </div>
-        <div class="field">
-          <label>Zustand</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="zustand" placeholder="Bitte wählen…">
-              <mat-option *ngFor="let o of zustandOptions" [value]="o.value">{{ o.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-      </div>
-      <div class="g2">
-        <div class="field">
-          <label>Fahrstuhl</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="fahrstuhl" placeholder="Bitte wählen…">
-              <mat-option *ngFor="let o of fahrstuhlOptions" [value]="o.value">{{ o.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div class="field">
-          <label>Unterkellert</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="unterkellert" placeholder="Bitte wählen…">
-              <mat-option *ngFor="let o of unterkellertOptions" [value]="o.value">{{ o.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-      </div>
-
-      <p class="section-title">Energieausweis</p>
-      <div class="g2">
-        <div class="field">
-          <label>Energieausweistyp</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="energieausweistyp" placeholder="Bitte wählen…">
-              <mat-option *ngFor="let o of energieausweistypOptions" [value]="o.value">{{ o.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div class="field">
-          <label>Energieausweis gültig bis</label>
-          <input type="date" formControlName="energieausweisGueltigBis">
-        </div>
-      </div>
-      <div class="g2">
-        <div class="field">
-          <label>Baujahr lt. Energieausweis</label>
-          <input type="number" formControlName="energieausweisBaujahr" min="1800" max="2100" placeholder="z.B. 1990">
-        </div>
-        <div class="field">
-          <label>Energieklasse</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="energyClass" placeholder="Bitte wählen…">
-              <mat-option *ngFor="let o of energyClassOptions" [value]="o.value">{{ o.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-      </div>
-      <div class="g2">
-        <div class="field">
-          <label>Wesentlicher Energieträger</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="energietraeger" placeholder="Bitte wählen…">
-              <mat-option *ngFor="let o of energietraegerOptions" [value]="o.value">{{ o.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div class="field">
-          <label>Endenergiebedarf (kWh/m²·a)</label>
-          <input type="number" formControlName="endenergiebedarf" min="0">
-        </div>
-      </div>
-
-      <app-collapsible-section label="Interne Gebäudedaten" [collapsed]="true">
-        <div class="g2">
-          <div class="field">
-            <label>Bauweise</label>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-select formControlName="bauweise" placeholder="Bitte wählen…">
-                <mat-option *ngFor="let o of bauweiseOptions" [value]="o.value">{{ o.label }}</mat-option>
-              </mat-select>
-            </mat-form-field>
-          </div>
-          <div class="field"><label>Außenfassade</label><input type="text" formControlName="aussenfassade"></div>
-        </div>
-        <div class="g2">
-          <div class="field"><label>Wärmedämmung</label><input type="text" formControlName="waermedaemmung"></div>
-          <div class="field"><label>Baustil</label><input type="text" formControlName="baustil"></div>
-        </div>
-        <div class="g2">
-          <div class="field"><label>Elektrik Baujahr</label><input type="number" formControlName="elektrikausbaujahr"></div>
-          <div class="field"><label>FI-Schalter</label><input type="text" formControlName="fiSchalter"></div>
-        </div>
-        <div class="g2">
-          <div class="field"><label>Garage</label><input type="text" formControlName="garage"></div>
-          <div class="field"><label>Gemeinschaftliche Einrichtungen</label><input type="text" formControlName="gemeinschaftlicheNutzung"></div>
-        </div>
-        <div class="g1">
-          <div class="field">
-            <label>Erbbaurecht</label>
-            <mat-checkbox formControlName="erbbaurecht"></mat-checkbox>
-          </div>
-        </div>
-      </app-collapsible-section>
-    </ng-container>
-
-    <!-- ── STEP 5: Ausstattung ───────────────────────────────── -->
-    <ng-container *ngIf="currentStepIndex === 5" [@stepAnim] [formGroup]="form.get('ausstattung')! | asFormGroup">
-      <div class="g2">
-        <div class="field">
-          <label>Heizungsart</label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="heizungsart" placeholder="Bitte wählen…">
-              <mat-option *ngFor="let o of heizungsartOptions" [value]="o.value">{{ o.label }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </div>
-        <div class="field"><label>Boden</label><input type="text" formControlName="boden"></div>
-      </div>
-        <div class="g2">
-            <div class="field"><label>Außenstellplatz</label><input type="text" formControlName="aussenstellplatz"></div>
-            <div class="field"><label>Innentüren</label><input type="text" formControlName="innenturen"></div>
-        </div>
-      <p class="section-title">Merkmale</p>
-      <div class="g2">
-        <div class="field">
-          <label>Kabel/Sat-TV</label>
-          <mat-checkbox formControlName="kabelSatTv"></mat-checkbox>
-        </div>
-        <div class="field">
-          <label>Kabelanschluss</label>
-          <mat-checkbox formControlName="kabelanschluss"></mat-checkbox>
-        </div>
-      </div>
-        <div class="g2">
-            <div class="field">
-                <label>Glasfaser</label>
-                <mat-checkbox formControlName="glasfaser"></mat-checkbox>
-            </div>
-            <div class="field">
-                <label>Wintergarten</label>
-                <mat-checkbox formControlName="wintergarten"></mat-checkbox>
-            </div>
-        </div>
-        <div class="g2">
-            <div class="field">
-                <label>Sauna</label>
-                <mat-checkbox formControlName="sauna"></mat-checkbox>
-            </div>
-            <div class="field">
-                <label>Kamin</label>
-                <mat-checkbox formControlName="kamin"></mat-checkbox>
-            </div>
-        </div>
-      <app-collapsible-section label="Weitere Ausstattung" [collapsed]="true">
-        <div class="g2">
-          <div class="field"><label>Warmwasserversorgung</label><input type="text" formControlName="warmwasserversorgung"></div>
-          <div class="field">
-            <label>Warmwasser enthalten</label>
-            <mat-checkbox formControlName="warmwasserEnthalten"></mat-checkbox>
-          </div>
-        </div>
-          <div class="g2">
-              <div class="field"><label>Fenster</label><input type="text" formControlName="fenster"></div>
-                  <div class="field">
-                      <label>Küche mit Fenster</label>
-                      <mat-checkbox formControlName="kuchemitfenster"></mat-checkbox>
-                  </div>
-          </div>
-          <div class="g2">
-              <div class="field"><label>WC</label><input type="text" formControlName="wc"></div>
+            <!-- Country (optional for now, as we focus on German market) -->
+            <!--<div class="g1">
               <div class="field">
-                  <label>Bad mit Fenster</label>
-                  <mat-checkbox formControlName="badmitfenster"></mat-checkbox>
+                <label>Land</label>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-select formControlName="land" placeholder="Bitte wählen…">
+                    <mat-option *ngFor="let o of landOptions" [value]="o.value">{{ o.label }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
               </div>
-          </div>
-        <div class="g2">
-          <div class="field">
-            <label>Rollstuhlgerecht</label>
-            <mat-checkbox formControlName="rollstuhlgerecht"></mat-checkbox>
-          </div>
-          <div class="field">
-            <label>Betreutes Wohnen</label>
-            <mat-checkbox formControlName="betreuteswohnen"></mat-checkbox>
-          </div>
-        </div>
-      </app-collapsible-section>
-    </ng-container>
+            </div>-->
 
-    <!-- ── STEP 6: Lage ──────────────────────────────────────── -->
-    <ng-container *ngIf="currentStepIndex === 6" [@stepAnim] [formGroup]="form.get('lage')! | asFormGroup">
-      <div class="g1">
-        <div class="field"><label>Lage</label><textarea formControlName="lage" rows="3"></textarea></div>
-      </div>
-      <p class="section-title">Interne Angaben</p>
-      <div class="g1">
-        <div class="field"><label>Infrastruktur</label><textarea formControlName="infrastruktur" rows="3"></textarea></div>
-      </div>
-      <div class="g1">
-        <div class="field"><label>Verkehr</label><input type="text" formControlName="verkehr"></div>
-      </div>
-      <div class="g2">
-        <div class="field"><label>Autobahnauffahrt (km)</label><input type="number" formControlName="autobahnauffahrt" min="0"></div>
-        <div class="field"><label>Haltestelle (m)</label><input type="number" formControlName="haltestelle" min="0"></div>
-      </div>
-    </ng-container>
+            <!-- Object classification -->
+            <p class="section-title">Objektdetails</p>
+            <div class="g2">
+                <div class="field">
+                    <label>Objektart</label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-select formControlName="objektart" placeholder="Bitte wählen…">
+                            <mat-option *ngFor="let o of objektartOptions" [value]="o.value">{{ o.label }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+                <div class="field">
+                    <label>Nutzungsart</label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-select formControlName="nutzungsart" placeholder="Bitte wählen…">
+                            <mat-option *ngFor="let o of nutzungsartOptions" [value]="o.value">{{ o.label }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Objekttyp</label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-select formControlName="objekttyp" placeholder="Bitte wählen…">
+                            <mat-option *ngFor="let o of getObjekttypOptions()" [value]="o.value">{{ o.label }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+                <div class="field">
+                    <label>Bezug möglich ab</label>
+                    <input type="date" formControlName="verfuegbarAb">
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Gewerbliche Nutzung</label>
+                    <mat-checkbox formControlName="gewerblicheNutzung"></mat-checkbox>
+                </div>
+                <div class="field">
+                    <label>Denkmalschutz</label>
+                    <mat-checkbox formControlName="denkmalgeschuetzt"></mat-checkbox>
+                </div>
+            </div>
 
-    <!-- ── STEP 7: Übersicht ─────────────────────────────────── -->
-    <ng-container *ngIf="currentStepIndex === 7">
-      <app-review-block
-        *ngFor="let section of reviewSections"
-        [section]="section"
-        [form]="form"
-        (editStep)="goToStep($event)">
-      </app-review-block>
-    </ng-container>
+            <!-- Internal fields -->
+            <p class="section-title">Interne Angaben</p>
+            <div class="g2">
+                <div class="field">
+                    <label>Herkunft</label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-select formControlName="immobilienherkunft" placeholder="Bitte wählen…">
+                            <mat-option *ngFor="let o of immobilienherkunftOptions"
+                                        [value]="o.value">{{ o.label }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+                <div class="field">
+                    <label>Termin</label>
+                    <input type="date" formControlName="termin">
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Immobilienberater</label>
+                    <input type="text" formControlName="immobilienberater">
+                </div>
+                <div class="field">
+                    <label>Verwaltung</label>
+                    <input type="text" formControlName="verwaltung">
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Bereits auf dem Markt angeboten?</label>
+                    <mat-checkbox formControlName="bereitsVermarktet"></mat-checkbox>
+                </div>
+                <div class="field"></div>
+            </div>
+            <div class="g1">
+                <div class="field">
+                    <label>Fototermin Absprache</label>
+                    <textarea formControlName="fototerminAbsprache" rows="2"
+                              placeholder="In Absprache mit Ihnen bzw. dem Mieter werden wir Fotos aufnehmen"></textarea>
+                </div>
+            </div>
+        </ng-container>
 
-  </app-step-form-shell>
+        <!-- ── STEP 1: Kontakt ───────────────────────────────────── -->
+        <ng-container *ngIf="currentStepIndex === 1" [@stepAnim] [formGroup]="form.get('kontakt')! | asFormGroup">
+            <div class="g2">
+                <div class="field">
+                    <label>Name Eigentümer</label>
+                    <input type="text" formControlName="eigentuemer">
+                </div>
+                <div class="field">
+                    <label>Anzahl Eigentümer</label>
+                    <input type="number" formControlName="anzahlEigentuemer" min="1" step="1" placeholder="1">
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Telefon</label>
+                    <input type="tel" formControlName="telefon" placeholder="+49 89 123456">
+                </div>
+                <div class="field">
+                    <label>E-Mail</label>
+                    <input type="email" formControlName="email" placeholder="eigentümer@beispiel.de">
+                </div>
+            </div>
+        </ng-container>
 
-  <div style="height: 24px;"></div>
+        <!-- ── STEP 2: Größen ────────────────────────────────────── -->
+        <ng-container *ngIf="currentStepIndex === 2" [@stepAnim] [formGroup]="form.get('groessen')! | asFormGroup">
+            <div class="g2">
+                <div class="field"><label>Wohnfläche (m²)</label><input type="number" formControlName="wohnflaeche"
+                                                                        min="0"></div>
+                <div class="field"><label>Gesamtfläche (m²)</label><input type="number" formControlName="gesamtflaeche"
+                                                                          min="0"></div>
+            </div>
+            <div class="g2">
+                <div class="field"><label>Nutzfläche (m²)</label><input type="number" formControlName="nutzflaeche"
+                                                                        min="0"></div>
+                <div class="field"><label>Teilbar ab (m²)</label><input type="number" formControlName="teilbarAb"
+                                                                        min="0"></div>
+            </div>
+            <div class="g2">
+                <div class="field"><label>Etage</label><input type="number" formControlName="etage" min="0" step="1">
+                </div>
+                <div class="field"><label>Etagenzahl gesamt</label><input type="number" formControlName="etagenZahl"
+                                                                          min="0" step="1"></div>
+            </div>
+            <div class="g2">
+                <div class="field"><label>Anzahl Zimmer</label><input type="number" formControlName="anzahlZimmer"
+                                                                      min="0" step="0.5"></div>
+                <div class="field"><label>Anzahl Schlafzimmer</label><input type="number"
+                                                                            formControlName="anzahlSchlafzimmer" min="0"
+                                                                            step="1"></div>
+            </div>
+            <p class="section-title">Sonstiges</p>
+            <div class="g2">
+                <div class="field"><label>Anzahl Badezimmer</label><input type="number"
+                                                                          formControlName="anzahlBadezimmer" min="0"
+                                                                          step="1"></div>
+                <div class="field"><label>Anzahl sep. WC</label><input type="number" formControlName="anzahlSepWc"
+                                                                       min="0" step="1"></div>
+            </div>
+            <div class="g2">
+                <div class="field"><label>Anzahl Balkone</label><input type="number" formControlName="anzahlBalkone"
+                                                                       min="0" step="1"></div>
+                <div class="field"><label>Anzahl Terrassen</label><input type="number" formControlName="anzahlTerrassen"
+                                                                         min="0" step="1"></div>
+            </div>
+            <div class="g2">
+                <div class="field"><label>Anzahl Wohneinheiten</label><input type="number"
+                                                                             formControlName="anzahlWohneinheiten"
+                                                                             min="0" step="1"></div>
+            </div>
+        </ng-container>
+
+        <!-- ── STEP 3: Preis ─────────────────────────────────────── -->
+        <ng-container *ngIf="currentStepIndex === 3">
+            <div class="g2">
+                <div class="field">
+                    <label>Kaufpreis</label>
+                    <input type="text"
+                           [value]="priceDisplay['kaufpreis']"
+                           (focus)="onPriceFocus('preis.kaufpreis', 'kaufpreis', $event)"
+                           (blur)="onPriceBlur('preis.kaufpreis', 'kaufpreis', $event)"
+                           placeholder="0 €">
+                </div>
+                <div class="field">
+                    <label>Hausgeld</label>
+                    <input type="text"
+                           [value]="priceDisplay['hausgeld']"
+                           (focus)="onPriceFocus('preis.hausgeld', 'hausgeld', $event)"
+                           (blur)="onPriceBlur('preis.hausgeld', 'hausgeld', $event)"
+                           placeholder="0 €">
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Preis inkl. Stellplatz</label>
+                    <input type="text"
+                           [value]="priceDisplay['preisInklStellplatz']"
+                           (focus)="onPriceFocus('preis.preisInklStellplatz', 'preisInklStellplatz', $event)"
+                           (blur)="onPriceBlur('preis.preisInklStellplatz', 'preisInklStellplatz', $event)"
+                           placeholder="0 €">
+                </div>
+                <div class="field">
+                    <label>Preis inkl. Einbauküche</label>
+                    <input type="text"
+                           [value]="priceDisplay['preisInklEinbaukueche']"
+                           (focus)="onPriceFocus('preis.preisInklEinbaukueche', 'preisInklEinbaukueche', $event)"
+                           (blur)="onPriceBlur('preis.preisInklEinbaukueche', 'preisInklEinbaukueche', $event)"
+                           placeholder="0 €">
+                </div>
+            </div>
+        </ng-container>
+
+        <!-- ── STEP 4: Gebäude ───────────────────────────────────── -->
+        <ng-container *ngIf="currentStepIndex === 4" [@stepAnim] [formGroup]="form.get('gebaude')! | asFormGroup">
+            <div class="g2">
+                <div class="field">
+                    <label>Baujahr</label>
+                    <input type="number" formControlName="baujahr" placeholder="z.B. 1990" min="1800" max="2100">
+                </div>
+                <div class="field">
+                    <label>Zustand</label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-select formControlName="zustand" placeholder="Bitte wählen…">
+                            <mat-option *ngFor="let o of zustandOptions" [value]="o.value">{{ o.label }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Fahrstuhl</label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-select formControlName="fahrstuhl" placeholder="Bitte wählen…">
+                            <mat-option *ngFor="let o of fahrstuhlOptions" [value]="o.value">{{ o.label }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+                <div class="field">
+                    <label>Unterkellert</label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-select formControlName="unterkellert" placeholder="Bitte wählen…">
+                            <mat-option *ngFor="let o of unterkellertOptions" [value]="o.value">{{ o.label }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <p class="section-title">Energieausweis</p>
+            <div class="g2">
+                <div class="field">
+                    <label>Energieausweistyp</label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-select formControlName="energieausweistyp" placeholder="Bitte wählen…">
+                            <mat-option *ngFor="let o of energieausweistypOptions" [value]="o.value">{{ o.label }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+                <div class="field">
+                    <label>Energieausweis gültig bis</label>
+                    <input type="date" formControlName="energieausweisGueltigBis">
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Baujahr lt. Energieausweis</label>
+                    <input type="number" formControlName="energieausweisBaujahr" min="1800" max="2100"
+                           placeholder="z.B. 1990">
+                </div>
+                <div class="field">
+                    <label>Energieklasse</label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-select formControlName="energyClass" placeholder="Bitte wählen…">
+                            <mat-option *ngFor="let o of energyClassOptions" [value]="o.value">{{ o.label }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Wesentlicher Energieträger</label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-select formControlName="energietraeger" placeholder="Bitte wählen…">
+                            <mat-option *ngFor="let o of energietraegerOptions" [value]="o.value">{{ o.label }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+                <div class="field">
+                    <label>Endenergiebedarf (kWh/m²·a)</label>
+                    <input type="number" formControlName="endenergiebedarf" min="0">
+                </div>
+            </div>
+
+            <p class="section-title">Interne Gebäudedaten</p>
+            <div class="g2">
+                <div class="field">
+                    <label>Bauweise</label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-select formControlName="bauweise" placeholder="Bitte wählen…">
+                            <mat-option *ngFor="let o of bauweiseOptions" [value]="o.value">{{ o.label }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+                <div class="field"><label>Außenfassade</label><input type="text" formControlName="aussenfassade">
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field"><label>Wärmedämmung</label><input type="text" formControlName="waermedaemmung">
+                </div>
+                <div class="field"><label>Baustil</label><input type="text" formControlName="baustil"></div>
+            </div>
+            <div class="g2">
+                <div class="field"><label>Elektrik Baujahr</label><input type="number"
+                                                                         formControlName="elektrikausbaujahr"></div>
+                <div class="field"><label>FI-Schalter</label><input type="text" formControlName="fiSchalter"></div>
+            </div>
+            <div class="g2">
+                <div class="field"><label>Garage</label><input type="text" formControlName="garage"></div>
+                <div class="field"><label>Gemeinschaftliche Einrichtungen</label><input type="text"
+                                                                                        formControlName="gemeinschaftlicheNutzung">
+                </div>
+            </div>
+            <div class="g1">
+                <div class="field">
+                    <label>Erbbaurecht</label>
+                    <mat-checkbox formControlName="erbbaurecht"></mat-checkbox>
+                </div>
+            </div>
+        </ng-container>
+
+        <!-- ── STEP 5: Ausstattung ───────────────────────────────── -->
+        <ng-container *ngIf="currentStepIndex === 5" [@stepAnim] [formGroup]="form.get('ausstattung')! | asFormGroup">
+            <div class="g2">
+                <div class="field">
+                    <label>Heizungsart</label>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-select formControlName="heizungsart" placeholder="Bitte wählen…">
+                            <mat-option *ngFor="let o of heizungsartOptions" [value]="o.value">{{ o.label }}
+                            </mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+                <div class="field"><label>Boden</label><input type="text" formControlName="boden"></div>
+            </div>
+            <div class="g2">
+                <div class="field"><label>Außenstellplatz</label><input type="text" formControlName="aussenstellplatz">
+                </div>
+                <div class="field"><label>Innentüren</label><input type="text" formControlName="innenturen"></div>
+            </div>
+            <div class="g2">
+                <div class="field"><label>Warmwasserversorgung</label><input type="text"
+                                                                             formControlName="warmwasserversorgung">
+                </div>
+                <div class="field"><label>Fenster</label><input type="text" formControlName="fenster"></div>
+            </div>
+            <p class="section-title">Weitere Ausstattung</p>
+            <div class="g2">
+                <div class="field">
+                    <label>Kabel/Sat-TV</label>
+                    <mat-checkbox formControlName="kabelSatTv"></mat-checkbox>
+                </div>
+                <div class="field">
+                    <label>Kabelanschluss</label>
+                    <mat-checkbox formControlName="kabelanschluss"></mat-checkbox>
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Glasfaser</label>
+                    <mat-checkbox formControlName="glasfaser"></mat-checkbox>
+                </div>
+                <div class="field">
+                    <label>Wintergarten</label>
+                    <mat-checkbox formControlName="wintergarten"></mat-checkbox>
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Sauna</label>
+                    <mat-checkbox formControlName="sauna"></mat-checkbox>
+                </div>
+                <div class="field">
+                    <label>Kamin</label>
+                    <mat-checkbox formControlName="kamin"></mat-checkbox>
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Küche mit Fenster</label>
+                    <mat-checkbox formControlName="kuchemitfenster"></mat-checkbox>
+                </div>
+                <div class="field">
+                    <label>Bad mit Fenster</label>
+                    <mat-checkbox formControlName="badmitfenster"></mat-checkbox>
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Rollstuhlgerecht</label>
+                    <mat-checkbox formControlName="rollstuhlgerecht"></mat-checkbox>
+                </div>
+                <div class="field">
+                    <label>Betreutes Wohnen</label>
+                    <mat-checkbox formControlName="betreuteswohnen"></mat-checkbox>
+                </div>
+            </div>
+            <div class="g2">
+                <div class="field">
+                    <label>Warmwasser enthalten</label>
+                    <mat-checkbox formControlName="warmwasserEnthalten"></mat-checkbox>
+                </div>
+            </div>
+        </ng-container>
+
+        <!-- ── STEP 6: Lage ──────────────────────────────────────── -->
+        <ng-container *ngIf="currentStepIndex === 6" [@stepAnim] [formGroup]="form.get('lage')! | asFormGroup">
+            <div class="g1">
+                <div class="field"><label>Lage</label><textarea formControlName="lage" rows="3"></textarea></div>
+            </div>
+            <p class="section-title">Interne Angaben</p>
+            <div class="g1">
+                <div class="field"><label>Infrastruktur</label><textarea formControlName="infrastruktur"
+                                                                         rows="3"></textarea></div>
+            </div>
+            <div class="g1">
+                <div class="field"><label>Verkehr</label><input type="text" formControlName="verkehr"></div>
+            </div>
+            <div class="g2">
+                <div class="field"><label>Autobahnauffahrt (km)</label><input type="number"
+                                                                              formControlName="autobahnauffahrt"
+                                                                              min="0"></div>
+                <div class="field"><label>Haltestelle (m)</label><input type="number" formControlName="haltestelle"
+                                                                        min="0"></div>
+            </div>
+        </ng-container>
+
+        <!-- ── STEP 7: Übersicht ─────────────────────────────────── -->
+        <ng-container *ngIf="currentStepIndex === 7">
+            <app-review-block
+                    *ngFor="let section of reviewSections"
+                    [section]="section"
+                    [form]="form"
+                    (editStep)="goToStep($event)">
+            </app-review-block>
+        </ng-container>
+
+    </app-step-form-shell>
+
+    <div style="height: 24px;"></div>
 
 </div>
