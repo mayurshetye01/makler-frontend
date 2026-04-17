@@ -20,7 +20,12 @@ export class DashboardComponent implements OnInit {
   propertyCount: number | null = null;
   dokumenteCount: number | null = null;
 
+  showPropertyCount = false;
   showDokumenteCount = false;
+
+  togglePropertyCount(): void {
+    this.showPropertyCount = !this.showPropertyCount;
+  }
 
   toggleDokumenteCount(): void {
     this.showDokumenteCount = !this.showDokumenteCount;

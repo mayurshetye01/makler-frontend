@@ -9,7 +9,15 @@
         <mat-card-title>🏡 Objekte</mat-card-title>
       </mat-card-header>
       <mat-card-content>
-        <div class="count">{{ propertyCount !== null ? propertyCount : '...' }}</div>
+        <div class="count" (click)="togglePropertyCount(); $event.stopPropagation()" style="cursor: pointer;">
+          <ng-container *ngIf="showPropertyCount && propertyCount !== null">
+            {{ propertyCount }}
+            <span style="font-size: 0.25em; text-decoration: underline; color: #1976d2; cursor: pointer; margin-top: 4px;">verbergen</span>
+          </ng-container>
+          <ng-container *ngIf="!showPropertyCount">
+            <span style="font-size: 0.25em; text-decoration: underline; color: #1976d2; cursor: pointer;">anzeigen</span>
+          </ng-container>
+        </div>
         <div class="label">Erfasste Objekte</div>
       </mat-card-content>
       <mat-card-actions>
