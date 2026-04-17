@@ -1,35 +1,38 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { trigger, transition, style, animate } from '@angular/animations';
-import { ApiService } from '../core/api.service';
-import { Property } from '../models/property.model';
-import { StepDef, ReviewSection } from '../shared/step-form-shell/step-form.types';
-import { StepFormShellComponent, ReviewBlockComponent, AsFormGroupPipe } from '../shared/step-form-shell/step-form-shell.component';
-import { CollapsibleSectionComponent } from '../shared/collapsible-section/collapsible-section.component';
+import {Component, inject, OnInit} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {ActivatedRoute, Router} from '@angular/router';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {MatSelectModule} from '@angular/material/select';
+import {MatButtonModule} from '@angular/material/button';
+import {MatIconModule} from '@angular/material/icon';
+import {MatSnackBar, MatSnackBarModule} from '@angular/material/snack-bar';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {animate, style, transition, trigger} from '@angular/animations';
+import {ApiService} from '../core/api.service';
+import {Property} from '../models/property.model';
+import {ReviewSection, StepDef} from '../shared/step-form-shell/step-form.types';
 import {
-  OBJEKTART_OPTIONS,
-  OBJEKTTYP_OPTIONS,
-  NUTZUNGSART_OPTIONS,
-  LAND_OPTIONS,
-  IMMOBILIENHERKUNFT_OPTIONS,
+  AsFormGroupPipe,
+  ReviewBlockComponent,
+  StepFormShellComponent
+} from '../shared/step-form-shell/step-form-shell.component';
+import {
   BAUWEISE_OPTIONS,
-  ZUSTAND_OPTIONS,
-  UNTERKELLERT_OPTIONS,
-  FAHRSTUHL_OPTIONS,
-  HEIZUNGSART_OPTIONS,
   ENERGIEAUSWEISTYP_OPTIONS,
   ENERGIETRAEGER_OPTIONS,
   ENERGY_CLASS_OPTIONS,
+  FAHRSTUHL_OPTIONS,
+  HEIZUNGSART_OPTIONS,
+  IMMOBILIENHERKUNFT_OPTIONS,
+  LAND_OPTIONS,
+  NUTZUNGSART_OPTIONS,
+  OBJEKTART_OPTIONS,
+  OBJEKTTYP_OPTIONS,
+  UNTERKELLERT_OPTIONS,
+  ZUSTAND_OPTIONS,
 } from '../shared/property-options';
 
 export const STEPS: StepDef[] = [
@@ -54,7 +57,6 @@ export const STEPS: StepDef[] = [
     MatButtonModule, MatIconModule, MatSnackBarModule,
     MatCheckboxModule, MatProgressSpinnerModule,
     StepFormShellComponent, ReviewBlockComponent, AsFormGroupPipe,
-    CollapsibleSectionComponent,
   ],
   animations: [
     trigger('stepAnim', [
