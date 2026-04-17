@@ -1,12 +1,10 @@
 export interface MaklerVertrag {
   // ── Server-assigned ─────────────────────────────────────────────────────
   id?: number;
-  propertyAddress?: string;
   status?: string;
   createdAt?: string;
 
   // ── Required on request ───────────────────────────────────────────────
-  propertyId?: number | null;
   verkaeuferEmail: string;
 
   // ── Verkäufer (Auftraggeber) ──────────────────────────────────────────

@@ -1,12 +1,14 @@
 export interface Kaufabsichtserklaerung {
   // ── Server-assigned ─────────────────────────────────────────────────────
   id?: number;
-  propertyAddress?: string;
   status?: string;
   createdAt?: string;
 
-  // ── Required on request ───────────────────────────────────────────────
-  propertyId?: number | null;
+  // ── Immobilie address ──────────────────────────────────────────────────
+  immobilieStrasse?: string | null;
+  immobilieHausnummer?: string | null;
+  immobiliePlz?: string | null;
+  immobilieOrt?: string | null;
 
   // ── Buyer contact ──────────────────────────────────────────────────────
   buyerName?: string | null;

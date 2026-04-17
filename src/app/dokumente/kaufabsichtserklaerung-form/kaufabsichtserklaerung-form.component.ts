@@ -1,12 +1,10 @@
-import { Component, EventEmitter, Input, Output, ViewChildren, QueryList } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChildren, QueryList } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { Property } from '../../models/property.model';
 import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.component';
 
 @Component({
@@ -14,26 +12,35 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
   standalone: true,
   imports: [
     CommonModule, ReactiveFormsModule,
-    MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule,
+    MatCardModule, MatFormFieldModule, MatInputModule,
     MatIconModule,
     SignaturePadComponent
   ],
   template: `
     <form [formGroup]="form">
-      <!-- Objekt -->
-      <p class="section-title">Objekt</p>
+      <!-- Objekt / Immobilie -->
+      <p class="section-title">Immobilie</p>
       <div class="g2">
         <div class="field">
-          <label>Objekt auswählen <span class="req">*</span></label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="propertyId" placeholder="Objekt wählen…">
-              <mat-option *ngFor="let p of properties" [value]="p.id">
-                {{ p.adresseobjekt }}{{ p.objektart ? ' (' + p.objektart + ')' : '' }}
-              </mat-option>
-            </mat-select>
-            <mat-error *ngIf="form.get('propertyId')!.hasError('required')">Pflichtfeld</mat-error>
-          </mat-form-field>
+          <label>Straße</label>
+          <input type="text" formControlName="immobilieStrasse" placeholder="Musterstraße">
         </div>
+        <div class="field">
+          <label>Hausnummer</label>
+          <input type="text" formControlName="immobilieHausnummer" placeholder="12a">
+        </div>
+      </div>
+      <div class="g2">
+        <div class="field">
+          <label>PLZ</label>
+          <input type="text" formControlName="immobiliePlz" placeholder="80000" maxlength="5">
+        </div>
+        <div class="field">
+          <label>Ort</label>
+          <input type="text" formControlName="immobilieOrt" placeholder="München">
+        </div>
+      </div>
+      <div class="g2">
         <div class="field">
           <label>Kaufpreis (€)</label>
           <div class="prefix-wrap">
@@ -145,7 +152,6 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
   styleUrls: ['./kaufabsichtserklaerung-form.component.scss']
 })
 export class KaufabsichtserklaerungFormComponent {
-  @Input() properties: Property[] = [];
   @Output() formDataChange = new EventEmitter<any>();
 
   form: FormGroup;
@@ -156,7 +162,10 @@ export class KaufabsichtserklaerungFormComponent {
 
   constructor(private fb: FormBuilder) {
     this.form = this.fb.group({
-      propertyId:           [null as number | null, Validators.required],
+      immobilieStrasse:     [''],
+      immobilieHausnummer:  [''],
+      immobiliePlz:         [''],
+      immobilieOrt:         [''],
       buyerName:            ['', Validators.required],
       buyerEmail:           ['', [Validators.required, Validators.email]],
       buyerStrasse:         [''],

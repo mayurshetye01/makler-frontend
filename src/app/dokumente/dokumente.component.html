@@ -50,7 +50,6 @@
             <mat-icon style="margin-right:8px;">description</mat-icon>Kaufabsichtserklärung
           </ng-template>
           <app-kaufabsichtserklaerung-form
-            [properties]="properties"
             (formDataChange)="onFormDataChange($event)">
           </app-kaufabsichtserklaerung-form>
 
@@ -65,7 +64,7 @@
                 <ng-container matColumnDef="id"><th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th><td mat-cell *matCellDef="let r">{{r.id}}</td></ng-container>
                 <ng-container matColumnDef="buyerName"><th mat-header-cell *matHeaderCellDef mat-sort-header>Käufer</th><td mat-cell *matCellDef="let r">{{r.buyerName}}</td></ng-container>
                 <ng-container matColumnDef="buyerEmail"><th mat-header-cell *matHeaderCellDef>E-Mail</th><td mat-cell *matCellDef="let r">{{r.buyerEmail}}</td></ng-container>
-                <ng-container matColumnDef="propertyAddress"><th mat-header-cell *matHeaderCellDef>Objekt</th><td mat-cell *matCellDef="let r">{{r.propertyAddress}}</td></ng-container>
+                <ng-container matColumnDef="immobilieOrt"><th mat-header-cell *matHeaderCellDef>Ort</th><td mat-cell *matCellDef="let r">{{r.immobilieOrt}}</td></ng-container>
                 <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
                   <td mat-cell *matCellDef="let r"><span class="status-chip status-chip-{{r.status}}">{{statusLabel(r.status)}}</span></td></ng-container>
                 <ng-container matColumnDef="createdAt"><th mat-header-cell *matHeaderCellDef mat-sort-header>Erstellt</th><td mat-cell *matCellDef="let r" class="col-date">{{r.createdAt | date:'dd.MM.yy'}}</td></ng-container>
@@ -86,7 +85,6 @@
             <mat-icon style="margin-right:8px;">assignment</mat-icon>Übergabeprotokoll
           </ng-template>
           <app-ubergabeprotokoll-form
-            [properties]="properties"
             (formDataChange)="onFormDataChange($event)">
           </app-ubergabeprotokoll-form>
 
@@ -101,7 +99,7 @@
                 <ng-container matColumnDef="id"><th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th><td mat-cell *matCellDef="let r">{{r.id}}</td></ng-container>
                 <ng-container matColumnDef="uebergeberName"><th mat-header-cell *matHeaderCellDef mat-sort-header>Übergeber</th><td mat-cell *matCellDef="let r">{{r.uebergeberName}}</td></ng-container>
                 <ng-container matColumnDef="recipientEmail"><th mat-header-cell *matHeaderCellDef>E-Mail</th><td mat-cell *matCellDef="let r">{{r.recipientEmail}}</td></ng-container>
-                <ng-container matColumnDef="propertyAddress"><th mat-header-cell *matHeaderCellDef>Objekt</th><td mat-cell *matCellDef="let r">{{r.propertyAddress}}</td></ng-container>
+                <ng-container matColumnDef="immobilienAdresse"><th mat-header-cell *matHeaderCellDef>Objekt</th><td mat-cell *matCellDef="let r">{{r.immobilienAdresse}}</td></ng-container>
                 <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
                   <td mat-cell *matCellDef="let r"><span class="status-chip status-chip-{{r.status}}">{{statusLabel(r.status)}}</span></td></ng-container>
                 <ng-container matColumnDef="createdAt"><th mat-header-cell *matHeaderCellDef mat-sort-header>Erstellt</th><td mat-cell *matCellDef="let r" class="col-date">{{r.createdAt | date:'dd.MM.yy'}}</td></ng-container>

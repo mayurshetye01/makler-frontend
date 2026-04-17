@@ -1,12 +1,10 @@
-import { Component, EventEmitter, Input, Output, ViewChildren, QueryList } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChildren, QueryList } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatCardModule } from '@angular/material/card';
-import { Property } from '../../models/property.model';
 import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.component';
 
 @Component({
@@ -14,7 +12,7 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
   standalone: true,
   imports: [
     CommonModule, ReactiveFormsModule,
-    MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatCheckboxModule,
+    MatCardModule, MatFormFieldModule, MatInputModule, MatCheckboxModule,
     SignaturePadComponent
   ],
   template: `
@@ -23,26 +21,14 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
       <p class="section-title">Objekt</p>
       <div class="g2">
         <div class="field">
-          <label>Objekt auswählen <span class="req">*</span></label>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic">
-            <mat-select formControlName="propertyId" placeholder="Objekt wählen…">
-              <mat-option *ngFor="let p of properties" [value]="p.id">
-                {{ p.adresseobjekt }}{{ p.objektart ? ' (' + p.objektart + ')' : '' }}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
+          <label>Immobilie Adresse</label>
+          <input type="text" formControlName="immobilienAdresse" placeholder="Straße 123, PLZ Ort">
         </div>
         <div class="field">
           <label>E-Mail Empfänger <span class="req">*</span></label>
           <input type="email" formControlName="recipientEmail" placeholder="empfaenger@beispiel.de">
           <span class="field-error" *ngIf="form.get('recipientEmail')!.hasError('required') && form.get('recipientEmail')!.touched">Pflichtfeld</span>
           <span class="field-error" *ngIf="form.get('recipientEmail')!.hasError('email') && form.get('recipientEmail')!.touched">Ungültige E-Mail</span>
-        </div>
-      </div>
-      <div class="g1">
-        <div class="field">
-          <label>Immobilie Adresse</label>
-          <input type="text" formControlName="immobilienAdresse" placeholder="Straße 123, PLZ Ort">
         </div>
       </div>
       <div class="g1">
@@ -170,7 +156,6 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
   styleUrls: ['./ubergabeprotokoll-form.component.scss']
 })
 export class UbergabeprotokollFormComponent {
-  @Input() properties: Property[] = [];
   @Output() formDataChange = new EventEmitter<any>();
 
   form: FormGroup;
@@ -181,7 +166,6 @@ export class UbergabeprotokollFormComponent {
 
   constructor(private fb: FormBuilder) {
     this.form = this.fb.group({
-      propertyId:                    [null as number | null, Validators.required],
       recipientEmail:                ['', [Validators.required, Validators.email]],
       immobilienAdresse:             [''],
       datumOrtstermin:               [''],
@@ -235,7 +219,6 @@ export class UbergabeprotokollFormComponent {
 
   get canSubmit(): boolean {
     return !!this.uebergeberSignature && !!this.uebernehmERSignature
-        && !!this.form.get('propertyId')?.value
         && !!this.form.get('recipientEmail')?.valid;
   }
 }

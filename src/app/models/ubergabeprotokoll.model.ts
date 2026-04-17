@@ -1,12 +1,10 @@
 export interface Ubergabeprotokoll {
   // ── Server-assigned ─────────────────────────────────────────────────────
   id?: number;
-  propertyAddress?: string;
   status?: string;
   createdAt?: string;
 
   // ── Required on request ───────────────────────────────────────────────
-  propertyId?: number | null;
   recipientEmail?: string | null;
 
   // ── Basic Information ──────────────────────────────────────────────────

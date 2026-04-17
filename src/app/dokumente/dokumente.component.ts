@@ -11,7 +11,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatTabsModule } from '@angular/material/tabs';
 import { ApiService } from '../core/api.service';
-import { Property } from '../models/property.model';
 import { MaklerVertrag } from '../models/makler-vertrag.model';
 import { Kaufabsichtserklaerung } from '../models/kaufabsichtserklaerung.model';
 import { Ubergabeprotokoll } from '../models/ubergabeprotokoll.model';
@@ -38,7 +37,6 @@ export class DokumenteComponent implements OnInit {
   private api    = inject(ApiService);
   private snack  = inject(MatSnackBar);
 
-  properties: Property[] = [];
   sending    = false;
   activeTab  = 0;
   currentFormData: any = {};
@@ -53,8 +51,8 @@ export class DokumenteComponent implements OnInit {
   upSentOpen = false;
 
   mvColumns = ['id', 'verkaeuferNameFirma', 'verkaeuferEmail', 'objektAdresse', 'status', 'createdAt', 'pdf'];
-  kaColumns = ['id', 'buyerName', 'buyerEmail', 'propertyAddress', 'status', 'createdAt', 'pdf'];
-  upColumns = ['id', 'uebergeberName', 'recipientEmail', 'propertyAddress', 'status', 'createdAt', 'pdf'];
+  kaColumns = ['id', 'buyerName', 'buyerEmail', 'immobilieOrt', 'status', 'createdAt', 'pdf'];
+  upColumns = ['id', 'uebergeberName', 'recipientEmail', 'immobilienAdresse', 'status', 'createdAt', 'pdf'];
 
   @ViewChild('mvSort') set mvSort(s: MatSort) { this.mvDataSource.sort = s; }
   @ViewChild('kaSort') set kaSort(s: MatSort) { this.kaDataSource.sort = s; }
@@ -70,7 +68,6 @@ export class DokumenteComponent implements OnInit {
   @ViewChildren(SignaturePadComponent) signaturePads!: QueryList<SignaturePadComponent>;
 
   ngOnInit(): void {
-    this.api.getProperties().subscribe({ next: p => this.properties = p });
     this.loadAll();
   }
 
@@ -98,8 +95,8 @@ export class DokumenteComponent implements OnInit {
 
   get canSend(): boolean {
     if (this.activeTab === 0) return !!this.currentFormData?.maklerSignatureBase64 && !!this.currentFormData?.verkaeuferEmail;
-    if (this.activeTab === 1) return !!this.currentFormData?.maklerSignatureBase64 && !!this.currentFormData?.propertyId;
-    if (this.activeTab === 2) return !!this.currentFormData?.uebergeberSignatureBase64 && !!this.currentFormData?.uebernehmERSignatureBase64 && !!this.currentFormData?.propertyId && !!this.currentFormData?.recipientEmail;
+    if (this.activeTab === 1) return !!this.currentFormData?.maklerSignatureBase64 && !!this.currentFormData?.buyerEmail;
+    if (this.activeTab === 2) return !!this.currentFormData?.uebergeberSignatureBase64 && !!this.currentFormData?.uebernehmERSignatureBase64 && !!this.currentFormData?.recipientEmail;
     return false;
   }
 
