@@ -14,6 +14,19 @@
   <ng-container *ngIf="!loading && share">
     <h1>{{ share.displayName || 'Dokumente' }}</h1>
 
+    <button
+      *ngIf="share.files.length > 1"
+      type="button"
+      class="download-all-btn"
+      [disabled]="downloadingAll"
+      (click)="downloadAll()">
+      {{ downloadingAll ? 'Wird gepackt…' : 'Alle herunterladen' }}
+    </button>
+
+    <p *ngIf="downloadAllError" class="state-message error">
+      Der Download konnte nicht erstellt werden. Bitte versuchen Sie es später erneut.
+    </p>
+
     <ul class="file-list" *ngIf="share.files.length > 0">
       <li *ngFor="let file of share.files">
         <a [href]="downloadUrl(file.id)" target="_blank" rel="noopener">

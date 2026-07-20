@@ -128,4 +128,8 @@ export class ApiService {
   publicFileUrl(token: string, fileId: number): string {
     return `${environment.baseUrl}/public/share/${token}/documents/${fileId}`;
   }
+
+  downloadPublicFile(token: string, fileId: number): Observable<Blob> {
+    return this.http.get(this.publicFileUrl(token, fileId), { responseType: 'blob' });
+  }
 }
