@@ -67,8 +67,9 @@
       <p *ngIf="folder.files.length === 0" style="color:#888;">Noch keine Dokumente hochgeladen.</p>
 
       <div class="upload-row">
-        <input type="file" (change)="onFileSelected($event)">
-        <button mat-flat-button color="primary" [disabled]="!selectedFile || uploading" (click)="upload()">
+        <input type="file" multiple (change)="onFileSelected($event)">
+        <span *ngIf="selectedFiles.length > 0" class="selected-count">{{ selectedFiles.length }} Datei(en) ausgewählt</span>
+        <button mat-flat-button color="primary" [disabled]="selectedFiles.length === 0 || uploading" (click)="upload()">
           <mat-spinner *ngIf="uploading" diameter="18" style="display:inline-block;vertical-align:middle;margin-right:6px;"></mat-spinner>
           Hochladen
         </button>

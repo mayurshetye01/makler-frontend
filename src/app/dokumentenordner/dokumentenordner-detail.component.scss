@@ -61,6 +61,7 @@
   font-size: 14px;
 }
 .actions-cell { text-align: right; white-space: nowrap; }
+.selected-count { font-size: 13px; color: #64748B; }
 
 @media (max-width: 600px) {
   .obj-layout { padding: 0 8px 80px; }

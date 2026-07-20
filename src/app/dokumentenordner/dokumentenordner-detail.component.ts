@@ -9,6 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { forkJoin } from 'rxjs';
 import { ApiService, DocumentFolder, Property } from '../core/api.service';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 
@@ -37,7 +38,7 @@ export class DokumentenordnerDetailComponent implements OnInit {
   properties: Property[] = [];
 
   linkForm = this.fb.group({ propertyId: [null as number | null] });
-  selectedFile: File | null = null;
+  selectedFiles: File[] = [];
 
   private get folderId(): number {
     return Number(this.route.snapshot.paramMap.get('id'));
@@ -91,22 +92,24 @@ export class DokumentenordnerDetailComponent implements OnInit {
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.selectedFile = input.files?.[0] ?? null;
+    this.selectedFiles = input.files ? Array.from(input.files) : [];
   }
 
   upload(): void {
-    if (!this.selectedFile) return;
+    if (this.selectedFiles.length === 0) return;
     this.uploading = true;
-    this.api.uploadDocumentFile(this.folderId, this.selectedFile).subscribe({
+    const count = this.selectedFiles.length;
+    forkJoin(this.selectedFiles.map(file => this.api.uploadDocumentFile(this.folderId, file))).subscribe({
       next: () => {
-        this.snack.open('Datei hochgeladen.', 'OK', { duration: 3000, panelClass: 'snack-success' });
-        this.selectedFile = null;
+        this.snack.open(`${count} Datei(en) hochgeladen.`, 'OK', { duration: 3000, panelClass: 'snack-success' });
+        this.selectedFiles = [];
         this.uploading = false;
         this.load();
       },
       error: () => {
-        this.snack.open('Fehler beim Hochladen.', 'OK', { duration: 4000, panelClass: 'snack-error' });
+        this.snack.open('Fehler beim Hochladen einer oder mehrerer Dateien.', 'OK', { duration: 4000, panelClass: 'snack-error' });
         this.uploading = false;
+        this.load();
       }
     });
   }
