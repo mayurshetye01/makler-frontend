@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ApiService, PublicShare } from '../core/api.service';
 
 @Component({
@@ -16,6 +17,7 @@ export class ShareComponent implements OnInit {
 
   loading = true;
   notFound = false;
+  loadError = false;
   share: PublicShare | null = null;
   token = '';
 
@@ -23,7 +25,14 @@ export class ShareComponent implements OnInit {
     this.token = this.route.snapshot.paramMap.get('token') ?? '';
     this.api.getPublicShare(this.token).subscribe({
       next: share => { this.share = share; this.loading = false; },
-      error: () => { this.notFound = true; this.loading = false; }
+      error: (err: HttpErrorResponse) => {
+        if (err.status === 404) {
+          this.notFound = true;
+        } else {
+          this.loadError = true;
+        }
+        this.loading = false;
+      }
     });
   }
 
