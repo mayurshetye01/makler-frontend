@@ -4,6 +4,7 @@ import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/rou
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { AuthService } from './core/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -13,10 +14,14 @@ import { MatIconModule } from '@angular/material/icon';
   styleUrl: './app.component.scss'
 })
 export class AppComponent {
-  constructor(public router: Router) {}
+  constructor(public router: Router, private auth: AuthService) {}
 
   /** The public share page has its own layout — no internal nav/footer around it. */
   get isPublicSharePage(): boolean {
     return this.router.url.startsWith('/share');
+  }
+
+  logout(): void {
+    this.auth.logout();
   }
 }

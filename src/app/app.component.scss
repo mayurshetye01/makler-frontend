@@ -82,6 +82,14 @@ mat-toolbar {
   font-weight: 700;
 }
 
+.logout-button {
+  margin-left: 8px;
+  color: rgba(255,255,255,0.75) !important;
+}
+.logout-button:hover {
+  color: #ffffff !important;
+}
+
 footer {
   text-align: center;
   padding: 20px 16px;
