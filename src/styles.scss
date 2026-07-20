@@ -462,6 +462,8 @@ button[mat-icon-button][color="primary"] {
 .status-chip-LISTED            { background: #DCFCE7 !important; color: #15803D !important; font-weight: 600 !important; border: 1px solid #86EFAC !important; }
 .status-chip-SENT              { background: #d1e7dd !important; color: #0f5132 !important; font-weight: 600 !important; border: 1px solid #86EFAC !important; }
 .status-chip-FAILED            { background: #f8d7da !important; color: #842029 !important; font-weight: 600 !important; border: 1px solid #FCA5A5 !important; }
+.status-chip-active            { background: #DCFCE7 !important; color: #15803D !important; font-weight: 600 !important; border: 1px solid #86EFAC !important; }
+.status-chip-inactive          { background: #E2E8F0 !important; color: #334155 !important; font-weight: 600 !important; border: 1px solid #94A3B8 !important; }
 
 .mat-mdc-chip {
   font-size: 11px !important;

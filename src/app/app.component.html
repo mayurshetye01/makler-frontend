@@ -1,4 +1,4 @@
-<mat-toolbar>
+<mat-toolbar *ngIf="!isPublicSharePage">
   <a routerLink="/" class="brand-link">
     <img src="traum-immobilien-logo.png" alt="Traum Immobilien" class="brand-logo">
   </a>
@@ -17,11 +17,15 @@
       <mat-icon>description</mat-icon>
       <span class="nav-label">Dokumente</span>
     </a>
+    <a routerLink="/dokumentenordner" routerLinkActive="active-link" class="nav-link">
+      <mat-icon>folder_shared</mat-icon>
+      <span class="nav-label">Freigaben</span>
+    </a>
   </nav>
 </mat-toolbar>
 
 <router-outlet />
 
-<footer>
+<footer *ngIf="!isPublicSharePage">
   <p>© 2026 Traumimmobilien Projekt — Nur für internen Gebrauch.</p>
 </footer>

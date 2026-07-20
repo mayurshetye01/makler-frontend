@@ -74,6 +74,11 @@
                      matTooltip="Löschen" title="Löschen">
                <mat-icon>delete</mat-icon>
              </button>
+             <button mat-icon-button
+                     (click)="router.navigate(['/dokumentenordner'], { queryParams: { propertyId: row.id } }); $event.stopPropagation()"
+                     matTooltip="Dokumente teilen" title="Dokumente teilen">
+               <mat-icon>folder_shared</mat-icon>
+             </button>
              <!-- Sync button for DRAFT status -->
              <button *ngIf="row.status === 'DRAFT'" mat-icon-button color="accent"
                      (click)="syncProperty(row.id); $event.stopPropagation()"

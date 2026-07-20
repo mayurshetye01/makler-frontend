@@ -1,0 +1,26 @@
+<div class="share-container">
+  <img src="traum-immobilien-logo.png" alt="Traum Immobilien" class="brand-logo">
+
+  <div *ngIf="loading" class="state-message">Wird geladen…</div>
+
+  <div *ngIf="!loading && notFound" class="state-message error">
+    Dieser Link ist ungültig oder wurde gesperrt. Bitte wenden Sie sich an Ihren Makler.
+  </div>
+
+  <ng-container *ngIf="!loading && share">
+    <h1>{{ share.displayName || 'Dokumente' }}</h1>
+
+    <ul class="file-list" *ngIf="share.files.length > 0">
+      <li *ngFor="let file of share.files">
+        <a [href]="downloadUrl(file.id)" target="_blank" rel="noopener">
+          {{ file.fileName }}
+        </a>
+        <span class="file-size">{{ formatSize(file.sizeBytes) }}</span>
+      </li>
+    </ul>
+
+    <p *ngIf="share.files.length === 0" class="state-message">
+      Für dieses Objekt wurden noch keine Dokumente hochgeladen.
+    </p>
+  </ng-container>
+</div>

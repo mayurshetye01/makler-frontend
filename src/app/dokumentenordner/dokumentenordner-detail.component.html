@@ -1,0 +1,78 @@
+<div class="obj-layout">
+  <div class="list-header">
+    <button mat-button (click)="back()">
+      <mat-icon>arrow_back</mat-icon> Zurück
+    </button>
+  </div>
+
+  <div *ngIf="loading" style="text-align:center;padding:32px;">
+    <mat-spinner diameter="36" style="margin:auto;"></mat-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading && folder">
+    <div class="dok-card">
+      <h1 style="margin-top:0;">{{ folder.displayName || 'Ohne Bezeichnung' }}</h1>
+      <span class="status-chip" [class.status-chip-active]="folder.active" [class.status-chip-inactive]="!folder.active">
+        {{ folder.active ? 'Aktiv' : 'Gesperrt' }}
+      </span>
+
+      <div class="share-link-row">
+        <code class="share-link">{{ shareUrl }}</code>
+        <button mat-icon-button [disabled]="!folder.active" matTooltip="Link kopieren" (click)="copyLink()">
+          <mat-icon>content_copy</mat-icon>
+        </button>
+      </div>
+
+      <div class="link-actions">
+        <button *ngIf="folder.active" mat-stroked-button color="warn" (click)="revoke()">
+          <mat-icon>lock</mat-icon> Link sperren
+        </button>
+        <button *ngIf="!folder.active" mat-stroked-button color="accent" (click)="reactivate()">
+          <mat-icon>autorenew</mat-icon> Neuen Link erstellen
+        </button>
+      </div>
+
+      <div *ngIf="!folder.propertyId" class="link-property">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Mit Objekt verknüpfen</mat-label>
+          <mat-select [formControl]="linkForm.controls.propertyId">
+            <mat-option *ngFor="let p of properties" [value]="p.id">{{ p.adresseobjekt }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button color="primary" [disabled]="!linkForm.value.propertyId" (click)="linkProperty()">Verknüpfen</button>
+      </div>
+    </div>
+
+    <div class="dok-card">
+      <h2 style="margin-top:0;">Dokumente</h2>
+
+      <table class="simple-table" *ngIf="folder.files.length > 0">
+        <thead>
+          <tr><th>Datei</th><th>Größe</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let file of folder.files">
+            <td>
+              <a [href]="downloadUrl(file.id)" target="_blank" rel="noopener">{{ file.fileName }}</a>
+            </td>
+            <td>{{ formatSize(file.sizeBytes) }}</td>
+            <td class="actions-cell">
+              <button mat-icon-button color="warn" matTooltip="Löschen" (click)="deleteFile(file.id, file.fileName)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p *ngIf="folder.files.length === 0" style="color:#888;">Noch keine Dokumente hochgeladen.</p>
+
+      <div class="upload-row">
+        <input type="file" (change)="onFileSelected($event)">
+        <button mat-flat-button color="primary" [disabled]="!selectedFile || uploading" (click)="upload()">
+          <mat-spinner *ngIf="uploading" diameter="18" style="display:inline-block;vertical-align:middle;margin-right:6px;"></mat-spinner>
+          Hochladen
+        </button>
+      </div>
+    </div>
+  </ng-container>
+</div>

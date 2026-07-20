@@ -1,0 +1,61 @@
+.share-container {
+  max-width: 480px;
+  margin: 60px auto;
+  padding: 32px 24px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+  text-align: center;
+}
+
+.brand-logo {
+  height: 48px;
+  width: auto;
+  object-fit: contain;
+  margin-bottom: 24px;
+}
+
+h1 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.state-message {
+  color: #475569;
+  font-size: 14px;
+  padding: 16px 0;
+}
+.state-message.error {
+  color: #b91c1c;
+}
+
+.file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+.file-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+.file-list a {
+  color: var(--brand-accent, #2563eb);
+  text-decoration: none;
+  font-weight: 500;
+  word-break: break-word;
+}
+.file-list a:hover {
+  text-decoration: underline;
+}
+.file-size {
+  font-size: 12px;
+  color: #94A3B8;
+  white-space: nowrap;
+}

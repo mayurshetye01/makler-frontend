@@ -1,0 +1,67 @@
+.obj-layout {
+  max-width: 720px;
+  margin: 20px auto;
+  padding: 0 16px 80px;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.dok-card {
+  border-radius: 10px;
+  border: 1px solid #E2E8F0;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  overflow: hidden;
+  margin-bottom: 16px;
+  padding: 16px;
+}
+
+.share-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.share-link {
+  flex: 1;
+  padding: 8px 10px;
+  background: #F1F5F9;
+  border-radius: 6px;
+  font-size: 13px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.link-actions, .link-property, .upload-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.simple-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.simple-table th {
+  text-align: left;
+  font-size: 12px;
+  color: #64748B;
+  padding: 8px 12px;
+  border-bottom: 1px solid #E2E8F0;
+}
+.simple-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #F1F5F9;
+  font-size: 14px;
+}
+.actions-cell { text-align: right; white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .obj-layout { padding: 0 8px 80px; }
+}
