@@ -4,28 +4,30 @@
   </a>
   <span class="spacer"></span>
 
-  <nav class="nav">
-    <a routerLink="/objekte" routerLinkActive="active-link" class="nav-link">
-      <mat-icon>home_work</mat-icon>
-      <span class="nav-label">Objekte</span>
-    </a>
-    <a routerLink="/objekterfassung" routerLinkActive="active-link" class="nav-link">
-      <mat-icon>add_home</mat-icon>
-      <span class="nav-label">Objekterfassung</span>
-    </a>
-    <a routerLink="/dokumente" routerLinkActive="active-link" class="nav-link">
-      <mat-icon>description</mat-icon>
-      <span class="nav-label">Dokumente</span>
-    </a>
-    <a routerLink="/dokumentenordner" routerLinkActive="active-link" class="nav-link">
-      <mat-icon>folder_shared</mat-icon>
-      <span class="nav-label">Freigaben</span>
-    </a>
-  </nav>
+  <ng-container *ngIf="isLoggedIn">
+    <nav class="nav">
+      <a routerLink="/objekte" routerLinkActive="active-link" class="nav-link">
+        <mat-icon>home_work</mat-icon>
+        <span class="nav-label">Objekte</span>
+      </a>
+      <a routerLink="/objekterfassung" routerLinkActive="active-link" class="nav-link">
+        <mat-icon>add_home</mat-icon>
+        <span class="nav-label">Objekterfassung</span>
+      </a>
+      <a routerLink="/dokumente" routerLinkActive="active-link" class="nav-link">
+        <mat-icon>description</mat-icon>
+        <span class="nav-label">Dokumente</span>
+      </a>
+      <a routerLink="/dokumentenordner" routerLinkActive="active-link" class="nav-link">
+        <mat-icon>folder_shared</mat-icon>
+        <span class="nav-label">Freigaben</span>
+      </a>
+    </nav>
 
-  <button mat-icon-button (click)="logout()" aria-label="Abmelden" title="Abmelden" class="logout-button">
-    <mat-icon>logout</mat-icon>
-  </button>
+    <button mat-icon-button (click)="logout()" aria-label="Abmelden" title="Abmelden" class="logout-button">
+      <mat-icon>logout</mat-icon>
+    </button>
+  </ng-container>
 </mat-toolbar>
 
 <router-outlet />

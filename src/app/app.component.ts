@@ -21,6 +21,10 @@ export class AppComponent {
     return this.router.url.startsWith('/share');
   }
 
+  get isLoggedIn(): boolean {
+    return this.auth.isLoggedIn();
+  }
+
   logout(): void {
     this.auth.logout();
   }
