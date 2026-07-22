@@ -112,6 +112,10 @@ export class ApiService {
     return this.http.delete<void>(`${this.baseApiUrl}/document-folders/${folderId}/documents/${fileId}`);
   }
 
+  deleteDocumentFolder(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseApiUrl}/document-folders/${id}`);
+  }
+
   revokeDocumentFolder(id: number): Observable<DocumentFolder> {
     return this.http.post<DocumentFolder>(`${this.baseApiUrl}/document-folders/${id}/revoke`, {});
   }

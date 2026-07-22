@@ -9,7 +9,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { ApiService, DocumentFolder, Property } from '../core/api.service';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-dokumentenordner-list',
@@ -17,7 +19,7 @@ import { ApiService, DocumentFolder, Property } from '../core/api.service';
   imports: [
     CommonModule, ReactiveFormsModule,
     MatButtonModule, MatIconModule, MatFormFieldModule, MatSelectModule,
-    MatInputModule, MatSnackBarModule, MatProgressSpinnerModule
+    MatInputModule, MatSnackBarModule, MatProgressSpinnerModule, MatDialogModule
   ],
   templateUrl: './dokumentenordner-list.component.html',
   styleUrl: './dokumentenordner-list.component.scss'
@@ -28,6 +30,7 @@ export class DokumentenordnerListComponent implements OnInit {
   router = inject(Router);
   private snack = inject(MatSnackBar);
   private fb = inject(FormBuilder);
+  private dialog = inject(MatDialog);
 
   loading = true;
   showCreateForm = false;
@@ -104,6 +107,26 @@ export class DokumentenordnerListComponent implements OnInit {
     this.api.regenerateDocumentFolder(folder.id).subscribe({
       next: () => { this.snack.open('Neuer Link erstellt.', 'OK', { duration: 3000, panelClass: 'snack-success' }); this.loadFolders(); },
       error: () => this.snack.open('Fehler beim Erstellen des neuen Links.', 'OK', { duration: 4000, panelClass: 'snack-error' })
+    });
+  }
+
+  deleteFolder(folder: DocumentFolder): void {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: {
+        title: 'Ordner löschen',
+        message: `Soll "${folder.displayName || 'dieser Ordner'}" inklusive aller enthaltenen Dokumente wirklich gelöscht werden?`,
+        confirmText: 'Löschen',
+        isDangerous: true
+      }
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === true) {
+        this.api.deleteDocumentFolder(folder.id).subscribe({
+          next: () => { this.snack.open('Ordner gelöscht.', 'OK', { duration: 3000, panelClass: 'snack-success' }); this.loadFolders(); },
+          error: () => this.snack.open('Fehler beim Löschen des Ordners.', 'OK', { duration: 4000, panelClass: 'snack-error' })
+        });
+      }
     });
   }
 }

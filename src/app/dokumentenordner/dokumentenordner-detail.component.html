@@ -30,6 +30,9 @@
         <button *ngIf="!folder.active" mat-stroked-button color="accent" (click)="reactivate()">
           <mat-icon>autorenew</mat-icon> Neuen Link erstellen
         </button>
+        <button mat-stroked-button color="warn" (click)="deleteFolder()">
+          <mat-icon>delete</mat-icon> Ordner löschen
+        </button>
       </div>
 
       <div *ngIf="!folder.propertyId" class="link-property">

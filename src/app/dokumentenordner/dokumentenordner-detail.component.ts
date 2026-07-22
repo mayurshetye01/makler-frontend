@@ -90,6 +90,30 @@ export class DokumentenordnerDetailComponent implements OnInit {
     });
   }
 
+  deleteFolder(): void {
+    if (!this.folder) return;
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: {
+        title: 'Ordner löschen',
+        message: `Soll "${this.folder.displayName || 'dieser Ordner'}" inklusive aller enthaltenen Dokumente wirklich gelöscht werden?`,
+        confirmText: 'Löschen',
+        isDangerous: true
+      }
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === true) {
+        this.api.deleteDocumentFolder(this.folderId).subscribe({
+          next: () => {
+            this.snack.open('Ordner gelöscht.', 'OK', { duration: 3000, panelClass: 'snack-success' });
+            this.router.navigate(['/dokumentenordner']);
+          },
+          error: () => this.snack.open('Fehler beim Löschen des Ordners.', 'OK', { duration: 4000, panelClass: 'snack-error' })
+        });
+      }
+    });
+  }
+
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.selectedFiles = input.files ? Array.from(input.files) : [];

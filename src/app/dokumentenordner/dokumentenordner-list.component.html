@@ -66,6 +66,10 @@
                     (click)="reactivate(folder); $event.stopPropagation()">
               <mat-icon>autorenew</mat-icon>
             </button>
+            <button mat-icon-button color="warn" matTooltip="Ordner löschen"
+                    (click)="deleteFolder(folder); $event.stopPropagation()">
+              <mat-icon>delete</mat-icon>
+            </button>
           </td>
         </tr>
         <tr *ngIf="folders.length === 0">

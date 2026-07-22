@@ -9,7 +9,7 @@
 }
 
 .brand-logo {
-  height: 48px;
+  height: 88px;
   width: auto;
   object-fit: contain;
   margin-bottom: 24px;
@@ -67,6 +67,9 @@ h1 {
   margin-bottom: 8px;
 }
 .file-list a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--brand-accent, #2563eb);
   text-decoration: none;
   font-weight: 500;
@@ -74,6 +77,12 @@ h1 {
 }
 .file-list a:hover {
   text-decoration: underline;
+}
+.download-icon {
+  flex-shrink: 0;
+}
+.file-name {
+  word-break: break-word;
 }
 .file-size {
   font-size: 12px;
